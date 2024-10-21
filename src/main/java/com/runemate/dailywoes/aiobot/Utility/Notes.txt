@@ -1,0 +1,83 @@
+	// Death Animations
+	public static final int CAVE_KRAKEN_DEATH = 3993;
+	public static final int WIZARD_DEATH = 2553;
+	public static final int GARGOYLE_DEATH = 1520;
+	public static final int MARBLE_GARGOYLE_DEATH = 7813;
+	public static final int LIZARD_DEATH = 2778;
+	public static final int ROCKSLUG_DEATH = 1568;
+	public static final int ZYGOMITE_DEATH = 3327;
+	public static final int IMP_DEATH = 172;
+	public static final int CORP_DEATH = 1676;
+	public static final int VERZIK_P2_BLUE_NYLO_EXPLOSION = 7992;
+	public static final int VERZIK_P2_GREEN_NYLO_EXPLOSION = 8000;
+	public static final int VERZIK_P2_WHITE_NYLO_EXPLOSION = 8006;
+	public static final int VERZIK_P2_PURPLE_NYLO_EXPLOSION = 8078;
+	public static final int VERZIK_P2_RED_NYLO_EXPLOSION = 8097;
+
+	// NPC animations
+	public static final int TZTOK_JAD_MAGIC_ATTACK = 2656;
+	public static final int TZTOK_JAD_RANGE_ATTACK = 2652;
+	public static final int HELLHOUND_DEFENCE = 6566;
+
+
+		// NPC animations
+    	public static final int TZTOK_JAD_RANGE_ATTACK = 2652;
+    	public static final int TZTOK_JAD_MELEE_ATTACK = 2655;
+    	public static final int TZTOK_JAD_MAGIC_ATTACK = 2656;
+    	public static final int TOK_XIL_RANGE_ATTACK = 2633;
+    	public static final int TOK_XIL_MELEE_ATTACK = 2628;
+    	public static final int KET_ZEK_MELEE_ATTACK = 2644;
+    	public static final int KET_ZEK_MAGE_ATTACK = 2647;
+    	public static final int MEJ_KOT_MELEE_ATTACK = 2637;
+    	public static final int MEJ_KOT_HEAL_ATTACK = 2639;
+    	public static final int HELLHOUND_DEFENCE = 6566;
+    	public static final int VORKATH_WAKE_UP = 7950;
+    	public static final int VORKATH_DEATH = 7949;
+    	public static final int VORKATH_SLASH_ATTACK = 7951;
+    	public static final int VORKATH_ATTACK = 7952;
+    	public static final int VORKATH_FIRE_BOMB_OR_SPAWN_ATTACK = 7960;
+    	public static final int VORKATH_ACID_ATTACK = 7957;
+    	public static final int BLACKJACK_KO = 838;
+    	public static final int VETION_EARTHQUAKE = 5507;
+    	public static final int ZULRAH_DEATH = 5804;
+    	public static final int ZULRAH_PHASE = 5072;
+
+BOSS IDS
+	public static final int SARACHNIS = 8713;
+	public static final int SPAWN_OF_SARACHNIS = 8714;
+	public static final int SPAWN_OF_SARACHNIS_8715 = 8715;
+
+
+	public static final int GENERAL_GRAARDOR = 2215;
+	public static final int SERGEANT_STRONGSTACK = 2216;
+	public static final int SERGEANT_STEELWILL = 2217;
+	public static final int SERGEANT_GRIMSPIKE = 2218;
+
+	public static final int COMMANDER_ZILYANA = 2205;
+	public static final int STARLIGHT = 2206;
+	public static final int GROWLER = 2207;
+	public static final int BREE = 2208;
+
+	public static final int KRIL_TSUTSAROTH = 3129;
+	public static final int TSTANON_KARLAK = 3130;
+	public static final int ZAKLN_GRITCH = 3131;
+	public static final int BALFRUG_KREEYATH = 3132;
+
+	public static final int KREEARRA = 3162;
+	public static final int WINGMAN_SKREE = 3163;
+	public static final int FLOCKLEADER_GEERIN = 3164;
+	public static final int FLIGHT_KILISA = 3165;
+
+	public static final int DAGANNOTH_FLEDGELING = 2264;
+	public static final int DAGANNOTH_SUPREME = 2265;
+	public static final int DAGANNOTH_PRIME = 2266;
+	public static final int DAGANNOTH_REX = 2267;
+
+	//piety unlocked?
+	public static final int CAMELOT_TRAINING_ROOM_STATUS = 3909;
+	public static final int RIGOUR_UNLOCKED = 5451;
+    public static final int AUGURY_UNLOCKED = 5452;
+
+
+
+  https://github.com/JourneyDeprecated/OpenOSRS/blob/master/runelite-client/src/main/java/net/runelite/client/plugins/combatcounter/CombatCounter.java

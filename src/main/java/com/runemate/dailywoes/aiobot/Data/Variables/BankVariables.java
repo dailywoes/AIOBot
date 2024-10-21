@@ -1,0 +1,51 @@
+package com.runemate.dailywoes.aiobot.Data.Variables;
+
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.ArrayList;
+
+@Getter
+@Setter
+public class BankVariables {
+
+    private ArrayList<Integer> additionalItemsQtys  = new ArrayList<>();
+    private ArrayList<String> additionalItems       = new ArrayList<>();
+    private ArrayList<Integer> potionQtys;
+    private ArrayList<String> potions;
+    private ArrayList<Integer> spellRunesQtys    = new ArrayList<>();
+    private ArrayList<String> spellRunes        = new ArrayList<>();
+    private ArrayList<String> equipment;
+
+    private boolean antipoison;
+    private boolean antifire;
+    private boolean melee;
+    private boolean range;
+    private boolean magic;
+
+    private boolean runepouch;
+    private boolean deposit;
+    private String healing;
+    private int healingQty;
+    private int healingEscapeQty;
+
+    private String curItem;
+    private int curQty;
+
+    public void addAdditionalItems(ArrayList<String> items){
+        this.additionalItems.addAll(items);
+    }
+
+    public void addAdditionalItemsQtys(ArrayList<Integer> items){
+        this.additionalItemsQtys.addAll(items);
+    }
+
+    public void addSpellRunes(ArrayList<String> items){
+        this.spellRunes.addAll(items);
+    }
+
+    public void addSpellRunesQtys(ArrayList<Integer> items){
+        this.spellRunesQtys.addAll(items);
+    }
+
+}

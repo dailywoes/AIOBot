@@ -1,0 +1,55 @@
+package com.runemate.dailywoes.aiobot.Combat;
+
+import com.runemate.dailywoes.aiobot.Data.Items;
+import com.runemate.dailywoes.aiobot.Data.Monster;
+import com.runemate.dailywoes.aiobot.Looting.IsThereBossLoot;
+
+import com.runemate.dailywoes.Bot;
+import com.runemate.dailywoes.aiobot.Utility.DoNothing;
+import com.runemate.game.api.script.framework.tree.BranchTask;
+import com.runemate.game.api.script.framework.tree.TreeTask;
+import com.runemate.game.api.hybrid.entities.Player;
+import lombok.AllArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.runemate.dailywoes.aiobot.Utils.Utils.haveFood;
+
+@Log4j2
+@AllArgsConstructor
+public class IsThereBossTask extends BranchTask {
+    private final Bot bot;
+    private final Player player;
+
+    @Override
+    public boolean validate() {
+        return (bot.getSlayerVariables().isBossTask());
+    }
+
+    @Override
+    public TreeTask successTask() {
+        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.isIgnore() && m.isAlive()).toList());
+        if (bot.getCombatVariables().isPrefight()) {
+            log.info("Checking if there's loot before starting fight.");
+            return new IsThereBossLoot(bot, player);
+        } else if (!haveFood(Items.valueOf(bot.getBankVariables().getHealing()).getFullName())) {
+            log.info("Checking if there's food on the ground when inventory is out of food.");
+            return new IsThereBossLoot(bot, player);
+        } else {
+            if (player.getTarget() == null && monsters.stream().filter(Monster::isAlive).toList().isEmpty()) {
+                log.info("We are done the boss fight, setting pre-fight to true.");
+                bot.getCombatVariables().setPrefight(true);
+            }
+            return new DoNothing();
+        }
+    }
+
+    @Override
+    public TreeTask failureTask() {
+        log.info("We are not on a boss task.");
+        return new IsThereSuperior(bot, player);
+    }
+}
+
