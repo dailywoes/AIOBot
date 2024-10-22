@@ -2,6 +2,7 @@ package com.runemate.dailywoes.aiobot.Utils;
 
 import static javafx.scene.paint.Color.*;
 
+import com.runemate.commons.internal.scene.locations.Tile;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.local.Screen;
@@ -29,14 +30,23 @@ import javafx.beans.property.*;
 import javafx.collections.*;
 import javafx.embed.swing.*;
 import javafx.scene.*;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.image.*;
+import javafx.scene.layout.TilePane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Shape;
 import javafx.scene.text.Font;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextAlignment;
 import javafx.stage.*;
+import lombok.extern.log4j.Log4j2;
+import javafx.geometry.Pos;
+
 import javax.annotation.*;
 
+@Log4j2
 public class Overlay {
 
     private final AbstractBot bot;
@@ -97,9 +107,10 @@ public class Overlay {
     }
 
     private class OverlayStage extends Stage {
-
         private final DateFormat df = new SimpleDateFormat("HH:mm:ss");
         private final RenderCache shapes = new RenderCache();
+        private final RenderCacheData labels = new RenderCacheData();
+        private final RenderCacheContainer containers = new RenderCacheContainer();
         private final DoubleProperty fpsProperty = new SimpleDoubleProperty(0L);
         private final StringProperty timeProperty = new SimpleStringProperty("-");
         private long lastTime = 0L;
@@ -107,10 +118,26 @@ public class Overlay {
         private final IntegerProperty mouseYProperty = new SimpleIntegerProperty(0);
         private final Map<StringProperty, Callable<String>> textProperties = new HashMap<>();
         private int textFrames = 0;
+        Group group = new Group();
 
         public void start() {
-            Group group = new Group();
             shapes.addListener((MapChangeListener<Integer, Shape>) change -> {
+                if (change.wasRemoved()) {
+                    group.getChildren().remove(change.getValueRemoved());
+                }
+                if (change.wasAdded()) {
+                    group.getChildren().add(change.getValueAdded());
+                }
+            });
+            containers.addListener((MapChangeListener<Integer, VBox>) change -> {
+                if (change.wasRemoved()) {
+                    group.getChildren().remove(change.getValueRemoved());
+                }
+                if (change.wasAdded()) {
+                    group.getChildren().add(change.getValueAdded());
+                }
+            });
+            labels.addListener((MapChangeListener<Integer, Label>) change -> {
                 if (change.wasRemoved()) {
                     group.getChildren().remove(change.getValueRemoved());
                 }
@@ -205,6 +232,7 @@ public class Overlay {
                             render(renderable, updatedHashes);
                         }
                         shapes.keySet().retainAll(updatedHashes);
+                        labels.keySet().retainAll(updatedHashes);
                     }
 
                     final Rectangle bounds = bot.getPlatform().invokeAndWait(Screen::getBounds);
@@ -297,12 +325,44 @@ public class Overlay {
                     updatedHashes.add(hash);
                     shapes.putRectangle(hash, bounds, target.paint());
                 } else if (renderable instanceof Coordinate) {
+                    final Label label = new Label();
+                    label.setFont(new Font(10));
+                    label.setTextFill(target.paint());
                     final Coordinate component = (Coordinate) renderable;
                     final Polygon bounds = projectCoordinate(component);
                     if (bounds == null) {
                         return;
                     }
+
+                    String pos =
+                            "x: " + (String.format("%05d", ((Coordinate) renderable).getPosition().getX())).replaceAll("0", " ") + "\n" +
+                            "y: " + (String.format("%05d", ((Coordinate) renderable).getPosition().getY())).replaceAll("0", " ") + "\n" +
+                            "z: " + (String.format("%05d", ((Coordinate) renderable).getPosition().getPlane())).replaceAll("0", " ");
+
+                    label.textProperty().set(pos);
+
+                    label.setWrapText(true);
+                    label.setAlignment(Pos.CENTER);
+                    label.setTextAlignment(TextAlignment.CENTER);
+                    label.setPrefWidth(bounds.getBounds().getWidth());
+                    label.setPrefHeight(bounds.getBounds().getHeight());
+                    label.setLayoutX(bounds.getBounds().getCenterX() - (label.getPrefWidth() / 2));
+                    label.setLayoutY(bounds.getBounds().getCenterY() - (label.getPrefHeight() / 2));
+
+                    log.info(label.prefWidth(-1));
+
                     updatedHashes.add(hash);
+
+                    //TilePane panel = new TilePane();
+                    //panel.setTileAlignment(Pos.CENTER_LEFT);
+
+
+                    //vBox.setFillWidth(true);
+
+                   //vBox.getChildren().add(label);
+
+                    labels.put(hash, label);
+                    //containers.put(hash, vBox);
                     shapes.putPolygon(hash, bounds, target.paint());
                 } else if (renderable instanceof Path) {
                     for (var locatable : ((Path) renderable).getVertices()) {

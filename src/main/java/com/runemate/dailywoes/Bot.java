@@ -44,6 +44,7 @@ public abstract class Bot extends TreeBot implements EmbeddableUI, MenuInteracti
     private CannonListener cannonListener = new CannonListener(this);
     private ThrallListener thrallListener = new ThrallListener(this);
     private DangerListener dangerListener = new DangerListener(this);
+    private DebugListener debugListener = new DebugListener(this);
     private StuckListener stuckListener = new StuckListener(this);
     private RunListener runListener = new RunListener(this);
 
@@ -51,6 +52,7 @@ public abstract class Bot extends TreeBot implements EmbeddableUI, MenuInteracti
     private PathingVariables pathingVariables = new PathingVariables();
     private SlayerVariables slayerVariables = new SlayerVariables();
     private CombatVariables combatVariables = new CombatVariables();
+    private DebugVariables debugVariables = new DebugVariables();
     private BankVariables bankVariables = new BankVariables();
 
     private CombatPathing combatPathing = new CombatPathing(this);
@@ -227,15 +229,19 @@ public abstract class Bot extends TreeBot implements EmbeddableUI, MenuInteracti
 
     @Override
     public Collection<RenderTarget> renderables() {
-        final var res = new ArrayList<RenderTarget>();
-        log.info("Printing");
-        res.add(new RenderTarget(Players.getLocal().getPosition(), Color.PURPLE));
-        return res;
-        //return Collections.emptyList();
+//        final var res = new ArrayList<RenderTarget>();
+//        log.info("ppos is: " + getDebugVariables().getPPos());
+//        res.add(new RenderTarget(getDebugVariables().getPPos(), Color.PURPLE));
+        return getDebugVariables().getRenderables();
     }
 
     @Override
     public Collection<Callable<String>> texts() {
+//        final var texts = new ArrayList<Callable<String>>();
+//        for(String s : getDebugVariables().getTexts()){
+//            texts.add(texts.size(), () -> s);
+//        }
+//        return texts;
         return Collections.emptyList();
     }
 }

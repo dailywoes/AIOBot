@@ -759,16 +759,15 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
                     activatePrayers();
                     checkForTrialVersion();
                     incrementCooldownsAndDITicks();
-                    //TODO combine other listeners
+                    bot.getCombatVariables().setPPos(player.getServerPosition());
                     if(bot.getCombatVariables().isConsumablesListener()) checkConsumables();
+
                     checkSurroundings();
                     if (bot.getCombatVariables().getMonsters().size() != 0) {
-                        bot.getCombatVariables().setPPos(player.getServerPosition());
                         bot.getCombatVariables().setPendingAttack(false);
                         backupPrayerTarget = null;
                         prayerTarget = null;
                         target = null;
-
 
                         checkForLOS(false, false, null, false);
                         if (bot.getSlayerVariables().isBossTask()) {

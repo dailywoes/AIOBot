@@ -12,8 +12,9 @@ import com.runemate.game.api.script.framework.listeners.EngineListener;
 import com.runemate.game.api.script.framework.listeners.SkillListener;
 import com.runemate.game.api.script.framework.listeners.events.EngineEvent;
 import com.runemate.game.api.script.framework.listeners.events.SkillEvent;
-import javafx.scene.input.KeyCode;
 import lombok.extern.log4j.Log4j2;
+
+import java.awt.event.KeyEvent;
 
 import static com.runemate.dailywoes.aiobot.Utils.Utils.delay;
 import static com.runemate.dailywoes.aiobot.Utils.Utils.stop;
@@ -58,7 +59,7 @@ public class StuckListener implements EngineListener, SkillListener {
             if (diLoggedTicks > 180) {
                 delay(0, 30000);
                 diLoggedTicks = 0;
-                Keyboard.pressKey(KeyCode.BACK_SPACE.getCode());
+                Keyboard.typeKey(KeyEvent.VK_BACK_SPACE);
                 log.info("Pressing space to prevent DI disconnect");
             }
 

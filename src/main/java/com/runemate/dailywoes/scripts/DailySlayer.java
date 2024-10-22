@@ -19,24 +19,7 @@ import java.util.concurrent.Callable;
 @Setter
 @Log4j2
 public class DailySlayer extends Bot {
-    private NearbyPlayerListener nearbyPlayerListener = new NearbyPlayerListener(this);
-    private SlayerListener slayerListener = new SlayerListener(this);
-    private CombatListener combatListener = new CombatListener(this);
-    private CannonListener cannonListener = new CannonListener(this);
-    private ThrallListener thrallListener = new ThrallListener(this);
-    private DangerListener dangerListener = new DangerListener(this);
-    private StuckListener stuckListener = new StuckListener(this);
-    private RunListener runListener = new RunListener(this);
-
-    private GeneralVariables generalVariables = new GeneralVariables();
-    private PathingVariables pathingVariables = new PathingVariables();
-    private SlayerVariables slayerVariables = new SlayerVariables();
-    private CombatVariables combatVariables = new CombatVariables();
-    private BankVariables bankVariables = new BankVariables();
-
-    private CombatPathing combatPathing = new CombatPathing(this);
     private final Config config = new Config();
-
     private String[] params = new String[3];
 
     @Override
@@ -63,6 +46,7 @@ public class DailySlayer extends Bot {
         this.getEventDispatcher().addListener(getCombatListener());
         this.getEventDispatcher().addListener(getCannonListener());
         this.getEventDispatcher().addListener(getThrallListener());
+        this.getEventDispatcher().addListener(getDebugListener());
         this.getEventDispatcher().addListener(getStuckListener());
         this.getEventDispatcher().addListener(getRunListener());
     }
@@ -76,6 +60,7 @@ public class DailySlayer extends Bot {
         this.getEventDispatcher().removeListener(getCannonListener());
         this.getEventDispatcher().removeListener(getThrallListener());
         this.getEventDispatcher().removeListener(getStuckListener());
+        this.getEventDispatcher().removeListener(getDebugListener());
         this.getEventDispatcher().removeListener(getRunListener());
     }
 
