@@ -25,7 +25,7 @@ public class DebugVariables {
 
     public Collection<RenderTarget> getRenderables() {
         final var res = new ArrayList<RenderTarget>();
-        log.info("ppos is: " + getPPos());
+        //log.info("ppos is: " + getPPos());
         res.add(new RenderTarget(getPPos()));
         return res;
     }

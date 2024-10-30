@@ -44,9 +44,10 @@ public class IsTeleportObjectNearby extends BranchTask {
             worldObject = GameObjects.newQuery().names(Pattern.compile("Spiritual Fairy Tree"), Pattern.compile("Spirit tree")).results().first();
         }else{
             if(teleportObject.getText().equals("Portal Nexus")){
-                worldObject = GameObjects.newQuery().names(Pattern.compile(teleport.getTeleportPortalName(bot))).results().first();
+                log.info("Object is: " + teleportObject.getText());
+                worldObject = GameObjects.newQuery().names(Pattern.compile(teleportObject.getText())).results().first();
                 if(worldObject == null || worldObject.getPosition() == null){
-                    worldObject = GameObjects.newQuery().names(Pattern.compile(teleportObject.getText())).results().first();
+                    worldObject = GameObjects.newQuery().names(Pattern.compile(teleport.getTeleportPortalName(bot))).results().first();
                 }
             }else{
                 worldObject = GameObjects.newQuery().names(Pattern.compile(teleportObject.getText())).results().first();

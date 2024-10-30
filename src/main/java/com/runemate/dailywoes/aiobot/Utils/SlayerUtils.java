@@ -17,6 +17,7 @@ import com.runemate.game.api.hybrid.location.Area;
 import com.runemate.game.api.hybrid.region.Npcs;
 import com.runemate.game.api.hybrid.region.Players;
 import com.runemate.game.api.hybrid.util.collections.Pair;
+import jakarta.validation.constraints.Null;
 import lombok.extern.log4j.Log4j2;
 
 import java.util.ArrayList;
@@ -112,16 +113,23 @@ public class SlayerUtils {
 //    }
 
     public static boolean checkIfEquipmentIsConfigured(Bot bot) {
-        if(!checkForIllegalEquipmentItems(bot)) return false;
         setStyle(bot);
+
+        try{
+            if(!checkForIllegalEquipmentItems(bot)) return false;
+        } catch(NullPointerException e) {
+            //TODO for illegal items
+            log.warn("Missing equipment loadouts.");
+        }
+
         if (getEquipmentByStyle(bot) == null || Arrays.toString(getEquipmentByStyle(bot)).replaceAll(", ", "").replace("[", "").replace("]", "").length() == 0) {
             ClientUI.showAlert(ClientUI.AlertLevel.WARN, "No equipment set for " + bot.getCombatVariables().getStyle() + " style.");
-            log.info("No equipment set for " + bot.getCombatVariables().getStyle() + " style");
+            log.warn("No equipment set for " + bot.getCombatVariables().getStyle() + " style");
             bot.getSlayerVariables().setState(SlayerStates.SLAYING_SETUP);
             java.util.Objects.requireNonNull(Environment.getBot()).pause();
             return false;
         }
-        //TODO for illegal items
+
 //        if (getEquipmentByStyle(bot) == null || Arrays.toString(getEquipmentByStyle(bot)).replaceAll(", ", "").replace("[", "").replace("]", "").length() == 0) {
 //            ClientUI.showAlert(ClientUI.AlertLevel.WARN, "No equipment set for " + bot.getCombatVariables().getStyle() + " style.");
 //            log.info("No equipment set for " + bot.getCombatVariables().getStyle() + " style");

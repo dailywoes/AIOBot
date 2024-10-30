@@ -4,10 +4,10 @@ import lombok.Data;
 
 @Data
 public class TraversalData {
-    boolean pohPortalNexus;
+    String pohPortalNexus;
     boolean pohFairyRing;
     boolean pohSpiritTree;
-    boolean pohJewelleryBox;
+    String pohJewelleryBox;
 
     boolean slayerRing;
 
@@ -16,6 +16,10 @@ public class TraversalData {
     boolean lumbridgeElite;
     boolean karamjaElite;
     boolean kourendElite;
+
+    boolean pohGlory;
+    boolean pohXerics;
+    boolean pohDigsite;
 
     String[] settings;
 }

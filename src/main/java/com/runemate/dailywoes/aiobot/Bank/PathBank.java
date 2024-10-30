@@ -3,6 +3,7 @@ package com.runemate.dailywoes.aiobot.Bank;
 import com.runemate.dailywoes.Bot;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.location.Coordinate;
+import com.runemate.game.api.hybrid.region.Banks;
 import com.runemate.game.api.hybrid.region.GameObjects;
 import com.runemate.game.api.script.framework.tree.LeafTask;
 import lombok.AllArgsConstructor;
@@ -20,7 +21,7 @@ public class PathBank extends LeafTask {
         String action = "Bank";
         GameObject bank = GameObjects.newQuery().actions(action).results().nearest();
         if (bank != null && bank.getPosition() != null && !bank.isVisible()) {
-            Coordinate bankTile = bank.getPosition().getArea().getSurroundingCoordinates().stream().filter(Coordinate::isReachable).toList().get(0);
+            Coordinate bankTile = Banks.getLoaded().nearest().getPosition();
             if(bankTile != null) walkToCoordinate(bot, bankTile);
         }
         //TODO CATCH for error, teleport / reset

@@ -40,8 +40,8 @@ public class SlayerTasks {
             case "00016" ->
                     new String[]{"KOUREND_CASTLE", "CATACOMBS_OF_KOUREND", "MELEE", "FIRE_GIANT", "", "", "HIGH_ALCHEMY", "N", "1627, 10042, 0", "KOUREND_STATUE", "1663, 10024, 0", "1650, 10023, 0", "1635, 10018, 0", "1627, 10035, 0"};
             case "00017" -> new String[]{"DEFAULT", "", "MELEE", "MOSS_GIANT", "", "", "HIGH_ALCHEMY", "Y", "", ""};
-            case "00018" ->
-                    new String[]{"FAIRY_MOUNT_QUIDAMORTEM", "SOUTH_OF_MOUNT_QUIDAMORTEM", "MELEE", "TROLL", "", "", "HIGH_ALCHEMY", "N", "1217, 3492, 0", "1217, 3492, 0"};
+            //case "00018" -> new String[]{"FAIRY_MOUNT_QUIDAMORTEM", "SOUTH_OF_MOUNT_QUIDAMORTEM", "MELEE", "TROLL", "", "", "HIGH_ALCHEMY", "N", "1217, 3492, 0", "1217, 3492, 0"};
+            case "00018" -> new String[]{"FAIRY_MOUNT_QUIDAMORTEM", "SOUTH_OF_MOUNT_QUIDAMORTEM", "MELEE", "TROLL", "", "", "HIGH_ALCHEMY", "N", "1217, 3492, 0"};
             case "00019" -> new String[]{"DEFAULT", "", "MELEE", "ICE_WARRIOR", "", "", "HIGH_ALCHEMY", "Y", "", ""};
             case "00020" -> new String[]{"DEFAULT", "", "MELEE", "OGRE", "", "", "HIGH_ALCHEMY", "Y", "", ""};
             case "00021" -> new String[]{"DEFAULT", "", "MELEE", "HOBGOBLIN", "", "", "HIGH_ALCHEMY", "Y", "", ""};

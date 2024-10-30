@@ -18,8 +18,7 @@ import lombok.extern.log4j.Log4j2;
 
 import java.util.List;
 
-import static com.runemate.dailywoes.aiobot.Utils.InterfaceUtils.INSET_2_5;
-import static com.runemate.dailywoes.aiobot.Utils.InterfaceUtils.addToolTipToHBox;
+import static com.runemate.dailywoes.aiobot.Utils.InterfaceUtils.*;
 
 @Log4j2
 @Getter
@@ -29,7 +28,7 @@ public abstract class SettingsView extends SettingsBox {
     String profileName = "default";
     boolean isLoaded = false;
 
-    final int boxWidth = 750;
+    final int boxWidth = 700;
     final int nodeHeight = 25;
     final double defSpacing = 2.5;
 
@@ -164,6 +163,8 @@ public abstract class SettingsView extends SettingsBox {
         ComboBox<String> comboBox = new ComboBox<>();
         comboBox.setManaged(managed);
         comboBox.setVisible(visibility);
+        comboBox.setMinHeight(28);
+        comboBox.setPrefHeight(28);
         comboBox.setPrefWidth(prefW);
         comboBox.setItems(FXCollections.observableList(values));
         return comboBox;
@@ -174,6 +175,8 @@ public abstract class SettingsView extends SettingsBox {
         checkBox.setSelected(false);
         checkBox.setManaged(managed);
         checkBox.setVisible(visibility);
+        checkBox.setMinHeight(25);
+        checkBox.setPrefHeight(25);
         checkBox.setPrefWidth(prefW);
         checkBox.setAlignment(Pos.CENTER);
         return checkBox;

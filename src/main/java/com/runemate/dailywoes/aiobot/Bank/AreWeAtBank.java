@@ -36,7 +36,7 @@ public class AreWeAtBank extends BranchTask {
     @Override
     public TreeTask successTask() {
         log.info("We are at the bank.");
-        return new IsBankAccessible(bot, item, qty);
+        return new IsBankVisible(bot, item, qty);
     }
 
     @Override

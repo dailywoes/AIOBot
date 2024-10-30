@@ -84,20 +84,16 @@ public class SettingsFlowController extends SettingsFlowView {
 
     private void applySettingsAndStart() {
         getRoot().applySettingsAndStart();
-        if (bot instanceof Bot) {
-            ((Bot) bot).getSlayerVariables().setState(SlayerStates.SLAYING_SETUP);
-            ((Bot) bot).getGeneralVariables().setState(MainStates.SETTINGS);
-            ((Bot) bot).getGeneralVariables().setPaused(false);
-        }
+        bot.getSlayerVariables().setState(SlayerStates.SLAYING_SETUP);
+        bot.getGeneralVariables().setState(MainStates.SETTINGS);
+        bot.getGeneralVariables().setPaused(false);
         bot.setStart(true);
     }
 
     private void updateSettings() {
         getRoot().updateSettings();
-        if (bot instanceof Bot) {
-            ((Bot) bot).getSlayerVariables().setState(SlayerStates.SLAYING_SETUP);
-            ((Bot) bot).getGeneralVariables().setState(MainStates.SETTINGS);
-            ((Bot) bot).getGeneralVariables().setPaused(false);
-        }
+        bot.getSlayerVariables().setState(SlayerStates.SLAYING_SETUP);
+        bot.getGeneralVariables().setState(MainStates.SETTINGS);
+        bot.getGeneralVariables().setPaused(false);
     }
 }

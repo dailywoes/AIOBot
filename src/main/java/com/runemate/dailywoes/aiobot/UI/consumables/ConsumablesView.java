@@ -35,78 +35,73 @@ public abstract class ConsumablesView extends SettingsView {
 
     @Override
     public void initNodes() {
-        if(bot instanceof Bot) {
-            boolean[] cs = ((Bot) bot).consumableSettings();
-            getNodes().setFoodLabel(buildLabel("Food", getBoxWidth() / 3, 25, cs[0], cs[0]));
-            getNodes().setFood(buildComboBox(Arrays.stream(Food.values()).map(Food::toString).toList(), getBoxWidth() / 3, cs[0], cs[0]));
-            getNodes().setFoodQty(buildSpinner(0, 20, 0, 60, 35));
-            getNodes().setBossFoodLabel(buildLabel("Boss Food", getBoxWidth() / 3, 25, cs[1], cs[1]));
-            getNodes().setBossFood(buildComboBox(Arrays.stream(Food.values()).map(Food::toString).toList(), getBoxWidth() / 3, cs[1], cs[1]));
-            getNodes().setBossFoodQty(buildSpinner(0, 20, 0, 60, 35));
-            getNodes().setRaidFoodLabel(buildLabel("Raid Food", getBoxWidth() / 3, 25, cs[2], cs[2]));
-            getNodes().setRaidFood(buildComboBox(Arrays.stream(Food.values()).map(Food::toString).toList(), getBoxWidth() / 3, cs[2], cs[2]));
-            getNodes().setRaidFoodQty(buildSpinner(0, 20, 0, 60, 35));
+        boolean[] cs = bot.consumableSettings();
+        getNodes().setFoodLabel(buildLabel("Food", getBoxWidth() / 3, 25, cs[0], cs[0]));
+        getNodes().setFood(buildComboBox(Arrays.stream(Food.values()).map(Food::toString).toList(), getBoxWidth() / 3, cs[0], cs[0]));
+        getNodes().setFoodQty(buildSpinner(0, 20, 0, 52, 35));
+        getNodes().setBossFoodLabel(buildLabel("Boss Food", getBoxWidth() / 3, 25, cs[1], cs[1]));
+        getNodes().setBossFood(buildComboBox(Arrays.stream(Food.values()).map(Food::toString).toList(), getBoxWidth() / 3, cs[1], cs[1]));
+        getNodes().setBossFoodQty(buildSpinner(0, 20, 0, 52, 35));
+        getNodes().setRaidFoodLabel(buildLabel("Raid Food", getBoxWidth() / 3, 25, cs[2], cs[2]));
+        getNodes().setRaidFood(buildComboBox(Arrays.stream(Food.values()).map(Food::toString).toList(), getBoxWidth() / 3, cs[2], cs[2]));
+        getNodes().setRaidFoodQty(buildSpinner(0, 20, 0, 52, 35));
 
-            boolean foodEscapeToggle = cs[0] || cs[1] || cs[2];
-            getNodes().setFoodEscapeLabel(buildLabel("Bank when less than X Food remaining.", getBoxWidth() / 3, 25, foodEscapeToggle, foodEscapeToggle));
-            getNodes().setFoodEscapeQty(buildSpinner(0, 20, 0, 60, 35));
+        boolean foodEscapeToggle = cs[0] || cs[1] || cs[2];
+        getNodes().setFoodEscapeLabel(buildLabel("Bank when less than X Food remaining.", getBoxWidth() / 3, 25, foodEscapeToggle, foodEscapeToggle));
+        getNodes().setFoodEscapeQty(buildSpinner(0, 20, 0, 52, 35));
 
-            getNodes().setMeleeLabel(buildLabel("Melee Potion", getBoxWidth() / 3, 25, cs[3], cs[3]));
-            getNodes().setMeleePotion(buildComboBox(Arrays.stream(MeleePotions.values()).map(MeleePotions::toString).toList(), getBoxWidth() / 3, cs[3], cs[3]));
-            getNodes().setMeleeQty(buildSpinner(0, 20, 0, 60, 35));
-            getNodes().setRangeLabel(buildLabel("Range Potion", getBoxWidth() / 3, 25, cs[4], cs[4]));
-            getNodes().setRangePotion(buildComboBox(Arrays.stream(RangePotions.values()).map(RangePotions::toString).toList(), getBoxWidth() / 3, cs[4], cs[4]));
-            getNodes().setRangeQty(buildSpinner(0, 20, 0, 60, 35));
-            getNodes().setMagicLabel(buildLabel("Magic Potion", getBoxWidth() / 3, 25, cs[5], cs[5]));
-            getNodes().setMagicPotion(buildComboBox(Arrays.stream(MagicPotions.values()).map(MagicPotions::toString).toList(), getBoxWidth() / 3, cs[5], cs[5]));
-            getNodes().setMagicQty(buildSpinner(0, 1, 0, 60, 35));
+        getNodes().setMeleeLabel(buildLabel("Melee Potion", getBoxWidth() / 3, 25, cs[3], cs[3]));
+        getNodes().setMeleePotion(buildComboBox(Arrays.stream(MeleePotions.values()).map(MeleePotions::toString).toList(), getBoxWidth() / 3, cs[3], cs[3]));
+        getNodes().setMeleeQty(buildSpinner(0, 20, 0, 52, 35));
+        getNodes().setRangeLabel(buildLabel("Range Potion", getBoxWidth() / 3, 25, cs[4], cs[4]));
+        getNodes().setRangePotion(buildComboBox(Arrays.stream(RangePotions.values()).map(RangePotions::toString).toList(), getBoxWidth() / 3, cs[4], cs[4]));
+        getNodes().setRangeQty(buildSpinner(0, 20, 0, 52, 35));
+        getNodes().setMagicLabel(buildLabel("Magic Potion", getBoxWidth() / 3, 25, cs[5], cs[5]));
+        getNodes().setMagicPotion(buildComboBox(Arrays.stream(MagicPotions.values()).map(MagicPotions::toString).toList(), getBoxWidth() / 3, cs[5], cs[5]));
+        getNodes().setMagicQty(buildSpinner(0, 1, 0, 52, 35));
 
-            getNodes().setRestoreLabel(buildLabel("Restore Potion", getBoxWidth() / 3, 25, cs[6], cs[6]));
-            getNodes().setRestorePotion(buildComboBox(Arrays.stream(RestorePotions.values()).map(RestorePotions::toString).toList(), getBoxWidth() / 3, cs[6], cs[6]));
-            getNodes().setRestoreQty(buildSpinner(0, 20, 0, 60, 35));
-            getNodes().setEnergyLabel(buildLabel("Energy Potion", getBoxWidth() / 3, 25, cs[7], cs[7]));
-            getNodes().setEnergyPotion(buildComboBox(Arrays.stream(EnergyPotions.values()).map(EnergyPotions::toString).toList(), getBoxWidth() / 3, cs[7], cs[7]));
-            getNodes().setEnergyQty(buildSpinner(0, 20, 0, 60, 35));
+        getNodes().setRestoreLabel(buildLabel("Restore Potion", getBoxWidth() / 3, 25, cs[6], cs[6]));
+        getNodes().setRestorePotion(buildComboBox(Arrays.stream(RestorePotions.values()).map(RestorePotions::toString).toList(), getBoxWidth() / 3, cs[6], cs[6]));
+        getNodes().setRestoreQty(buildSpinner(0, 20, 0, 52, 35));
+        getNodes().setEnergyLabel(buildLabel("Energy Potion", getBoxWidth() / 3, 25, cs[7], cs[7]));
+        getNodes().setEnergyPotion(buildComboBox(Arrays.stream(EnergyPotions.values()).map(EnergyPotions::toString).toList(), getBoxWidth() / 3, cs[7], cs[7]));
+        getNodes().setEnergyQty(buildSpinner(0, 20, 0, 52, 35));
 
-            getNodes().setAntifireLabel(buildLabel("Antifire Potion", getBoxWidth() / 3, 25, cs[8], cs[8]));
-            getNodes().setAntifirePotion(buildComboBox(Arrays.stream(AntifirePotions.values()).map(AntifirePotions::toString).toList(), getBoxWidth() / 3, cs[8], cs[8]));
-            getNodes().setAntifireQty(buildSpinner(0, 20, 0, 60, 35));
-            getNodes().setAntipoisonLabel(buildLabel("Antipoison Potion", getBoxWidth() / 3, 25, cs[9], cs[9]));
-            getNodes().setAntipoisonPotion(buildComboBox(Arrays.stream(AntipoisonPotions.values()).map(AntipoisonPotions::toString).toList(), getBoxWidth() / 3, cs[9], cs[9]));
-            getNodes().setAntipoisonQty(buildSpinner(0, 20, 0, 60, 35));
-        }
+        getNodes().setAntifireLabel(buildLabel("Antifire Potion", getBoxWidth() / 3, 25, cs[8], cs[8]));
+        getNodes().setAntifirePotion(buildComboBox(Arrays.stream(AntifirePotions.values()).map(AntifirePotions::toString).toList(), getBoxWidth() / 3, cs[8], cs[8]));
+        getNodes().setAntifireQty(buildSpinner(0, 20, 0, 52, 35));
+        getNodes().setAntipoisonLabel(buildLabel("Antipoison Potion", getBoxWidth() / 3, 25, cs[9], cs[9]));
+        getNodes().setAntipoisonPotion(buildComboBox(Arrays.stream(AntipoisonPotions.values()).map(AntipoisonPotions::toString).toList(), getBoxWidth() / 3, cs[9], cs[9]));
+        getNodes().setAntipoisonQty(buildSpinner(0, 20, 0, 52, 35));
     }
 
     @Override
     public void cacheAndAddRowBoxes() {
-        if(bot instanceof Bot) {
-            boolean[] cs = ((Bot) bot).consumableSettings();
+        boolean[] cs = bot.consumableSettings();
 
-            List<TitledVBox> boxes = new ArrayList<>();
+        List<TitledVBox> boxes = new ArrayList<>();
 
-            if(cs[0] | cs[1] | cs[2]){
-                getNodes().setFoodBox(buildFoodRowBox());
-                boxes.add(getNodes().getFoodBox());
-            }
-            if(cs[0] | cs[1] | cs[2]){
-                getNodes().setFoodEscapeBox(buildFoodEscapeRowBox());
-                boxes.add(getNodes().getFoodEscapeBox());
-            }
-            if(cs[3] | cs[4] | cs[5]){
-                getNodes().setCombatPotionBox(buildCombatRowBox());
-                boxes.add(getNodes().getCombatPotionBox());
-            }
-            if(cs[6] | cs[7]){
-                getNodes().setUtilityPotionBox(buildUtilityRowBox());
-                boxes.add(getNodes().getUtilityPotionBox());
-            }
-            if(cs[8] | cs[9]){
-                getNodes().setSpecialPotionBox(buildSpecialRowBox());
-                boxes.add(getNodes().getSpecialPotionBox());
-            }
-
-            getChildren().addAll(boxes);
+        if(cs[0] | cs[1] | cs[2]){
+            getNodes().setFoodBox(buildFoodRowBox());
+            boxes.add(getNodes().getFoodBox());
         }
+        if(cs[0] | cs[1] | cs[2]){
+            getNodes().setFoodEscapeBox(buildFoodEscapeRowBox());
+            boxes.add(getNodes().getFoodEscapeBox());
+        }
+        if(cs[3] | cs[4] | cs[5]){
+            getNodes().setCombatPotionBox(buildCombatRowBox());
+            boxes.add(getNodes().getCombatPotionBox());
+        }
+        if(cs[6] | cs[7]){
+            getNodes().setUtilityPotionBox(buildUtilityRowBox());
+            boxes.add(getNodes().getUtilityPotionBox());
+        }
+        if(cs[8] | cs[9]){
+            getNodes().setSpecialPotionBox(buildSpecialRowBox());
+            boxes.add(getNodes().getSpecialPotionBox());
+        }
+        getChildren().addAll(boxes);
     }
 
     @Override

@@ -11,11 +11,17 @@ import com.runemate.game.api.hybrid.input.direct.DirectInput;
 import com.runemate.game.api.hybrid.local.Skill;
 import com.runemate.game.api.hybrid.location.Area;
 import com.runemate.game.api.hybrid.location.Coordinate;
+import com.runemate.game.api.hybrid.location.navigation.Path;
 import com.runemate.game.api.hybrid.location.navigation.cognizant.ScenePath;
 import com.runemate.game.api.hybrid.region.Players;
 import com.runemate.game.api.hybrid.util.calculations.Distance;
 import com.runemate.game.api.hybrid.web.WebPath;
 import com.runemate.game.api.hybrid.web.WebPathRequest;
+import com.runemate.game.api.osrs.local.hud.interfaces.Magic;
+import com.runemate.pathfinder.Pathfinder;
+import com.runemate.pathfinder.data.JewelleryBox;
+import com.runemate.pathfinder.data.Portal;
+import com.runemate.pathfinder.model.POH;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.log4j.Log4j2;
@@ -27,7 +33,6 @@ import java.util.stream.Stream;
 
 import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.findMonsterSearchCoordinate;
 import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.getMonsterArea;
-import static com.runemate.dailywoes.aiobot.Utils.SlayerUtils.bankTask;
 import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
 
 @Getter
@@ -36,36 +41,56 @@ import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
 public class PathingUtils {
 
     public static void walkToCoordinate(Bot bot, Coordinate location) {
-        if (bot.getPathingVariables().getScenePath() != null) {
-            if(bot.getPathingVariables().getLastStep() != null && Objects.equals(bot.getPathingVariables().getLastStep(), bot.getPathingVariables().getScenePath().getNext())){
-                bot.getPathingVariables().resetScenePath();
+        if (bot.getPathingVariables().getPath() != null) {
+            if(bot.getPathingVariables().getLastStep() != null && Objects.equals(bot.getPathingVariables().getLastStep(), bot.getPathingVariables().getPath().getNext())){
+                bot.getPathingVariables().resetPath();
             }else{
-                bot.getPathingVariables().setLastStep(bot.getPathingVariables().getScenePath().getNext());
-                if (bot.getPathingVariables().getScenePath().step(true)) {
+                bot.getPathingVariables().setLastStep(bot.getPathingVariables().getPath().getNext());
+                if (bot.getPathingVariables().getPath().step(true)) {
                     delay(750, 1000);
                 } else {
-                    bot.getPathingVariables().resetScenePath();
+                    bot.getPathingVariables().resetPath();
                 }
-            }
-        } else if (bot.getPathingVariables().getWebPath() != null) {
-            if (bot.getPathingVariables().getWebPath().step(true)) {
-                delay(750, 1000);
-            } else {
-                bot.getPathingVariables().resetWebPath();
             }
         } else {
             delay(250, 300);
-            bot.getPathingVariables().setScenePath(buildScenePathing(bot, location));
-            if (bot.getPathingVariables().getScenePath() == null) {
-                log.info("Failed to build ScenePath, trying WebPath");
-                bot.getPathingVariables().setWebPath(buildWebPathing(bot, location, bot.getPathingVariables().getScenePath()));
-            }
-            if (bot.getPathingVariables().getScenePath() == null && bot.getPathingVariables().getWebPath() == null) {
-                log.info("Failed to build WebPath");
-                bankTask(bot);
-            }
+            //get players spellbook
+            bot.getPathingVariables().setPath(buildPathing(bot, location, Portal.FALADOR));
+            //TODO error catch?
         }
     }
+
+//    public static void walkToCoordinate(Bot bot, Coordinate location) {
+//        if (bot.getPathingVariables().getScenePath() != null) {
+//            if(bot.getPathingVariables().getLastStep() != null && Objects.equals(bot.getPathingVariables().getLastStep(), bot.getPathingVariables().getScenePath().getNext())){
+//                bot.getPathingVariables().resetScenePath();
+//            }else{
+//                bot.getPathingVariables().setLastStep(bot.getPathingVariables().getScenePath().getNext());
+//                if (bot.getPathingVariables().getScenePath().step(true)) {
+//                    delay(750, 1000);
+//                } else {
+//                    bot.getPathingVariables().resetScenePath();
+//                }
+//            }
+//        } else if (bot.getPathingVariables().getWebPath() != null) {
+//            if (bot.getPathingVariables().getWebPath().step(true)) {
+//                delay(750, 1000);
+//            } else {
+//                bot.getPathingVariables().resetWebPath();
+//            }
+//        } else {
+//            delay(250, 300);
+//            bot.getPathingVariables().setScenePath(buildScenePathing(bot, location));
+//            if (bot.getPathingVariables().getScenePath() == null) {
+//                log.info("Failed to build ScenePath, trying WebPath");
+//                bot.getPathingVariables().setWebPath(buildWebPathing(bot, location, bot.getPathingVariables().getScenePath()));
+//            }
+//            if (bot.getPathingVariables().getScenePath() == null && bot.getPathingVariables().getWebPath() == null) {
+//                log.info("Failed to build WebPath");
+//                bankTask(bot);
+//            }
+//        }
+//    }
 
     public static List<Coordinate> getMonsterOccupiedCoordinates(List<Monster> monsters){
         List<Coordinate> occupied = new ArrayList<>();
@@ -302,6 +327,30 @@ public class PathingUtils {
         }
     }
 
+    public static Path buildPathing(Bot bot, Coordinate location, Portal portal) {
+        Pathfinder pathfinder = Pathfinder.create(bot);
+        log.info("Building Pathfinder Path to " + location.toString());
+        portal = bot.getConfig().isUSING_HOUSE() ? portal : null;
+        Path path = pathfinder.pathBuilder()
+                .preferAccuracy()
+                .poh(
+                        POH.builder()
+                                .mountedGlory(bot.getConfig().isHOUSE_GLORY())
+                                .mountedXericsTalisman(bot.getConfig().isHOUSE_XERICS())
+                                .mountedDigsitePendant(bot.getConfig().isHOUSE_DIGSITE())
+                                .jewelleryBoxTier(JewelleryBox.Tier.valueOf(bot.getConfig().getHOUSE_JEWELLERY_BOX()))
+                                .nexusPortal(portal)
+                                .portal(portal)
+                                .spiritTree(bot.getConfig().isHOUSE_SPIRIT_TREE())
+                                .fairyRing(bot.getConfig().isHOUSE_FAIRY_RING())
+                                .build()
+                )
+                .destination(location)
+                .findPath();
+
+        return path;
+    }
+
     public static ScenePath buildScenePathing(Bot bot, Coordinate location) {
         ScenePath scenePath = null;
         log.info("Building ScenePath to " + location.toString());
@@ -311,10 +360,10 @@ public class PathingUtils {
         return scenePath;
     }
 
-    public static WebPath buildWebPathing(Bot bot, Coordinate location, ScenePath scenePath) {
+    public static WebPath buildWebPathing(Bot bot, Coordinate location, Path path) {
         WebPath webPath = null;
         log.info("Building WebPath to " + location.toString());
-        if (!Scene.getArea().contains(location) || scenePath == null) {
+        if (!Scene.getArea().contains(location) || path == null) {
             webPath = WebPathRequest.builder().setUsingTeleports(false).setDestination(location).build();
         }
         return webPath;

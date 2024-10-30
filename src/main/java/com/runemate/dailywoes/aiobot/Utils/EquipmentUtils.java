@@ -64,7 +64,7 @@ public class EquipmentUtils {
         return true;
     }
 
-    public static boolean checkForIllegalEquipmentItems(Bot bot){
+    public static boolean checkForIllegalEquipmentItems(Bot bot) throws NullPointerException {
         boolean[] es = bot.equipSettings();
         for(int x = 0; x < es.length; x++){
             if(x == 0 && es[0]) return checkIllegalEquipment(bot, new ArrayList<>(List.of(bot.getConfig().getMELEE_EQUIPMENT())));

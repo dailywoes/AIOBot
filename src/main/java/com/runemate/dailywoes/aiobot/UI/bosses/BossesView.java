@@ -31,43 +31,39 @@ public abstract class BossesView extends SettingsView {
 
     @Override
     public void initNodes() {
-        if(bot instanceof Bot) {
-            boolean[] bs = ((Bot) bot).bossSettings();
-            getNodes().setKalphiteLabel(buildLabel("Kalphite Queen", getBoxWidth() / cols, 35, bs[0], bs[0]));
-            getNodes().setKalphite(buildCheckBox(33, bs[0], bs[0]));
-            getNodes().setKbdLabel(buildLabel("King Black Dragon", getBoxWidth() / cols, 35, bs[1], bs[1]));
-            getNodes().setKbd(buildCheckBox(33, bs[1], bs[1]));
-            getNodes().setKingsLabel(buildLabel("Dagannoth Kings", getBoxWidth() / cols, 35, bs[2], bs[2]));
-            getNodes().setKings(buildCheckBox(33, bs[2], bs[2]));
-            getNodes().setVorkathLabel(buildLabel("Vorkath", getBoxWidth() / cols, 35, bs[3], bs[3]));
-            getNodes().setVorkath(buildCheckBox(33, bs[3], bs[3]));
-            getNodes().setGrotesqueLabel(buildLabel("Grotesque Guardians", getBoxWidth() / cols, 35, bs[4], bs[4]));
-            getNodes().setGrotesque(buildCheckBox(33, bs[4], bs[4]));
-            getNodes().setKrakenLabel(buildLabel("Kraken", getBoxWidth() / cols, 35, bs[5], bs[5]));
-            getNodes().setKraken(buildCheckBox(33, bs[5], bs[5]));
-            getNodes().setCerberusLabel(buildLabel("Cerberus", getBoxWidth() / cols, 35, bs[6], bs[6]));
-            getNodes().setCerberus(buildCheckBox(33, bs[6], bs[6]));
-            getNodes().setThermyLabel(buildLabel("Thermy", getBoxWidth() / cols, 35, bs[7], bs[7]));
-            getNodes().setThermy(buildCheckBox(33, bs[7], bs[7]));
-            getNodes().setHydraLabel(buildLabel("Hydra", getBoxWidth() / cols, 35, bs[8], bs[8]));
-            getNodes().setHydra(buildCheckBox(33, bs[8], bs[8]));
-        }
+        boolean[] bs = bot.bossSettings();
+        getNodes().setKalphiteLabel(buildLabel("Kalphite Queen", getBoxWidth() / cols, 35, bs[0], bs[0]));
+        getNodes().setKalphite(buildCheckBox(33, bs[0], bs[0]));
+        getNodes().setKbdLabel(buildLabel("King Black Dragon", getBoxWidth() / cols, 35, bs[1], bs[1]));
+        getNodes().setKbd(buildCheckBox(33, bs[1], bs[1]));
+        getNodes().setKingsLabel(buildLabel("Dagannoth Kings", getBoxWidth() / cols, 35, bs[2], bs[2]));
+        getNodes().setKings(buildCheckBox(33, bs[2], bs[2]));
+        getNodes().setVorkathLabel(buildLabel("Vorkath", getBoxWidth() / cols, 35, bs[3], bs[3]));
+        getNodes().setVorkath(buildCheckBox(33, bs[3], bs[3]));
+        getNodes().setGrotesqueLabel(buildLabel("Grotesque Guardians", getBoxWidth() / cols, 35, bs[4], bs[4]));
+        getNodes().setGrotesque(buildCheckBox(33, bs[4], bs[4]));
+        getNodes().setKrakenLabel(buildLabel("Kraken", getBoxWidth() / cols, 35, bs[5], bs[5]));
+        getNodes().setKraken(buildCheckBox(33, bs[5], bs[5]));
+        getNodes().setCerberusLabel(buildLabel("Cerberus", getBoxWidth() / cols, 35, bs[6], bs[6]));
+        getNodes().setCerberus(buildCheckBox(33, bs[6], bs[6]));
+        getNodes().setThermyLabel(buildLabel("Thermy", getBoxWidth() / cols, 35, bs[7], bs[7]));
+        getNodes().setThermy(buildCheckBox(33, bs[7], bs[7]));
+        getNodes().setHydraLabel(buildLabel("Hydra", getBoxWidth() / cols, 35, bs[8], bs[8]));
+        getNodes().setHydra(buildCheckBox(33, bs[8], bs[8]));
     }
 
     @Override
     public void cacheAndAddRowBoxes() {
-        if(bot instanceof Bot) {
-            boolean[] bs = ((Bot) bot).bossSettings();
+        boolean[] bs = bot.bossSettings();
 
-            List<TitledVBox> boxes = new ArrayList<>();
+        List<TitledVBox> boxes = new ArrayList<>();
 
-            if(bs[0] | bs[1] | bs[2] | bs[3] || bs[4] | bs[5] | bs[6] | bs[7] | bs[8]){
-                getNodes().setBossesBox(buildBossesBox());
-                boxes.add(getNodes().getBossesBox());
-            }
-
-            getChildren().addAll(boxes);
+        if(bs[0] | bs[1] | bs[2] | bs[3] || bs[4] | bs[5] | bs[6] | bs[7] | bs[8]){
+            getNodes().setBossesBox(buildBossesBox());
+            boxes.add(getNodes().getBossesBox());
         }
+
+        getChildren().addAll(boxes);
     }
 
     @Override
@@ -94,9 +90,9 @@ public abstract class BossesView extends SettingsView {
         if(getNodes().getThermy().isManaged()) nodes.add(buildHBoxWithChildrenAndToolTip(getBoxWidth() / cols, 35, getBoxWidth() / cols, "Do you want to do Thermy for Smoke Devil tasks?", getNodes().getThermyLabel(), getNodes().getThermy()));
         if(getNodes().getHydra().isManaged()) nodes.add(buildHBoxWithChildrenAndToolTip(getBoxWidth() / cols, 35, getBoxWidth() / cols, "Do you want to do Alchemical Hydra for Hydra tasks?", getNodes().getHydraLabel(), getNodes().getHydra()));
 
-        while(nodes.size() % cols != 0) nodes = padNodes(nodes, getBoxWidth() / cols, 35);
+        while(nodes.size() % cols != 0) nodes = padNodes(nodes, getBoxWidth() / (cols * 2), 35);
 
-        HBox[] box = buildModularHBoxWithChildren(getBoxWidth(), 35, getBoxWidth() / 3, cols, nodes);
-        return buildRowBox("Boss Settings", getBoxWidth() / 3, 35 * ((int) Math.ceil((double) nodes.size() / cols)) + 10, getBoxWidth() / 3, box);
+        HBox[] box = buildModularHBoxWithChildren(getBoxWidth(), 35, getBoxWidth(), cols, nodes);
+        return buildRowBox("Boss Settings", getBoxWidth() / 3, 35 * ((int) Math.ceil((double) nodes.size() / cols)) + 10, getBoxWidth() / 2, box);
     }
 }

@@ -187,7 +187,10 @@ public class DailyInferno extends Bot {
                 false,  //desert hard
                 true,   //lumby elite
                 false,  //karamja elite
-                false   //kourend elite
+                false,   //kourend elite
+                false,   //poh mounted glory
+                false,   //poh mounted xerics
+                false    //poh mounted digsite
         };
     }
 

@@ -27,6 +27,7 @@ public class InterfaceUtils {
     public static final Insets INSET_2 = new Insets(2, 2, 2, 2);
     public static final Insets INSET_2_5 = new Insets(2.5, 2.5, 2.5, 2.5);
     public static final Insets INSET_3 = new Insets(3, 3, 3, 3);
+    public static final Insets INSET_5 = new Insets(5, 5, 5, 5);
     public static final BorderStrokeStyle STYLE_SOLID = BorderStrokeStyle.SOLID;
     public static final CornerRadii RADII_10 = new CornerRadii(10);
     public static final BorderWidths WIDTHS_MED = BorderStroke.MEDIUM;
@@ -60,7 +61,7 @@ public class InterfaceUtils {
 
     public static void defineHBox(HBox box, int prefW, int prefH, double spacing, Pos alignment) {
         box.setSpacing(spacing);
-        box.setPadding(new Insets(0, 10, 5, 10));
+        box.setPadding(new Insets(0, 2.5, 2.5, 2.5));
         box.setPrefHeight(prefH);
         box.setPrefWidth(prefW);
         box.setAlignment(alignment);

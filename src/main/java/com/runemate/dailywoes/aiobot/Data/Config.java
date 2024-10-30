@@ -73,10 +73,13 @@ public class Config {
     /** CONSUMABLES **/
 
     /** TRAVERSAL **/
-    public boolean HOUSE_FAIRY_RINGS;
+    public boolean HOUSE_GLORY;
+    public boolean HOUSE_XERICS;
+    public boolean HOUSE_DIGSITE;
+    public boolean HOUSE_FAIRY_RING;
     public boolean HOUSE_SPIRIT_TREE;
-    public boolean HOUSE_PORTAL_NEXUS;
-    public boolean HOUSE_JEWELLERY_BOX;
+    public String HOUSE_PORTAL_NEXUS;
+    public String HOUSE_JEWELLERY_BOX;
 
     public boolean SLAYER_RING;
 

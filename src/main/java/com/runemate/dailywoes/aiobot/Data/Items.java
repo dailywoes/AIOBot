@@ -300,14 +300,10 @@ public enum Items {
     //CRAZY ARCHAEOLOGIST
 
     //DAGANNOTH KINGS
-    BERSERKER_RING                  ("Berserker ring", false, true, false, false),
-    BERSERKER_RING_I                ("Berserker ring (i)", false, true, false, false),
-    ARCHERS_RING                    ("Archers ring", false, true, false, false),
-    ARCHERS_RING_I                  ("Archers ring (i)", false, true, false, false),
-    SEERS_RING                      ("Seers ring", false, true, false, false),
-    SEERS_RING_I                    ("Seers ring (i)", false, true, false, false),
-    WARRIOR_RING                    ("Warrior ring", false, true, false, false),
-    WARRIOR_RING_I                  ("Warrior ring (i)", false, true, false, false),
+    BERSERKER_RING                  ("Berserker ring", true, true, false, false),
+    ARCHERS_RING                    ("Archers ring", true, true, false, false),
+    SEERS_RING                      ("Seers ring", true, true, false, false),
+    WARRIOR_RING                    ("Warrior ring", true, true, false, false),
     DRAGON_AXE                      ("Dragon axe", false, true, false, false),
     SEERCULL                        ("Seercull", false, true, false, false),
     MUD_BATTLESTAFF                 ("Mud battlestaff", false, true, false, false),
@@ -934,8 +930,8 @@ public enum Items {
     DIGSITE_PENDANT                 ("Digsite pendant", true, true, false, false),
     PHOENIX_NECKLACE                ("Phoenix necklace", false, true, false, false),
     SKILLS_NECKLACE                 ("Skills necklace", true, true, false, false),
-    BERSERKER_NECKLACE              ("Berkserker necklace", false, true, false, false),
-    BERSERKER_NECKLACE_OR           ("Berkserker necklace (or)", false, true, false, false),
+    BERSERKER_NECKLACE              ("Berserker necklace", false, true, false, false),
+    BERSERKER_NECKLACE_OR           ("Berserker necklace (or)", false, true, false, false),
     NECKLACE_OF_ANGUISH             ("Necklace of anguish", false, true, false, false),
     NECKLACE_OF_ANGUISH_OR          ("Necklace of anguish (or)", false, true, false, false),
     RING_OF_DUELING                 ("Ring of dueling", true, true, false, false),
@@ -1739,6 +1735,18 @@ public enum Items {
                     "Black mask (i)",               "Black mask"));
             case SLAYER_HELMET                  -> new ArrayList<>(List.of(
                     "Slayer helmet (i)",            "Slayer helmet"));
+
+            case BERSERKER_RING                 -> new ArrayList<>(List.of(
+                    "Berserker ring (i)",            "Berserker ring"));
+
+            case ARCHERS_RING                 -> new ArrayList<>(List.of(
+                    "Archers ring (i)",            "Archers ring"));
+
+            case SEERS_RING                 -> new ArrayList<>(List.of(
+                    "Seers ring (i)",            "Seers ring"));
+
+            case WARRIOR_RING                 -> new ArrayList<>(List.of(
+                    "Warrior ring (i)",            "Warrior ring"));
 
             case RING_OF_SUFFERING              -> new ArrayList<>(List.of(
                     "Ring of suffering (ri)",       "Ring of suffering (r)",

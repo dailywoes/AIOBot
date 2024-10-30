@@ -163,7 +163,10 @@ public class DailySlayer extends Bot {
                 true,   //desert hard
                 true,   //lumby elite
                 true,   //karamja elite
-                true    //kourend elite
+                true,   //kourend elite
+                true,   //poh mounted glory
+                true,   //poh mounted xerics
+                true    //poh mounted digsite
         };
     }
 

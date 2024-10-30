@@ -2,6 +2,8 @@ package com.runemate.dailywoes.aiobot.GameSettings;
 
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utility.DoNothing;
+import com.runemate.game.api.hybrid.input.direct.DirectInput;
+import com.runemate.game.api.hybrid.input.direct.MenuAction;
 import com.runemate.game.api.hybrid.local.Camera;
 import com.runemate.game.api.hybrid.local.House;
 import com.runemate.game.api.hybrid.local.Varps;
@@ -53,6 +55,8 @@ public class ConfigureGameSettings extends BranchTask {
     @Override
     public TreeTask successTask() {
         OptionsTab.closeAdvancedOptionsMenu();
+        delay(300, 600);
+        if(!getInventoryInterface().isVisible()) openInventoryInterface();
         bot.getGeneralVariables().setState(SLAYING);
         delay(40, 50);
         return new DoNothing();
@@ -84,6 +88,15 @@ public class ConfigureGameSettings extends BranchTask {
     public InterfaceComponent getAutoRetaliateInterface() {
         return Interfaces.newQuery().containers(593).actions("Auto retaliate")
                 .types(InterfaceComponent.Type.CONTAINER).results().first();
+    }
+
+    public InterfaceComponent getInventoryInterface() {
+        return Interfaces.newQuery().containers(149)
+                .types(InterfaceComponent.Type.CONTAINER).results().first();
+    }
+
+    public void openInventoryInterface() {
+        DirectInput.send(MenuAction.builder().identifier(1).param0(-1).param1(10747959).opcode(57).build());
     }
 
     public void toggleAutoRetaliate() {

@@ -32,7 +32,7 @@ public abstract class InstructionsView extends SettingsView {
 
     @Override
     public void initNodes() {
-        String[] is = ((Bot) bot).instructionsSettings();
+        String[] is = bot.instructionsSettings();
         getNodes().setP1(buildLabel(is[0], getBoxWidth() / 2, 200, true, true));
         getNodes().setP2(buildLabel(is[1], getBoxWidth() / 2, 200, true, true));
         getNodes().setP3(buildLabel(is[2], getBoxWidth() / 2, 200, true, true));
@@ -45,17 +45,15 @@ public abstract class InstructionsView extends SettingsView {
 
     @Override
     public void cacheAndAddRowBoxes() {
-        if(bot instanceof Bot) {
-            List<TitledVBox> boxes = new ArrayList<>();
+        List<TitledVBox> boxes = new ArrayList<>();
 
-            getNodes().setP1Box(buildInstructionsRowBox());
-            boxes.add(getNodes().getP1Box());
+        getNodes().setP1Box(buildInstructionsRowBox());
+        boxes.add(getNodes().getP1Box());
 
-            getNodes().setP2Box(buildDebugRowBox());
-            boxes.add(getNodes().getP2Box());
+        getNodes().setP2Box(buildDebugRowBox());
+        boxes.add(getNodes().getP2Box());
 
-            getChildren().addAll(boxes);
-        }
+        getChildren().addAll(boxes);
     }
 
     private TitledVBox buildInstructionsRowBox() {
@@ -78,7 +76,7 @@ public abstract class InstructionsView extends SettingsView {
             boxNodes[x] = boxes.get(x);
         }
 
-        String[] is = ((Bot) bot).instructionsSettings();
+        String[] is = bot.instructionsSettings();
         String[] lines = is[0].split("\r\n|\r|\n");
         return buildRowBox("Instructions", getBoxWidth(), 20 * lines.length, getBoxWidth(), boxNodes);
     }
@@ -102,7 +100,7 @@ public abstract class InstructionsView extends SettingsView {
             boxNodes[x] = boxes.get(x);
         }
 
-        String[] is = ((Bot) bot).instructionsSettings();
+        String[] is = bot.instructionsSettings();
         String[] lines = is[2].split("\r\n|\r|\n");
         return buildRowBox("Debug Instructions", getBoxWidth(), 20 * lines.length, getBoxWidth(), boxNodes);
     }

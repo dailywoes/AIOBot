@@ -49,7 +49,7 @@ public enum TeleportObjects {
         return switch (this) {
             case VARROCK_PORTAL, FALADOR_PORTAL, CAMELOT_PORTAL, KOUREND_PORTAL, ARDOUGNE_PORTAL, WATERBIRTH_PORTAL, PORTAL_NEXUS, ORNATE_JEWELLERY_BOX -> "House";
             case SPIRIT_TREE -> (bot.getConfig().USING_HOUSE && bot.getConfig().HOUSE_SPIRIT_TREE) ? "House" : "World";
-            case FAIRY_RING -> (bot.getConfig().USING_HOUSE && bot.getConfig().HOUSE_FAIRY_RINGS) ? "House" : "World";
+            case FAIRY_RING -> (bot.getConfig().USING_HOUSE && bot.getConfig().HOUSE_FAIRY_RING) ? "House" : "World";
 
             case SKILLS_NECKLACE, TELEPORT_TO_HOUSE, VARROCK_TELEPORT, FALADOR_TELEPORT, CAMELOT_TELEPORT, KOUREND_CASTLE_TELEPORT, ARDOUGNE_TELEPORT, WATERBIRTH_TELEPORT,
                     CONSTRUCT_CAPE, RADAS_BLESSING_4, KARAMJA_GLOVES_4, FREMENNIK_SEA_BOOTS_4, SLAYER_RING, ECTOPHIAL -> "Item";

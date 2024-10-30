@@ -1,6 +1,7 @@
 package com.runemate.dailywoes.aiobot.Data.Variables;
 
 import com.runemate.game.api.hybrid.entities.details.Locatable;
+import com.runemate.game.api.hybrid.location.navigation.Path;
 import com.runemate.game.api.hybrid.location.navigation.cognizant.ScenePath;
 import com.runemate.game.api.hybrid.web.WebPath;
 import lombok.Getter;
@@ -18,7 +19,8 @@ public class PathingVariables {
     private String[] destination;
     private Integer destinationType;
 
-    private ScenePath scenePath;
+    private Path path;
+    //private ScenePath scenePath;
 
     private WebPath webPath;
 
@@ -26,9 +28,13 @@ public class PathingVariables {
 
 
 
-    public void resetScenePath(){
-        scenePath = null;
+    public void resetPath() {
+        path = null;
     }
+
+//    //public void resetScenePath(){
+//        scenePath = null;
+//    }
 
     public void resetWebPath(){
         webPath = null;

@@ -349,7 +349,7 @@ public class Overlay {
                     label.setLayoutX(bounds.getBounds().getCenterX() - (label.getPrefWidth() / 2));
                     label.setLayoutY(bounds.getBounds().getCenterY() - (label.getPrefHeight() / 2));
 
-                    log.info(label.prefWidth(-1));
+                    //log.info(label.prefWidth(-1));
 
                     updatedHashes.add(hash);
 
