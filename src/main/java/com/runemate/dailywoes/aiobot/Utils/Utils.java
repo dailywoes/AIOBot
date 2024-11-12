@@ -46,70 +46,63 @@ import static org.apache.commons.lang3.ArrayUtils.contains;
 
 @Log4j2
 public class Utils {
-    public static boolean delay(int min, int max) {
-        return Execution.delayWhile(() -> true, min, max);
+    public static void delay(int min, int max) {
+        Execution.delayWhile(() -> true, min, max);
     }
 
-    public static boolean delayWhileIdle(int min, int max) {
+    public static void delayWhileIdle(int min, int max) {
         Player player = Players.getLocal();
         if (player != null) {
             //Blocking Animations
-            return Execution.delayWhile(() -> (player.getAnimationId() == -1), min, max);
+            Execution.delayWhile(() -> (player.getAnimationId() == -1), min, max);
         }
-        return false;
     }
 
-    public static boolean delayWhileAnimating(int min, int max) {
+    public static void delayWhileAnimating(int min, int max) {
         Player player = Players.getLocal();
         if (player != null) {
             //Blocking Animations
-            return Execution.delayWhile(() -> (player.getAnimationId() != -1), min, max);
+            Execution.delayWhile(() -> (player.getAnimationId() != -1), min, max);
         }
-        return false;
     }
 
-    public static boolean delayWhileNotIdle(int min, int max) {
+    public static void delayWhileNotIdle(int min, int max) {
         Player player = Players.getLocal();
         if (player != null) {
             //Blocking Animations
-            return Execution.delayWhile(() -> (player.getAnimationId() != -1) && (player.getAnimationId() != 430) && (player.getAnimationId() != 1156), min, max);
+            Execution.delayWhile(() -> (player.getAnimationId() != -1) && (player.getAnimationId() != 430) && (player.getAnimationId() != 1156), min, max);
         }
-        return false;
     }
 
-    public static boolean delayWhileOnDifferentPlane(int min, int max, int plane) {
+    public static void delayWhileOnDifferentPlane(int min, int max, int plane) {
         Player player = Players.getLocal();
         if (player != null && player.getServerPosition() != null) {
-            return Execution.delayWhile(() -> (player.getServerPosition().getPlane() != plane), min, max);
+            Execution.delayWhile(() -> (player.getServerPosition().getPlane() != plane), min, max);
         }
-        return false;
     }
 
-    public static boolean delayUntilTarget(Npc monster, int min, int max) {
+    public static void delayUntilTarget(Npc npc, int min, int max) {
         Player player = Players.getLocal();
         if (player != null) {
-            return Execution.delayWhile(() -> !monster.equals(player.getTarget()), min, max);
+            Execution.delayWhile(() -> !npc.equals(player.getTarget()), min, max);
         }
-        return false;
     }
 
-    public static boolean delayWhileWaitingForAttackAnimation(int min, int max) {
+    public static void delayWhileWaitingForAttackAnimation(int min, int max) {
         Player player = Players.getLocal();
         if (player != null) {
-            return Execution.delayWhile(
+            Execution.delayWhile(
                     () -> !Animations.getPlayerAttackAnimations().contains(player.getAnimationId()),
                     min, max);
         }
-        return false;
     }
 
     //LOGOUT WILL CAUSE IT TO GET STUCK
-    public static boolean delayWhileMoving(int min, int max) {
+    public static void delayWhileMoving(int min, int max) {
         Player player = Players.getLocal();
         if (player != null) {
-            return Execution.delayWhile(player::isMoving, () -> RuneScape.isLoggedIn() && player.isMoving(), min, max);
+            Execution.delayWhile(player::isMoving, () -> RuneScape.isLoggedIn() && player.isMoving(), min, max);
         }
-        return false;
     }
 
     public static boolean delayWhileNotAtDestination(int min, int max, Coordinate dest) {
@@ -129,12 +122,11 @@ public class Utils {
         return false;
     }
 
-    public static boolean delayWhileInInventory(int min, int max, String item) {
+    public static void delayWhileInInventory(int min, int max, String item) {
         Player player = Players.getLocal();
         if (player != null) {
-            return Execution.delayWhile(() -> Inventory.contains(item), min, max);
+            Execution.delayWhile(() -> Inventory.contains(item), min, max);
         }
-        return false;
     }
 
     public static boolean delayWhileNotWearing(int min, int max, String item) {
@@ -225,9 +217,9 @@ public class Utils {
 
     public static void activateCannonListener(Bot bot) {
         GameObject cannon = GameObjects.newQuery().names("Dwarf multicannon").results().first();
-        if (bot.getConfig().USING_CANNON && !bot.getSlayerVariables().getTaskParameters()[bot.getSlayerVariables().getCannonIndex()].isEmpty()) {
+        if (bot.getConfig().USING_CANNON && !bot.getSlayerVariables().getTask().getCannon().isEmpty()) {
             if (cannon == null) {
-                setupCannon(bot, createNewCoordinate(bot.getSlayerVariables().getTaskParameters()[bot.getSlayerVariables().getCannonIndex()].split(", ")));
+                setupCannon(bot, createNewCoordinate(bot.getSlayerVariables().getTask().getCannon().split(", ")));
             }
         }
         Execution.delay(250, 500);
@@ -349,11 +341,11 @@ public class Utils {
         if (weapon != null) {
             ItemDefinition wDef = weapon.getDefinition();
             if (wDef != null) {
-                if (Items.valueOf(convertName(wDef.getName())).rangeWeapon()) {
+                if (ItemsData.getItem(convertName(wDef.getName())).isRangedWeapon()) {
                     return bot.getConfig().RANGE_PRAYER;
-                } else if (Items.valueOf(convertName(wDef.getName())).magicWeapon()) {
+                } else if (ItemsData.getItem(convertName(wDef.getName())).isMagicWeapon()) {
                     return bot.getConfig().MAGIC_PRAYER;
-                } else if (Items.valueOf(convertName(wDef.getName())).meleeWeapon()) {
+                } else if (ItemsData.getItem(convertName(wDef.getName())).isMeleeWeapon()) {
                     return bot.getConfig().MELEE_PRAYER;
                 }
             }
@@ -366,11 +358,11 @@ public class Utils {
         if (weapon != null) {
             ItemDefinition wDef = weapon.getDefinition();
             if (wDef != null) {
-                if (Items.valueOf(convertName(wDef.getName())).rangeWeapon()) {
+                if (ItemsData.getItem(convertName(wDef.getName())).isRangedWeapon()) {
                     return MenuAction.builder().identifier(1).param0(-1).param1(14287039).opcode(57).build();
-                } else if (Items.valueOf(convertName(wDef.getName())).magicWeapon()) {
+                } else if (ItemsData.getItem(convertName(wDef.getName())).isMagicWeapon()) {
                     return MenuAction.builder().identifier(1).param0(-1).param1(14287038).opcode(57).build();
-                } else if (Items.valueOf(convertName(wDef.getName())).meleeWeapon()) {
+                } else if (ItemsData.getItem(convertName(wDef.getName())).isMeleeWeapon()) {
                     return MenuAction.builder().identifier(1).param0(-1).param1(14287040).opcode(57).build();
                 }
             }
@@ -452,8 +444,8 @@ public class Utils {
             hasDialog = GameObjectsData.valueOf(bot.getPathingVariables().getObstacles().get(0)).hasDialog();
             dialog = GameObjectsData.valueOf(bot.getPathingVariables().getObstacles().get(0)).getDialog();
         } else if (option == 2) {
-            hasDialog = NPCsData.valueOf(bot.getPathingVariables().getObstacles().get(0)).hasDialog();
-            dialog = NPCsData.valueOf(bot.getPathingVariables().getObstacles().get(0)).getDialog();
+            hasDialog = NPCsData.getNPC(bot.getPathingVariables().getObstacles().get(0)).hasDialog();
+            dialog = NPCsData.getNPC(bot.getPathingVariables().getObstacles().get(0)).getDialogSequence();
         }
         if (dialog != null) {
             if (hasDialog) {
@@ -487,7 +479,7 @@ public class Utils {
     public static boolean haveFood(String p) {
         if(p == null) return true;
         if(p.equals("NONE")) return true;
-        if (Items.valueOf(convertName(p)).isFood()) {
+        if (ItemsData.getItem(convertName(p)).isFood()) {
             return Inventory.contains(p);
         } else {
             return false;
@@ -530,7 +522,7 @@ public class Utils {
     public static boolean checkPotion(Bot bot, BooleanSupplier condition, boolean required, boolean necessary, String p, String action) {
         if (p.isEmpty()) return false;
         log.info("Checking if we have " + p + ".");
-        String name = Items.valueOf(p).getFullName();
+        String name = ItemsData.getItem(p).getFullName();
         if(name.contains("Divine") && Skill.CONSTITUTION.getCurrentLevel() + 30 <= Skill.CONSTITUTION.getBaseLevel()) return false;
         if (bot.getBankVariables().getPotions().contains(p)) {
             if (condition.getAsBoolean()) {
@@ -706,7 +698,7 @@ public class Utils {
         if (cannon != null) {
             if (Inventory.getEmptySlots() < 4) {
                 do {
-                    SpriteItem food = Inventory.getItems(Items.valueOf(bot.getBankVariables().getHealing()).getFullName()).first();
+                    SpriteItem food = Inventory.getItems(ItemsData.getItem(bot.getBankVariables().getHealing()).getFullName()).first();
                     if (food != null) {
                         food.interact("Drop");
                         delayWhileNotIdle(1, 25);
@@ -743,10 +735,11 @@ public class Utils {
         LocatableEntityQueryResults<GroundItem> items = GroundItems.newQuery().reachable().within(lootRadius).results().sortByDistance();
         if (!items.isEmpty()) {
             for (GroundItem item : items) {
-                for (Items i : Items.values()) {
+                //todo this is done poorly
+                for (Map.Entry<String, Item> i : ItemsData.getItemsMap().entrySet()) {
                     ItemDefinition iDef = item.getDefinition();
                     if (iDef != null) {
-                        if (i.isFood() && Objects.equals(i.getFullName(), iDef.getName())) {
+                        if (i.getValue().isFood() && Objects.equals(i.getValue().getFullName(), iDef.getName())) {
                             return true;
                         }
                     }
@@ -773,26 +766,28 @@ public class Utils {
                 }).reversed()).toList();
         if (!items.isEmpty()) {
             for (GroundItem item : items) {
-                for (Items i : Items.values()) {
-                    ItemDefinition iDef = item.getDefinition();
-                    if (iDef != null) {
-                        if (!i.getIgnore() && Objects.equals(i.getFullName(), iDef.getName())) {
-                            if (!Items.valueOf(convertName(i.getFullName())).getValue() && iDef.isNoted()) {
-                                bot.getCombatVariables().setLoot(item);
-                                return true;
-                            } else if (!Items.valueOf(convertName(i.getFullName())).getValue() && (Items.valueOf(convertName(i.getFullName())).isRune() || Items.valueOf(convertName(i.getFullName())).isAmmunition())) {
-                                bot.getCombatVariables().setLoot(item);
-                                return true;
-                            } else if (!Items.valueOf(convertName(i.getFullName())).getValue() && Items.valueOf(convertName(i.getFullName())).getAlchable()) {
-                                bot.getCombatVariables().setLoot(item);
-                                return true;
-                            } else if (Items.valueOf(convertName(i.getFullName())).getValue()) {
-                                bot.getCombatVariables().setLoot(item);
-                                return true;
-                            }
-                        }
-                    }
-                }
+                return isItemWorthPickingUp(bot, item);
+            }
+        }
+        return false;
+    }
+
+    public static boolean isItemWorthPickingUp(Bot bot, GroundItem item) {
+        ItemDefinition iDef = item.getDefinition();
+        if (iDef == null) return false;
+        if (!ItemsData.getItem(convertName(iDef.getName())).isIgnore()) {
+            if (!ItemsData.getItem(convertName(iDef.getName())).isValue() && iDef.isNoted()) {
+                bot.getCombatVariables().setLoot(item);
+                return true;
+            } else if (!ItemsData.getItem(convertName(iDef.getName())).isValue() && (ItemsData.getItem(convertName(iDef.getName())).isRune() || ItemsData.getItem(convertName(iDef.getName())).isAmmunition())) {
+                bot.getCombatVariables().setLoot(item);
+                return true;
+            } else if (!ItemsData.getItem(convertName(iDef.getName())).isValue() && ItemsData.getItem(convertName(iDef.getName())).isAlchable()) {
+                bot.getCombatVariables().setLoot(item);
+                return true;
+            } else if (ItemsData.getItem(convertName(iDef.getName())).isValue()) {
+                bot.getCombatVariables().setLoot(item);
+                return true;
             }
         }
         return false;

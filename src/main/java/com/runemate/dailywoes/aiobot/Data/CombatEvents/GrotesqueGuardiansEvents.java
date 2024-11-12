@@ -18,7 +18,6 @@ import java.util.ArrayList;
 import java.util.regex.Pattern;
 
 import static com.runemate.dailywoes.aiobot.Data.GameObjectsData.THE_CLOISTER_BELL;
-import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.getMonsterArea;
 import static com.runemate.dailywoes.aiobot.Utils.PathingUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.Utils.delay;
 import static com.runemate.dailywoes.aiobot.Utils.Utils.delayWhileMoving;

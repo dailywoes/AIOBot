@@ -24,7 +24,7 @@ public class GetSlayerTask extends LeafTask {
     @Override
     public void execute() {
         delay(1500, 2000);
-        String npcName = NPCsData.valueOf(bot.getConfig().SLAYER_MASTER).getName();
+        String npcName = NPCsData.getNPC(bot.getConfig().SLAYER_MASTER).getFullName();
         Npc npc = Npcs.newQuery().names(Pattern.compile(npcName)).results().first();
         if (npc != null) {
             if (npc.isVisible()) {

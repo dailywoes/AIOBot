@@ -2,7 +2,6 @@ package com.runemate.dailywoes.aiobot.Data.Variables;
 
 import com.runemate.dailywoes.aiobot.Utils.RenderTarget;
 import com.runemate.game.api.hybrid.location.Coordinate;
-import javafx.scene.paint.Color;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.log4j.Log4j2;

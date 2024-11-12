@@ -36,7 +36,7 @@ public class HaveItems extends BranchTask {
         } else {
             bot.getGeneralVariables().setPathingState(PathingStates.SLAY);
         }
-        bot.getSlayerVariables().setState(SlayerStates.TELEPORT);
+        bot.getSlayerVariables().setState(SlayerStates.PATHING_SETUP);
         return new DoNothing();
     }
 

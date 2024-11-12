@@ -2,7 +2,6 @@ package com.runemate.dailywoes.aiobot.Data.Variables;
 
 import com.runemate.game.api.hybrid.entities.details.Locatable;
 import com.runemate.game.api.hybrid.location.navigation.Path;
-import com.runemate.game.api.hybrid.location.navigation.cognizant.ScenePath;
 import com.runemate.game.api.hybrid.web.WebPath;
 import lombok.Getter;
 import lombok.Setter;

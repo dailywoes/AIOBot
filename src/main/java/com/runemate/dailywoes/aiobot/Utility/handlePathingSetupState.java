@@ -16,7 +16,6 @@ public class handlePathingSetupState extends LeafTask {
             case DONE -> PathingUtils.setMasterPathing(bot);
             case BANK -> PathingUtils.setBankPathing(bot);
             case SLAY -> PathingUtils.setTaskPathing(bot);
-            case TELEPORT_DONE, TELEPORT_BANK, TELEPORT_SLAY -> PathingUtils.setTeleportPathing(bot);
         }
         PathingUtils.setPathingListeners(bot);
         switch (bot.getGeneralVariables().getState()) {

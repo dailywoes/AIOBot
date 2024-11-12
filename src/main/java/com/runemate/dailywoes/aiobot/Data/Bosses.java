@@ -182,7 +182,7 @@ public enum Bosses {
 
     public String checkKingBlackDragonCase(Bot bot) {
         Player player = Players.getLocal();
-        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.isIgnore() && m.isAlive()).toList());
+        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
         if (monsters.isEmpty()) {
             GameObject o = GameObjects.newQuery().names(EXIT_KBD.getFullName()).results().first();
             if (player != null && o != null && o.getPosition() != null) {
@@ -248,7 +248,7 @@ public enum Bosses {
 
     public String checkCerberusCase(Bot bot) {
         Player player = Players.getLocal();
-        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.isIgnore() && m.isAlive()).toList());
+        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
         if (!monsters.isEmpty()) {
             Coordinate mPos = monsters.get(0).getCurrentPos();
             if (player != null && mPos != null) {
@@ -290,7 +290,7 @@ public enum Bosses {
 
     public String checkHydraCase(Bot bot) {
         Player player = Players.getLocal();
-        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.isIgnore() && m.isAlive()).toList());
+        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
         if (!monsters.isEmpty()) {
             Coordinate mPos = monsters.get(0).getCurrentPos();
             if (player != null && mPos != null) {

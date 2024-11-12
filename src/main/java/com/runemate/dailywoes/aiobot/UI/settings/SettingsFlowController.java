@@ -16,8 +16,10 @@ import static com.runemate.dailywoes.aiobot.Utils.InterfaceUtils.onDiscord;
 @Log4j2
 public class SettingsFlowController extends SettingsFlowView {
     @Getter
+    final
     Bot bot;
     @Getter
+    final
     UserInterface root;
 
     public SettingsFlowController(Bot bot, UserInterface root) {

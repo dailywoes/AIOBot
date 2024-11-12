@@ -260,12 +260,12 @@ public enum GameObjectsData {
         };
     }
 
-    public Items getItem(Bot bot) {
+    public Item getItem(Bot bot) {
         return switch (this) {
-            case ENTRANCE_BRIMHAVEN_DUNGEON, TRAVEL_CART_BRIMHAVEN -> Items.COINS;
-            case ROOTS_BRIMHAVEN_DUNGEON -> Items.AXE;
-            case TUNNEL_KALPHITE_LAIR, TUNNEL_KALPHITE_QUEEN -> bot.getConfig().DIARY_DESERT_HARD ? null : Items.ROPE;
-            case GATE_TAVERLEY_2 -> Items.DUSTY_KEY;
+            case ENTRANCE_BRIMHAVEN_DUNGEON, TRAVEL_CART_BRIMHAVEN -> ItemsData.getItem("COINS");
+            case ROOTS_BRIMHAVEN_DUNGEON -> ItemsData.getItem("AXE");
+            case TUNNEL_KALPHITE_LAIR, TUNNEL_KALPHITE_QUEEN -> bot.getConfig().DIARY_DESERT_HARD ? null : ItemsData.getItem("ROPE");
+            case GATE_TAVERLEY_2 -> ItemsData.getItem("DUSTY_KEY");
             default -> null;
         };
     }

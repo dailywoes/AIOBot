@@ -506,14 +506,14 @@ public enum InfernoEvents {
     IN_DANGER {
         @Override
         public boolean setEvent(Bot bot, Player player, List<Monster> monsters, GameObject nPillar) {
-            List<Monster> filteredMonsters = new ArrayList<>(monsters.stream().filter((m) -> m.getMonster() != null && !m.isIgnore() && m.isAlive() && (jal_mejRah.test(m) || jal_imKot.test(m))).toList());
+            List<Monster> filteredMonsters = new ArrayList<>(monsters.stream().filter((m) -> m.getMonster() != null && !m.getIgnore() && m.isAlive() && (jal_mejRah.test(m) || jal_imKot.test(m))).toList());
             Coordinate safeTile = null;
 
             //log.info("Filtered monsters are: " + filteredMonsters);
 
             for(Monster monster : filteredMonsters){
                 Area mArea = monster.getArea();
-                int monsterAttackRange = MonstersData.valueOf(convertName(monster.getName())).getAttackRange(monster);
+                int monsterAttackRange = monster.getAttackRange();
                 Area mAttackArea = mArea.getArea().grow(monsterAttackRange, monsterAttackRange);
 //                if(jal_mejRah.test(monster)){
 ////                    log.info("Melee area is: " + monster.getArea());
@@ -968,7 +968,7 @@ public enum InfernoEvents {
         } else if(blood){
             spell = SpellsData.BLOOD_BARRAGE;
         }else{
-            if (monster.isMoving() && MonstersData.valueOf(convertName(monster.getName())).getFreeze()) {
+            if (monster.isMoving() && monster.getName().equals("JAL_NIB")) {
                 spell = SpellsData.ICE_BARRAGE;
             } else if(Skill.CONSTITUTION.getCurrentLevel() >= Skill.CONSTITUTION.getBaseLevel() - 5){
                 spell = SpellsData.ICE_BARRAGE;
@@ -1038,7 +1038,7 @@ public enum InfernoEvents {
         } else if(blood){
             spell = SpellsData.BLOOD_BARRAGE;
         }else{
-            if (monster.isMoving() && MonstersData.valueOf(convertName(monster.getName())).getFreeze()) {
+            if (monster.isMoving() && monster.isFreeze()) {
                 spell = SpellsData.ICE_BARRAGE;
             } else if(Skill.CONSTITUTION.getCurrentLevel() >= Skill.CONSTITUTION.getBaseLevel() - 5){
                 spell = SpellsData.ICE_BARRAGE;

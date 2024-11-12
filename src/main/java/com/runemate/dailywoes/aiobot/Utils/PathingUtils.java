@@ -1,25 +1,19 @@
 package com.runemate.dailywoes.aiobot.Utils;
 
 import com.runemate.dailywoes.aiobot.BotStates.PathingStates.PathingStates;
-import com.runemate.dailywoes.aiobot.BotStates.SlayerStates.SlayerStates;
 import com.runemate.dailywoes.aiobot.Data.*;
 import com.runemate.dailywoes.Bot;
-import com.runemate.game.api.hybrid.Scene;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.Player;
 import com.runemate.game.api.hybrid.input.direct.DirectInput;
 import com.runemate.game.api.hybrid.local.Skill;
+import com.runemate.game.api.hybrid.local.hud.interfaces.Equipment;
 import com.runemate.game.api.hybrid.location.Area;
 import com.runemate.game.api.hybrid.location.Coordinate;
 import com.runemate.game.api.hybrid.location.navigation.Path;
-import com.runemate.game.api.hybrid.location.navigation.cognizant.ScenePath;
 import com.runemate.game.api.hybrid.region.Players;
 import com.runemate.game.api.hybrid.util.calculations.Distance;
-import com.runemate.game.api.hybrid.web.WebPath;
-import com.runemate.game.api.hybrid.web.WebPathRequest;
-import com.runemate.game.api.osrs.local.hud.interfaces.Magic;
 import com.runemate.pathfinder.Pathfinder;
-import com.runemate.pathfinder.data.JewelleryBox;
 import com.runemate.pathfinder.data.Portal;
 import com.runemate.pathfinder.model.POH;
 import lombok.Getter;
@@ -42,75 +36,28 @@ public class PathingUtils {
 
     public static void walkToCoordinate(Bot bot, Coordinate location) {
         if (bot.getPathingVariables().getPath() != null) {
-            if(bot.getPathingVariables().getLastStep() != null && Objects.equals(bot.getPathingVariables().getLastStep(), bot.getPathingVariables().getPath().getNext())){
+            try{
+                if(!bot.getPathingVariables().getPath().step()) throw new Exception();
+                log.info("Taking step");
+                delay(750, 1000);
+            }catch(Exception e){
                 bot.getPathingVariables().resetPath();
-            }else{
-                bot.getPathingVariables().setLastStep(bot.getPathingVariables().getPath().getNext());
-                if (bot.getPathingVariables().getPath().step(true)) {
-                    delay(750, 1000);
-                } else {
-                    bot.getPathingVariables().resetPath();
-                }
+                log.info("Resetting path");
             }
         } else {
-            delay(250, 300);
-            //get players spellbook
-            bot.getPathingVariables().setPath(buildPathing(bot, location, Portal.FALADOR));
+            log.info("Building path");
+            if(bot.getBankVariables().getAdditionalItems().contains("DRAMEN_STAFF")) EquipmentUtils.equipFairyRingStaff(bot);
+            bot.getPathingVariables().setPath(buildPathing(bot, location, bot.getSlayerVariables().getTask().getTeleport()));
             //TODO error catch?
         }
     }
 
-//    public static void walkToCoordinate(Bot bot, Coordinate location) {
-//        if (bot.getPathingVariables().getScenePath() != null) {
-//            if(bot.getPathingVariables().getLastStep() != null && Objects.equals(bot.getPathingVariables().getLastStep(), bot.getPathingVariables().getScenePath().getNext())){
-//                bot.getPathingVariables().resetScenePath();
-//            }else{
-//                bot.getPathingVariables().setLastStep(bot.getPathingVariables().getScenePath().getNext());
-//                if (bot.getPathingVariables().getScenePath().step(true)) {
-//                    delay(750, 1000);
-//                } else {
-//                    bot.getPathingVariables().resetScenePath();
-//                }
-//            }
-//        } else if (bot.getPathingVariables().getWebPath() != null) {
-//            if (bot.getPathingVariables().getWebPath().step(true)) {
-//                delay(750, 1000);
-//            } else {
-//                bot.getPathingVariables().resetWebPath();
-//            }
-//        } else {
-//            delay(250, 300);
-//            bot.getPathingVariables().setScenePath(buildScenePathing(bot, location));
-//            if (bot.getPathingVariables().getScenePath() == null) {
-//                log.info("Failed to build ScenePath, trying WebPath");
-//                bot.getPathingVariables().setWebPath(buildWebPathing(bot, location, bot.getPathingVariables().getScenePath()));
-//            }
-//            if (bot.getPathingVariables().getScenePath() == null && bot.getPathingVariables().getWebPath() == null) {
-//                log.info("Failed to build WebPath");
-//                bankTask(bot);
-//            }
-//        }
-//    }
-
-    public static List<Coordinate> getMonsterOccupiedCoordinates(List<Monster> monsters){
+    public static List<Coordinate> getMonsterOccupiedCoordinates(List<Monster> monsters, boolean nextPos){
         List<Coordinate> occupied = new ArrayList<>();
 
         for(Monster m : monsters){
             if(m.getMonster() == null) continue;
-            Area mArea = getMonsterArea(m);
-
-            if(mArea == null) continue;
-            occupied.addAll(mArea.getCoordinates());
-        }
-        return occupied;
-    }
-
-    public static List<Coordinate> getMonstersNextOccupiedCoordinates(List<Monster> monsters){
-        List<Coordinate> occupied = new ArrayList<>();
-
-        for(Monster m : monsters){
-            if(m.getMonster() == null) continue;
-            Area mArea = getMonsterArea(m, m.getNextPos());
+            Area mArea = nextPos ? getMonsterArea(m, m.getNextPos()) : getMonsterArea(m);
 
             if(mArea == null) continue;
             occupied.addAll(mArea.getCoordinates());
@@ -131,12 +78,12 @@ public class PathingUtils {
     }
 
     public static Coordinate monsterCanAndWillMove(Bot bot, Monster monster, Coordinate mPos, int length, int xDif, int yDif){
-        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.isIgnore() && m.isAlive()).toList());
+        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
         List<Monster> filteredMonsters = new ArrayList<>(monsters.stream().filter((m) -> m != monster).toList());
         filteredMonsters.removeIf(m -> m.getHp() == 0);
         filteredMonsters.removeIf(m -> !m.isAlive());
 
-        List<Coordinate> occupied = new ArrayList<>(getMonsterOccupiedCoordinates(filteredMonsters));
+        List<Coordinate> occupied = new ArrayList<>(getMonsterOccupiedCoordinates(filteredMonsters, false));
         int[][] collisionFlags = bot.getCombatVariables().getCollisionFlags();
 
         if(Math.abs(xDif) > 1) xDif = xDif/Math.abs(xDif);
@@ -327,10 +274,20 @@ public class PathingUtils {
         }
     }
 
-    public static Path buildPathing(Bot bot, Coordinate location, Portal portal) {
+    public static Path buildPathing(Bot bot, Coordinate location, String teleport) {
         Pathfinder pathfinder = Pathfinder.create(bot);
         log.info("Building Pathfinder Path to " + location.toString());
+        log.info("bot.getConfig().isHOUSE_FAIRY_RING(): " + bot.getConfig().isHOUSE_FAIRY_RING());
+        Portal portal;
+        try{
+            portal = Portal.valueOf(teleport);
+            log.info("Teleport portal is: " + portal);
+        }catch(Exception e){
+            portal = null;
+            log.info("Teleport portal is null");
+        }
         portal = bot.getConfig().isUSING_HOUSE() ? portal : null;
+        //todo portal
         Path path = pathfinder.pathBuilder()
                 .preferAccuracy()
                 .poh(
@@ -338,35 +295,18 @@ public class PathingUtils {
                                 .mountedGlory(bot.getConfig().isHOUSE_GLORY())
                                 .mountedXericsTalisman(bot.getConfig().isHOUSE_XERICS())
                                 .mountedDigsitePendant(bot.getConfig().isHOUSE_DIGSITE())
-                                .jewelleryBoxTier(JewelleryBox.Tier.valueOf(bot.getConfig().getHOUSE_JEWELLERY_BOX()))
+                                //.jewelleryBoxTier(JewelleryBox.Tier.valueOf(bot.getConfig().getHOUSE_JEWELLERY_BOX()))
                                 .nexusPortal(portal)
                                 .portal(portal)
                                 .spiritTree(bot.getConfig().isHOUSE_SPIRIT_TREE())
-                                .fairyRing(bot.getConfig().isHOUSE_FAIRY_RING())
+                                //TODO case for elite diary completed
+                                .fairyRing(bot.getConfig().isHOUSE_FAIRY_RING() && Equipment.containsAnyOf("Dramen staff", "Lunar staff"))
                                 .build()
                 )
                 .destination(location)
                 .findPath();
 
         return path;
-    }
-
-    public static ScenePath buildScenePathing(Bot bot, Coordinate location) {
-        ScenePath scenePath = null;
-        log.info("Building ScenePath to " + location.toString());
-        if (Scene.getArea().contains(location)) {
-            scenePath = ScenePath.buildTo(location);
-        }
-        return scenePath;
-    }
-
-    public static WebPath buildWebPathing(Bot bot, Coordinate location, Path path) {
-        WebPath webPath = null;
-        log.info("Building WebPath to " + location.toString());
-        if (!Scene.getArea().contains(location) || path == null) {
-            webPath = WebPathRequest.builder().setUsingTeleports(false).setDestination(location).build();
-        }
-        return webPath;
     }
 
     public static String[] checkObstacleRequirements(Bot bot, String[] params, int index) {
@@ -376,7 +316,7 @@ public class PathingUtils {
         for (String s : new ArrayList<>(Arrays.asList(params).subList(index, params.length))) {
             if (isNpcOrObjectOrCoord(s) == 1) {
                 if (GameObjectsData.valueOf(s).getItem(bot) != null) {
-                    String item = GameObjectsData.valueOf(s).getItem(bot).name();
+                    String item = GameObjectsData.valueOf(s).getItem(bot).getName();
                     log.info("Adding " + item + " to required Items.");
                     if (pathingItems.contains(item)) {
                         pathingItemsCount.set(pathingItems.indexOf(item), pathingItemsCount.get(pathingItems.indexOf(item)) + 1);
@@ -409,16 +349,16 @@ public class PathingUtils {
     public static void setMasterPathing(Bot bot) {
         setPathing(
                 bot,
-                bot.getSlayerVariables().getMasterParameters()[2],
-                new ArrayList<>(Arrays.asList(bot.getSlayerVariables().getMasterParameters()).subList(3, bot.getSlayerVariables().getMasterParameters().length))
+                bot.getSlayerVariables().getMaster().getDestination(),
+                new ArrayList<>()
         );
     }
 
     public static void setTaskPathing(Bot bot) {
         setPathing(
                 bot,
-                bot.getSlayerVariables().getTaskParameters()[bot.getSlayerVariables().getDestinationIndex()],
-                new ArrayList<>(Arrays.asList(bot.getSlayerVariables().getTaskParameters()).subList(bot.getSlayerVariables().getObstacleIndex(), bot.getSlayerVariables().getTaskParameters().length))
+                bot.getSlayerVariables().getTask().getDestination(),
+                new ArrayList<>(Arrays.asList(bot.getSlayerVariables().getTask().getObstacles()))
         );
     }
 
@@ -494,26 +434,15 @@ public class PathingUtils {
             }
             log.info("Checking if next obstacle is reachable.");
             obstacle = new Coordinate(Integer.parseInt(coords[0]), Integer.parseInt(coords[1]), Integer.parseInt(coords[2]));
-            ScenePath nextScenePath;
+            Path nextPath;
             for (int x = 0; x < 10; x++) {
-                nextScenePath = buildScenePathing(bot, obstacle);
-                if (nextScenePath != null) {
+                nextPath = buildPathing(bot, obstacle, null);
+                if (nextPath != null) {
                     bot.getPathingVariables().removeObstacle();
                     delayWhileMoving(100, 150);
                     delayWhileNotIdle(100, 150);
                     log.info("Removing " + var3 + " from obstacles.");
                     break;
-                } else {
-                    WebPath nextWebPath = buildWebPathing(bot, obstacle, null);
-                    if (nextWebPath != null) {
-                        bot.getPathingVariables().removeObstacle();
-                        delayWhileMoving(100, 150);
-                        delayWhileNotIdle(100, 150);
-                        log.info("Removing " + var3 + " from obstacles.");
-                        break;
-                    }else{
-                        if(x == 9) return false;
-                    }
                 }
                 delayWhileNotIdle(200, 250);
             }
@@ -530,8 +459,8 @@ public class PathingUtils {
                 return 1;
             }
         }
-        for (NPCsData n : NPCsData.values()) {
-            if (n.name().equalsIgnoreCase(s)) {
+        for (Map.Entry<String, NPC> entry : NPCsData.getNpcsMap().entrySet()) {
+            if (entry.getValue().getName().equalsIgnoreCase(s)) {
                 return 2;
             }
         }
@@ -547,7 +476,7 @@ public class PathingUtils {
                 return GameObjectsData.valueOf(obstacle).getCoordinates().split(", ");
             }
             case 2 -> {
-                return NPCsData.valueOf(obstacle).getCoordinates().split(", ");
+                return NPCsData.getNPC(obstacle).getCoordinates().split(", ");
             }
             default -> {
                 log.info("Unknown obstacle type.");
@@ -686,23 +615,6 @@ public class PathingUtils {
         return false;
     }
 
-    public static void setPathingStateAfterTeleport(Bot bot){
-        bot.getSlayerVariables().setState(SlayerStates.PATHING_SETUP);
-        bot.getGeneralVariables().setRetry(0);
-        log.info("Pathing state is: " + bot.getGeneralVariables().getPathingState());
-        switch (bot.getGeneralVariables().getPathingState()) {
-            case TELEPORT_DONE -> {
-                bot.getGeneralVariables().setPathingState(PathingStates.DONE);
-            }
-            case TELEPORT_BANK -> {
-                bot.getGeneralVariables().setPathingState(PathingStates.BANK);
-            }
-            case TELEPORT_SLAY -> {
-                bot.getGeneralVariables().setPathingState(PathingStates.SLAY);
-            }
-        }
-    }
-
     public static boolean checkDanger(int flags, int type) {
         if (((flags >> type) & 1) == 1) {
             return true;
@@ -726,12 +638,11 @@ public class PathingUtils {
         return adjacent;
     }
 
-    private static ArrayList<Coordinate> removeCorners(int targetX, int targetY, int targetZ, int targetSize, ArrayList<Coordinate> adjacent) {
+    private static void removeCorners(int targetX, int targetY, int targetZ, int targetSize, ArrayList<Coordinate> adjacent) {
         adjacent.remove(new Coordinate(targetX - 1, targetY - 1, targetZ));
         adjacent.remove(new Coordinate(targetX - 1, targetY + targetSize, targetZ));
         adjacent.remove(new Coordinate(targetX + targetSize, targetY - 1, targetZ));
         adjacent.remove(new Coordinate(targetX + targetSize, targetY + targetSize, targetZ));
-        return adjacent;
     }
 
     public final static Comparator<Coordinate> compareDistance = (i1, i2) -> {
@@ -807,7 +718,7 @@ public class PathingUtils {
         if (monster.getArea().contains(pPos)) return monster.getCurrentPos();
 
         Area mArea = monster.getArea();
-        int monsterAttackRange = MonstersData.valueOf(convertName(monster.getName())).getAttackRange(monster);
+        int monsterAttackRange = monster.getAttackRange();
         Area mAttackArea = mArea.getArea().grow(monsterAttackRange, monsterAttackRange);
         if(monsterAttackRange == 1){
             if(monster.isLOS() && findAreaAdjacentCoords(monster.getCurrentPos(), monster.getArea(), monster.getLength()).contains(pPos)) {

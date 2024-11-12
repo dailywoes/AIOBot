@@ -28,6 +28,7 @@ import static com.runemate.dailywoes.aiobot.Utils.InterfaceUtils.defineRootVBox;
 public class UserInterface extends VBox {
 
     @Getter
+    final
     Bot bot;
     SettingsBox[] settingsBox;
     SettingsFlowController settingsFlow;

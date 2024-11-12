@@ -1,7 +1,7 @@
 package com.runemate.dailywoes.aiobot.Utils;
 
 import com.runemate.dailywoes.aiobot.BotStates.SlayerStates.SlayerStates;
-import com.runemate.dailywoes.aiobot.Data.Items;
+import com.runemate.dailywoes.aiobot.Data.ItemsData;
 import com.runemate.dailywoes.Bot;
 import com.runemate.game.api.client.ClientUI;
 import com.runemate.game.api.hybrid.Environment;
@@ -27,6 +27,20 @@ import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
 @Log4j2
 public class EquipmentUtils {
 
+    public static void equipFairyRingStaff(Bot bot) {
+        if (Equipment.contains(ItemsData.getItem("DRAMEN_STAFF").getFullName()) ||
+                Equipment.contains(ItemsData.getItem("LUNAR_STAFF").getFullName())) {
+            return;
+        }
+
+        String staffToEquip = Inventory.contains(ItemsData.getItem("DRAMEN_STAFF").getFullName())
+                ? "DRAMEN_STAFF"
+                : "LUNAR_STAFF";
+
+        equipItem(bot, ItemsData.getItem(staffToEquip).getFullName(), true);
+        Utils.delay(600, 600);
+    }
+
     public static boolean doWeNeedToChangeEquipment(Bot bot, boolean singleItemEquip) {
         ArrayList<Integer> indexes = checkEquipment(bot, bot.getCombatVariables().getEquipment());
         //log.info("Indexes to change are: " + indexes);
@@ -37,9 +51,9 @@ public class EquipmentUtils {
                 //log.info("equipment is: " + bot.getCombatVariables().getEquipment());
                 String item = bot.getCombatVariables().getEquipment().get(index);
                 try {
-                    if (Items.valueOf(item).hasVersions()) {
+                    if (ItemsData.getItem(item).hasVersions()) {
                         log.info("Item " + item + " has versions");
-                        for (String i : Items.valueOf(item).getVersions()) {
+                        for (String i : ItemsData.getItem(item).getVersionNames()) {
                             if (checkInventory(i)) {
                                 if(!equipItem(bot, i, true)){
                                     return false;
@@ -49,7 +63,7 @@ public class EquipmentUtils {
                             }
                         }
                     } else {
-                        if (!equipItem(bot, Items.valueOf(item).getFullName(), true)) {
+                        if (!equipItem(bot, ItemsData.getItem(item).getFullName(), true)) {
                         //if (!equipItem(bot, Items.valueOf(item).getFullName(), DI)) {
                             return false;
                         }
@@ -105,9 +119,9 @@ public class EquipmentUtils {
         for (String i : equipment) {
             try {
                 if (!i.equals("")) {
-                    if (Items.valueOf(i).hasVersions()) {
+                    if (ItemsData.getItem(i).hasVersions()) {
                         boolean flag = false;
-                        for (String s : Items.valueOf(i).getVersions()) {
+                        for (String s : ItemsData.getItem(i).getVersionNames()) {
                             if (Equipment.contains(s)) {
                                 flag = true;
                                 break;
@@ -118,7 +132,7 @@ public class EquipmentUtils {
                             indexes.add(equipment.indexOf(i));
                         }
                     } else {
-                        if (!Equipment.contains(Items.valueOf(i).getFullName())) {
+                        if (!Equipment.contains(ItemsData.getItem(i).getFullName())) {
                             //log.info("equipment missing is: " + i);
                             indexes.add(equipment.indexOf(i));
                         }
@@ -143,9 +157,9 @@ public class EquipmentUtils {
             try {
                 if (!i.equals("")) {
                     log.info("Item is: " + i);
-                    if (Items.valueOf(i).hasVersions()) {
+                    if (ItemsData.getItem(i).hasVersions()) {
                         boolean flag = false;
-                        for (String s : Items.valueOf(i).getVersions()) {
+                        for (String s : ItemsData.getItem(i).getVersionNames()) {
                             log.info("Item is: " + s);
                             if (Equipment.contains(s)) {
                                 flag = true;
@@ -157,7 +171,7 @@ public class EquipmentUtils {
                             indexes.add(equipment.indexOf(i));
                         }
                     } else {
-                        if (!Equipment.contains(Items.valueOf(i).getFullName())) {
+                        if (!Equipment.contains(ItemsData.getItem(i).getFullName())) {
                             //log.info("equipment missing is: " + i);
                             indexes.add(equipment.indexOf(i));
                         }
@@ -184,7 +198,7 @@ public class EquipmentUtils {
                         SpriteItem worn = Equipment.getItemIn(iDef.getEquipmentSlot());
                         if (worn != null && worn.getDefinition() != null && !worn.getDefinition().isTwoHanded()) {
                             if (iDef.isTwoHanded() && Inventory.isFull()) {
-                                String p = Items.valueOf(bot.getBankVariables().getHealing()).getFullName();
+                                String p = ItemsData.getItem(bot.getBankVariables().getHealing()).getFullName();
                                 dropFood(bot, p, p);
                             }
                         }
@@ -259,14 +273,14 @@ public class EquipmentUtils {
 
     public static void replaceEquipment(Bot bot) {
         String[] equipment = getEquipmentByStyle(bot).clone();
-        String item = bot.getSlayerVariables().getTaskParameters()[bot.getSlayerVariables().getItemIndex()];
+        String item = bot.getSlayerVariables().getTask().getItem();
         try {
             if (!Arrays.asList(equipment).contains(item)) {
-                ItemDefinition itemDef = ItemDefinition.get(getItemID(Items.valueOf(item).getFullName()));
+                ItemDefinition itemDef = ItemDefinition.get(getItemID(ItemsData.getItem(item).getFullName()));
                 //log.info("Equipment is: " + Arrays.toString(equipment));
                 if (itemDef != null) {
                     for (String i : equipment) {
-                        ItemDefinition iDef = ItemDefinition.get(getItemID(Items.valueOf(i).getFullName()));
+                        ItemDefinition iDef = ItemDefinition.get(getItemID(ItemsData.getItem(i).getFullName()));
                         if (iDef != null) {
                             if (itemDef.getEquipmentSlot() == iDef.getEquipmentSlot()) {
                                 String current = convertName(iDef.getName());

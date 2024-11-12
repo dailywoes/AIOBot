@@ -2,7 +2,6 @@ package com.runemate.dailywoes.aiobot.Utility;
 
 import static com.runemate.dailywoes.aiobot.BotStates.SlayerStates.SlayerStates.*;
 
-import com.runemate.dailywoes.aiobot.BotStates.SlayerStates.SlayerStates;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utils.SlayerUtils;
 import com.runemate.game.api.script.framework.tree.LeafTask;
@@ -31,10 +30,6 @@ public class handlePathingState extends LeafTask {
             }
             case SLAY -> {
                 SlayerUtils.startSlaying(bot);
-                bot.getGeneralVariables().setRetry(0);
-            }
-            case TELEPORT_DONE, TELEPORT_BANK, TELEPORT_SLAY -> {
-                bot.getSlayerVariables().setState(SlayerStates.TELEPORT);
                 bot.getGeneralVariables().setRetry(0);
             }
         }

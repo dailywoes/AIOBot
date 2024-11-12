@@ -35,7 +35,6 @@ public class Slayer extends BranchTask {
         }
         return switch(bot.getSlayerVariables().getState()){
             case BANKING                    -> new Banking(bot);
-            case TELEPORT                   -> handleTeleportState();
             case PATHING                    -> new Pathing(bot);
             case PATHING_SETUP              -> handlePathingSetupState();
             case SLAYING_SETUP              -> new GetSlayerInfo(bot);
@@ -49,9 +48,6 @@ public class Slayer extends BranchTask {
     @Override
     public TreeTask failureTask() {
         return null;
-    }
-    public handleTeleportState handleTeleportState(){
-        return new handleTeleportState(bot);
     }
     public handlePathingSetupState handlePathingSetupState(){
         return new handlePathingSetupState(bot);

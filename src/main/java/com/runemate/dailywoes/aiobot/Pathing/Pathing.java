@@ -1,10 +1,7 @@
 package com.runemate.dailywoes.aiobot.Pathing;
 
-import com.runemate.dailywoes.aiobot.BotStates.PathingStates.PathingStates;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utility.DoNothing;
-import com.runemate.dailywoes.aiobot.Utils.EquipmentUtils;
-import com.runemate.dailywoes.aiobot.Utils.SlayerUtils;
 import com.runemate.game.api.hybrid.entities.Player;
 import com.runemate.game.api.hybrid.region.Players;
 import com.runemate.game.api.script.framework.tree.BranchTask;
@@ -17,12 +14,8 @@ public class Pathing extends BranchTask {
 
     public Pathing(Bot bot) {
         bot.getCombatVariables().setDICounter(0);
-        this.bot = bot;
-        if (bot.getGeneralVariables().getPathingState() == PathingStates.SLAY) {
-            SlayerUtils.setStyle(bot);
-            EquipmentUtils.doWeNeedToChangeEquipment(bot, false);
-        }
         player = Players.getLocal();
+        this.bot = bot;
     }
 
     @Override

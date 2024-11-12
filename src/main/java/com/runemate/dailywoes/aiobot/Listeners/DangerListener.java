@@ -46,15 +46,19 @@ public class DangerListener implements EngineListener {
                         }
                     }
                     if (dangerRadius != null) {
-                        for (MonstersData monster : MonstersData.values()) {
-                            int[] levels = IntStream.range((player.getCombatLevel() / 2), 500).toArray();
-                            if (Npcs.newQuery().names(Pattern.compile(monster.getFullName())).within(dangerRadius).levels(levels).results().size() != 0) {
-                                if (monster.getAggressive()) {
-                                    setPrayers(new ArrayList<>(Collections.singleton(monster.getPrayerStyle(bot, 0))));
-                                    return;
-                                }
-                            }
-                        }
+                        //TODO redo this
+//                        for (MonstersData monster : MonstersData.values()) {
+//                            int[] levels = IntStream.range((player.getCombatLevel() / 2), 500).toArray();
+//                            if (Npcs.newQuery().names(Pattern.compile(monster.getFullName())).within(dangerRadius).levels(levels).results().size() != 0) {
+//                                if (monster.getAggressive()) {
+//                                    setPrayers(new ArrayList<>(Collections.singleton(monster.getPrayerStyle(bot, 0))));
+//                                    return;
+//                                }
+//                            }else{
+//                                setPrayers(new ArrayList<>());
+//                            }
+//                        }
+                        setPrayers(new ArrayList<>());
                     }
                 }
             }else{

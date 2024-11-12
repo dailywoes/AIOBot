@@ -11,20 +11,6 @@ public enum TeleportLocations {
     WATCHTOWER, YANILLE, KHARYRLL, ANNAKARL, LUNAR_ISLE, WEST_ARDOUGNE,
     CEMETARY, CATHERBY, MIND_ALTAR, BARROWS, GHORROCK, HARMONY_ISLAND,
     BATTLEFRONT, WATERBIRTH_ISLAND, FISHING_GUILD, APE_ATOLL_DUNGEON,
-    TREE_TREE_GNOME_VILLAGE, TREE_GNOME_STRONGHOLD, TREE_BATTLEFIELD_OF_KHAZARD, TREE_GRAND_EXCHANGE, TREE_FELDIP_HILLS,
-    TREE_PRIFDDINAS, TREE_PORT_SARIM, TREE_ETCETERIA, TREE_BRIMHAVEN, TREE_HOSIDIUS, TREE_FARMING_GUILD,
-    TREE_POISON_WASTE,
-    FAIRY_MUDSKIPPER_POINT, FAIRY_ISLANDS_ARDOUGNE, FAIRY_DORGESHUUN_CAVE, FAIRY_SLAYER_CAVE,
-    FAIRY_ISLANDS_PENGUINS, FAIRY_NECROPOLIS, FAIRY_PISCATORIS_HUNTER_AREA, FAIRY_HOSIDIUS,
-    FAIRY_FELDIP_HILLS_HUNTER_AREA, FAIRY_ISLANDS_LIGHTHOUSE, FAIRY_HAUNTED_WOODS, FAIRY_ABYSSAL_AREA,
-    FAIRY_MCGRUBORS_WOOD, FAIRY_ISLANDS_MORT_MYRE, FAIRY_KALPHITE_CAVE, FAIRY_ARDOUGNE_ZOO, FAIRY_ISLANDS_SOUL_WARS,
-    FAIRY_FISHER_REALM, FAIRY_ISLANDS_ZUL_ANDRA, FAIRY_FELDIP_HILLS_CWARS, FAIRY_ENCHANTED_VALLEY,
-    FAIRY_MORT_MYRE_SWAMP, FAIRY_ZANARIS, FAIRY_TZHAAR, FAIRY_LEGENDS_GUILD, FAIRY_YUBIUSK, FAIRY_MOUNT_QUIDAMORTEM,
-    FAIRY_ISLANDS_MISCELLANIA, FAIRY_YANILLE, FAIRY_MOUNT_KARUULM, FAIRY_ARCEUUS_LIBRARY, FAIRY_SINCLAIR_MANSION,
-    FAIRY_COSMIC_ENTITY, FAIRY_TAI_BWO_WANNAI, FAIRY_CANIFIS, FAIRY_ISLANDS_DRAYNOR_VILLAGE, FAIRY_ISLANDS_APE_ATOLL,
-    FAIRY_ISLANDS_HAZELMERE, FAIRY_ABYSSAL_NEXUS, FAIRY_GORAKS_PLANE, FAIRY_WIZARDS_TOWER, FAIRY_TOWER_OF_LIFE,
-    FAIRY_CHASM_OF_FIRE, FAIRY_GNOME_GLIDER, FAIRY_EDGEVILLE, FAIRY_POLAR_HUNTER_AREA, FAIRY_NARDAH,
-    FAIRY_ISLANDS_POISON_WASTE, FAIRY_MYREQUE,
     JEWEL_PVP_ARENA, JEWEL_CASTLE_WARS, JEWEL_FEROX_ENCLAVE, JEWEL_BURTHORPE,
     JEWEL_BARBARIAN_OUTPOST, JEWEL_CORPOREAL_BEAST, JEWEL_TEARS_OF_GUTHIX, JEWEL_WINTERTODT_CAMP,
     JEWEL_WARRIORS_GUILD, JEWEL_CHAMPIONS_GUILD, JEWEL_MONASTERY, JEWEL_RANGING_GUILD,
@@ -51,64 +37,7 @@ public enum TeleportLocations {
             case WATERBIRTH_ISLAND, GHORROCK -> Utils.createNewArea("2546, 3755, 0".split(", "), 100);
             //TODO update ghorrock
             case LUNAR_ISLE -> Utils.createNewArea("2109, 3915, 0".split(", "), 100);
-            case TREE_GNOME_STRONGHOLD -> Utils.createNewArea("2461, 3444, 0".split(", "), 100);
-            case TREE_FELDIP_HILLS -> Utils.createNewArea("2488, 2850, 0".split(", "), 100);
-            case TREE_PRIFDDINAS -> Utils.createNewArea("3274, 6123, 0".split(", "), 100);
-
-            case FAIRY_MUDSKIPPER_POINT -> Utils.createNewArea("2996, 3114, 0".split(", "), 100);           //AIQ
-            //AIR
-            //AJP
-            //AJQ
-            case FAIRY_SLAYER_CAVE -> Utils.createNewArea("2780, 3613, 0".split(", "), 100);                //AJR
-            //AJS
-            //AKP
-            case FAIRY_PISCATORIS_HUNTER_AREA -> Utils.createNewArea("2319, 3619, 0".split(", "), 100);     //AKQ
-            case FAIRY_FELDIP_HILLS_HUNTER_AREA -> Utils.createNewArea("2571, 2956, 0".split(", "), 100);   //AKS
-            case FAIRY_ISLANDS_LIGHTHOUSE -> Utils.createNewArea("2503, 3636, 0".split(", "), 100);         //ALP
-            case FAIRY_HAUNTED_WOODS -> Utils.createNewArea("3597, 3495, 0".split(", "), 100);              //ALQ
-            case FAIRY_ABYSSAL_AREA -> Utils.createNewArea("3059, 4875, 0".split(", "), 100);               //ALR
-            case FAIRY_MCGRUBORS_WOOD -> Utils.createNewArea("2644, 3495, 0".split(", "), 100);             //ALS
-
-            case FAIRY_ISLANDS_MORT_MYRE -> Utils.createNewArea("3410, 3324, 0".split(", "), 100);          //BIP
-            case FAIRY_KALPHITE_CAVE -> Utils.createNewArea("3251, 3095, 0".split(", "), 100);              //BIQ
-            case FAIRY_ARDOUGNE_ZOO -> Utils.createNewArea("2635, 3266, 0".split(", "), 100);               //BIS
-            case FAIRY_ISLANDS_SOUL_WARS -> Utils.createNewArea("2267, 2976, 0".split(", "), 100);          //BJP
-            case FAIRY_FISHER_REALM -> Utils.createNewArea("2650, 4730, 0".split(", "), 100);               //BJR
-            case FAIRY_ISLANDS_ZUL_ANDRA -> Utils.createNewArea("2150, 3070, 0".split(", "), 100);          //BJS
-            case FAIRY_FELDIP_HILLS_CWARS -> Utils.createNewArea("2385, 3035, 0".split(", "), 100);         //BKP
-            case FAIRY_ENCHANTED_VALLEY -> Utils.createNewArea("3041, 4532, 0".split(", "), 100);           //BKQ
-            case FAIRY_MORT_MYRE_SWAMP -> Utils.createNewArea("3469, 3431, 0".split(", "), 100);            //BKR
-            case FAIRY_ZANARIS -> Utils.createNewArea("2412, 4434, 0".split(", "), 100);                    //BKS
-            case FAIRY_TZHAAR -> Utils.createNewArea("2437, 5126, 0".split(", "), 200);                     //BLP
-            //BLQ
-            case FAIRY_LEGENDS_GUILD -> Utils.createNewArea("2740, 3351, 0".split(", "), 100);              //BLR
-            case FAIRY_MOUNT_QUIDAMORTEM -> Utils.createNewArea("1295, 3493, 0".split(", "), 100);          //BLS
-
-            //CIP
-            case FAIRY_YANILLE -> Utils.createNewArea("2528, 3127, 0".split(", "), 100);                    //CIQ
-            case FAIRY_MOUNT_KARUULM -> Utils.createNewArea("1302, 3762, 0".split(", "), 100);              //CIR
-            case FAIRY_ARCEUUS_LIBRARY -> Utils.createNewArea("1639, 3868, 0".split(", "), 100);            //CIS
-            case FAIRY_SINCLAIR_MANSION -> Utils.createNewArea("2705, 3576, 0".split(", "), 100);           //CJR
-            case FAIRY_COSMIC_ENTITY -> Utils.createNewArea("2075, 4848, 0".split(", "), 100);              //CKP
-            //case FAIRY_ALDARIN -> Utils.createNewArea("3447, 3470, 0".split(", "), 100);                    //CKQ
-            case FAIRY_TAI_BWO_WANNAI -> Utils.createNewArea("2801, 3003, 0".split(", "), 100);             //CKR
-            case FAIRY_CANIFIS -> Utils.createNewArea("3447, 3470, 0".split(", "), 100);                    //CKS
-            case FAIRY_ISLANDS_DRAYNOR_VILLAGE -> Utils.createNewArea("3082, 3206, 0".split(", "), 100);    //CLP
-            case FAIRY_ISLANDS_APE_ATOLL -> Utils.createNewArea("2740, 2738, 0".split(", "), 100);          //CLR
-            case FAIRY_ISLANDS_HAZELMERE -> Utils.createNewArea("2682, 3081, 0".split(", "), 100);          //CLS
-
-            case FAIRY_ABYSSAL_NEXUS -> Utils.createNewArea("3037, 4763, 0".split(", "), 100);              //DIP
-            //DIQ
-            case FAIRY_GORAKS_PLANE -> Utils.createNewArea("1455, 3658, 0".split(", "), 100);               //DIR
-            case FAIRY_WIZARDS_TOWER -> Utils.createNewArea("3108, 3149, 0".split(", "), 100);              //DIS
-            case FAIRY_TOWER_OF_LIFE -> Utils.createNewArea("2658, 3230, 0".split(", "), 100);              //DJP
-            case FAIRY_CHASM_OF_FIRE -> Utils.createNewArea("1455, 3658, 0".split(", "), 100);              //DJR
-            case FAIRY_GNOME_GLIDER -> Utils.createNewArea("2900, 3111, 0".split(", "), 100);               //DKP
-            case FAIRY_EDGEVILLE -> Utils.createNewArea("3129, 3496, 0".split(", "), 100);                  //DKR
-            case FAIRY_POLAR_HUNTER_AREA -> Utils.createNewArea("2744, 3719, 0".split(", "), 100);          //DKS
-            case FAIRY_NARDAH -> Utils.createNewArea("3423, 3016, 0".split(", "), 100);                     //DLQ
-            case FAIRY_ISLANDS_POISON_WASTE -> Utils.createNewArea("2213, 3099, 0".split(", "), 100);       //DLR
-            case FAIRY_MYREQUE -> Utils.createNewArea("3447, 9824, 0".split(", "), 100);                    //DLS
+            //DLS
 
             case DIARY_DURADEL -> Utils.createNewArea("2869, 2979, 1".split(", "), 100);
             case DIARY_KONAR -> Utils.createNewArea("1311, 3799, 0".split(", "), 100);
@@ -158,67 +87,6 @@ public enum TeleportLocations {
             case WATERBIRTH_ISLAND -> "Waterbirth Island";
             case FISHING_GUILD -> "Fishing Guild";
             case APE_ATOLL_DUNGEON -> "Ape Atoll Dungeon";
-            case TREE_TREE_GNOME_VILLAGE -> "Tree Gnome Village";
-            case TREE_GNOME_STRONGHOLD -> "Gnome Stronghold";
-            case TREE_BATTLEFIELD_OF_KHAZARD -> "Battlefield of Khazard";
-            case TREE_GRAND_EXCHANGE -> "Grand Exchange";
-            case TREE_FELDIP_HILLS -> "Feldip Hills";
-            case TREE_PRIFDDINAS -> "Prifddinas";
-            case TREE_PORT_SARIM -> "Port Sarim";
-            case TREE_ETCETERIA -> "Etceteria";
-            case TREE_BRIMHAVEN -> "Brimhaven";
-            case TREE_HOSIDIUS -> "Hosidius";
-            case TREE_FARMING_GUILD -> "Farming Guild";
-            case TREE_POISON_WASTE -> "Poison Waste";
-            case FAIRY_MUDSKIPPER_POINT -> "A I Q";
-            case FAIRY_ISLANDS_ARDOUGNE -> "A I R";
-            case FAIRY_DORGESHUUN_CAVE -> "A J Q";
-            case FAIRY_SLAYER_CAVE -> "A J R";
-            case FAIRY_ISLANDS_PENGUINS -> "A J S";
-            case FAIRY_NECROPOLIS -> "A K P";
-            case FAIRY_PISCATORIS_HUNTER_AREA -> "A K Q";
-            case FAIRY_HOSIDIUS -> "A K R";
-            case FAIRY_FELDIP_HILLS_HUNTER_AREA -> "A K S";
-            case FAIRY_ISLANDS_LIGHTHOUSE -> "A L P";
-            case FAIRY_HAUNTED_WOODS -> "A L Q";
-            case FAIRY_ABYSSAL_AREA -> "A L R";
-            case FAIRY_MCGRUBORS_WOOD -> "A L S";
-            case FAIRY_ISLANDS_MORT_MYRE -> "B I P";
-            case FAIRY_KALPHITE_CAVE -> "B I Q";
-            case FAIRY_ARDOUGNE_ZOO -> "B I S";
-            case FAIRY_ISLANDS_SOUL_WARS -> "B J P";
-            case FAIRY_FISHER_REALM -> "B J R";
-            case FAIRY_ISLANDS_ZUL_ANDRA -> "B J S";
-            case FAIRY_FELDIP_HILLS_CWARS -> "B K P";
-            case FAIRY_ENCHANTED_VALLEY -> "B K Q";
-            case FAIRY_MORT_MYRE_SWAMP -> "B K R";
-            case FAIRY_ZANARIS -> "B K S";
-            case FAIRY_TZHAAR -> "B L P";
-            case FAIRY_LEGENDS_GUILD -> "B L R";
-            case FAIRY_YUBIUSK -> "B L Q";
-            case FAIRY_MOUNT_QUIDAMORTEM -> "B L S";
-            case FAIRY_ISLANDS_MISCELLANIA -> "C I P";
-            case FAIRY_YANILLE -> "C I Q";
-            case FAIRY_MOUNT_KARUULM -> "C I R";
-            case FAIRY_ARCEUUS_LIBRARY -> "C I S";
-            case FAIRY_SINCLAIR_MANSION -> "C J R";
-            case FAIRY_COSMIC_ENTITY -> "C K P";
-            case FAIRY_TAI_BWO_WANNAI -> "C K R";
-            case FAIRY_CANIFIS -> "C K S";
-            case FAIRY_ISLANDS_DRAYNOR_VILLAGE -> "C L P";
-            case FAIRY_ISLANDS_APE_ATOLL -> "C L R";
-            case FAIRY_ISLANDS_HAZELMERE -> "C L S";
-            case FAIRY_ABYSSAL_NEXUS -> "D I P";
-            case FAIRY_GORAKS_PLANE -> "D I R";
-            case FAIRY_WIZARDS_TOWER -> "D I S";
-            case FAIRY_TOWER_OF_LIFE -> "D I S";
-            case FAIRY_CHASM_OF_FIRE -> "D J R";
-            case FAIRY_GNOME_GLIDER -> "D K P";
-            case FAIRY_EDGEVILLE -> "D K R";
-            case FAIRY_POLAR_HUNTER_AREA -> "D K S";
-            case FAIRY_NARDAH -> "D L Q";
-            case FAIRY_ISLANDS_POISON_WASTE -> "D L R";
-            case FAIRY_MYREQUE -> "D L S";
             case JEWEL_PVP_ARENA -> "PvP Arena";
             case JEWEL_CASTLE_WARS -> "Castle Wars";
             case JEWEL_FEROX_ENCLAVE -> "Ferox Enclave";
@@ -274,19 +142,6 @@ public enum TeleportLocations {
             case WATCHTOWER, YANILLE -> bot.getConfig().USING_HOUSE ? "PORTAL_NEXUS" : "WATCHTOWER_TELEPORT";
             case GHORROCK -> bot.getConfig().USING_HOUSE ? "PORTAL_NEXUS" : "GHORROCK_TELEPORT";
             case WATERBIRTH_ISLAND -> bot.getConfig().USING_HOUSE ? "PORTAL_NEXUS" : "WATERBIRTH_TELEPORT";
-            case TREE_TREE_GNOME_VILLAGE, TREE_GNOME_STRONGHOLD, TREE_BATTLEFIELD_OF_KHAZARD, TREE_GRAND_EXCHANGE, TREE_FELDIP_HILLS,
-                    TREE_PRIFDDINAS, TREE_PORT_SARIM, TREE_ETCETERIA, TREE_BRIMHAVEN, TREE_HOSIDIUS, TREE_FARMING_GUILD, TREE_POISON_WASTE ->
-                    "SPIRIT_TREE";
-            case FAIRY_MUDSKIPPER_POINT, FAIRY_ISLANDS_ARDOUGNE, FAIRY_DORGESHUUN_CAVE, FAIRY_SLAYER_CAVE, FAIRY_ISLANDS_PENGUINS,
-                    FAIRY_NECROPOLIS, FAIRY_PISCATORIS_HUNTER_AREA, FAIRY_HOSIDIUS, FAIRY_FELDIP_HILLS_HUNTER_AREA, FAIRY_ISLANDS_LIGHTHOUSE,
-                    FAIRY_HAUNTED_WOODS, FAIRY_ABYSSAL_AREA, FAIRY_MCGRUBORS_WOOD, FAIRY_ISLANDS_MORT_MYRE, FAIRY_KALPHITE_CAVE, FAIRY_ARDOUGNE_ZOO,
-                    FAIRY_ISLANDS_SOUL_WARS, FAIRY_FISHER_REALM, FAIRY_ISLANDS_ZUL_ANDRA, FAIRY_FELDIP_HILLS_CWARS, FAIRY_ENCHANTED_VALLEY,
-                    FAIRY_MORT_MYRE_SWAMP, FAIRY_ZANARIS, FAIRY_TZHAAR, FAIRY_LEGENDS_GUILD, FAIRY_YUBIUSK, FAIRY_MOUNT_QUIDAMORTEM,
-                    FAIRY_ISLANDS_MISCELLANIA, FAIRY_YANILLE, FAIRY_MOUNT_KARUULM, FAIRY_ARCEUUS_LIBRARY, FAIRY_SINCLAIR_MANSION, FAIRY_COSMIC_ENTITY,
-                    FAIRY_TAI_BWO_WANNAI, FAIRY_CANIFIS, FAIRY_ISLANDS_DRAYNOR_VILLAGE, FAIRY_ISLANDS_APE_ATOLL, FAIRY_ISLANDS_HAZELMERE,
-                    FAIRY_ABYSSAL_NEXUS, FAIRY_GORAKS_PLANE, FAIRY_WIZARDS_TOWER, FAIRY_TOWER_OF_LIFE, FAIRY_CHASM_OF_FIRE, FAIRY_GNOME_GLIDER,
-                    FAIRY_EDGEVILLE, FAIRY_POLAR_HUNTER_AREA, FAIRY_NARDAH, FAIRY_ISLANDS_POISON_WASTE, FAIRY_MYREQUE ->
-                    "FAIRY_RING";
             case JEWEL_PVP_ARENA, JEWEL_CASTLE_WARS, JEWEL_FEROX_ENCLAVE -> "ORNATE_JEWELLERY_BOX";
                     //bot.getConfig().HOUSE_JEWELLERY_BOX ? "ORNATE_JEWELLERY_BOX" : "RING_OF_DUELING";
             case JEWEL_BURTHORPE, JEWEL_BARBARIAN_OUTPOST, JEWEL_CORPOREAL_BEAST, JEWEL_TEARS_OF_GUTHIX, JEWEL_WINTERTODT_CAMP ->

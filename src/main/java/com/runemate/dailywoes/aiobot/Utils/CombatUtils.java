@@ -37,12 +37,22 @@ import static com.runemate.dailywoes.aiobot.Data.CombatEvents.GrotesqueGuardians
 import static com.runemate.dailywoes.aiobot.Data.CombatEvents.InfernoEvents.*;
 import static com.runemate.dailywoes.aiobot.Data.CombatEvents.TzKalZukEvents.FOLLOW_ZUK_SHIELD;
 import static com.runemate.dailywoes.aiobot.Data.GameObjectsData.INFERNO_PILLAR;
-import static com.runemate.dailywoes.aiobot.Utils.EquipmentUtils.checkEquipment;
+import static com.runemate.dailywoes.aiobot.Utils.EquipmentUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.PathingUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
 
 @Log4j2
 public class CombatUtils {
+
+    public static Coordinate vorkathPosByStyle(Bot bot, GameObject o) {
+        Coordinate eventPos;
+        if(bot.getConfig().DRAGON_STYLE.equals("MELEE")){
+            eventPos = new Coordinate(o.getPosition().getX(), o.getPosition().getY() + 8, o.getPosition().getPlane());
+        }else{
+            eventPos = new Coordinate(o.getPosition().getX(), o.getPosition().getY() + 4, o.getPosition().getPlane());
+        }
+        return eventPos;
+    }
 
     public static String[] getEquipmentByStyle(Bot bot) {
         if (bot.getCombatVariables().getStyle() == null) {
@@ -152,14 +162,14 @@ public class CombatUtils {
         };
     }
 
-    public static Prayer getMonsterAlternatePrayer(Bot bot, String name, int id, int alternate) {
+    public static Prayer getMonsterAlternatePrayer(Bot bot, Monster monster, int alternate) {
         Prayer prayer;
         if (alternate == 1) {
-            prayer = MonstersData.valueOf(name).getAlternatePrayerStyle(true);
+            prayer = monster.getAlternatePrayerStyle(true);
         } else if (alternate == 2) {
-            prayer = MonstersData.valueOf(name).getAlternatePrayerStyle(false);
+            prayer = monster.getAlternatePrayerStyle(false);
         } else {
-            prayer = MonstersData.valueOf(name).getPrayerStyle(bot, id);
+            prayer = monster.getPrayerStyle(bot, monster.getId());
         }
         return prayer;
     }
@@ -208,6 +218,7 @@ public class CombatUtils {
     }
 
     public static Monster createNewMonster(Npc newMonster) throws NullPointerException{
+        Monster mData = MonstersData.getMonster(convertName(newMonster.getName()));
         Monster m = new Monster();
         m.setTicks(-1);
         m.setLOS(true);
@@ -223,7 +234,10 @@ public class CombatUtils {
         m.setNextPos(newMonster.getServerPosition());
         m.setCurrentPos(newMonster.getServerPosition());
         m.setLength(newMonster.getDefinition().getAreaEdgeLength());
-        m.setTag(MonstersData.valueOf(convertName(m.getName())).getTag());
+
+        m.setTagged(false);
+        m.setTag(mData.isTag());
+
         m.setHp(m.getMonster().getActiveDefinition().getCombatLevels().get(Skill.CONSTITUTION));
         return m;
     }
@@ -420,7 +434,7 @@ public class CombatUtils {
     //If inRange == true, we care if we can reach the monster
     public static boolean attackPriority(Bot bot, Player player, boolean LOS, boolean inRange) {
         //log.info("Checking attack priority with LOS: " + LOS + " and inRange: " + inRange + ".");
-        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.isIgnore() && m.isAlive()).toList());
+        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
         Npc pTarget = (Npc) player.getTarget();
         Npc cTarget = bot.getCombatVariables().getTarget();
         for (Monster nTarget : monsters) {
@@ -429,7 +443,7 @@ public class CombatUtils {
                 int nTargetIndex = bot.getCombatVariables().getAttackPriority().indexOf(nTarget.getId());
                 if (nTargetIndex != -1) {
                     List<Monster> jads = monsters.stream().filter((m) -> tztok_jad.test(m) || jaltok_jad.test(m)).toList();
-                    List<Coordinate> occupied = new ArrayList<>(getMonsterOccupiedCoordinates(jads));
+                    List<Coordinate> occupied = new ArrayList<>(getMonsterOccupiedCoordinates(jads, false));
                     if (nTarget.isTag()) {
                         for(Coordinate c : nTarget.getArea().getArea().grow(1, 1).getCoordinates()){
                             if(occupied.contains(c)){
@@ -473,8 +487,8 @@ public class CombatUtils {
                     ItemDefinition wDef = weapon.getDefinition();
                     if (wDef != null) {
                         if (cTarget.getServerPosition() != null &&
-                                (Items.valueOf(convertName(wDef.getName())).rangeWeapon() ||
-                                        Items.valueOf(convertName(wDef.getName())).magicWeapon())) {
+                                (ItemsData.getItem(convertName(wDef.getName())).isRangedWeapon() ||
+                                        ItemsData.getItem(convertName(wDef.getName())).isMagicWeapon())) {
                             bot.getCombatVariables().setTarget(cTarget);
                             return true;
                         } else {
@@ -692,7 +706,7 @@ public class CombatUtils {
     }
 
     public static void checkInfernoEvents(Bot bot, Player player) {
-        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.isIgnore() && m.isAlive()).toList());
+        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
         if (bot.getSlayerVariables().getBoss() == Bosses.TZKAL_ZUK) {
             if(bot.getCombatVariables().getEventCounter() <= 66) {
                 GameObject nPillar = GameObjects.newQuery().names(INFERNO_PILLAR.getFullName()).within(player.getArea().grow(30, 30))
@@ -701,8 +715,8 @@ public class CombatUtils {
                     bot.getCombatVariables().setCombatEvent(true);
                     return;
                 }else{
-                    List<Monster> filteredMonsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !jal_nib.test(m) && !m.isIgnore() && m.isAlive()).toList());
-                    List<Monster> meleeMonsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && jal_imKot.test(m) && !m.isIgnore() && m.isAlive()).toList());
+                    List<Monster> filteredMonsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !jal_nib.test(m) && !m.getIgnore() && m.isAlive()).toList());
+                    List<Monster> meleeMonsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && jal_imKot.test(m) && !m.getIgnore() && m.isAlive()).toList());
 
                     configureInfernoTileInformation(bot, player, nPillar, filteredMonsters, meleeMonsters);
                     configureInfernoDirectionalFlags(bot, player, nPillar, filteredMonsters, meleeMonsters);
@@ -1145,9 +1159,9 @@ public class CombatUtils {
         }
     }
 
-    public static boolean checkForSameTickDangers(Bot bot, Player player, Area safeArea){
+    public static void checkForSameTickDangers(Bot bot, Player player, Area safeArea){
         //TODO?
-        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.isIgnore() && m.isAlive() && !jal_nib.test(m) && !jal_mejRah.test(m) && !jal_ak_mini.test(m)).toList());
+        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive() && !jal_nib.test(m) && !jal_mejRah.test(m) && !jal_ak_mini.test(m)).toList());
         List<Monster> dangerousMonsters = new ArrayList<>();
         for (Monster monster : monsters) {
             if (monster.getMonster() == null) continue;
@@ -1160,9 +1174,9 @@ public class CombatUtils {
             //TODO clean this up lol
             if (monsterTicks <= 1) continue;
             if (monsterTicks >= 3) continue;
-            if (!MonstersData.valueOf(convertName(monster.getName())).getDangerous()) continue;
+            if (!monster.isDangerous()) continue;
 
-            int monsterAttackRange = MonstersData.valueOf(convertName(monster.getName())).getAttackRange(monster);
+            int monsterAttackRange = monster.getAttackRange();
             if (monsterAttackRange <= 4) {
                 if (monsterNotInReach(bot, monster, monsterAttackRange)) continue;
             }
@@ -1174,13 +1188,13 @@ public class CombatUtils {
 
         if (dangerousMonsters.size() <= 1) {
             bot.getCombatVariables().setCombatEvent(false);
-            return false;
+            return;
         }
 
         log.info("dangerousMonsters is: " + dangerousMonsters);
 
         Coordinate occupiedInRange = null;
-        List<Coordinate> occupied = new ArrayList<>(getMonsterOccupiedCoordinates(dangerousMonsters));
+        List<Coordinate> occupied = new ArrayList<>(getMonsterOccupiedCoordinates(dangerousMonsters, false));
         for (Coordinate c : occupied) {
             if (Players.getLocal().getServerPosition().getArea().grow(5, 5).contains(c)) {
                 occupiedInRange = c;
@@ -1189,7 +1203,7 @@ public class CombatUtils {
 
         if (occupiedInRange == null) {
             bot.getCombatVariables().setCombatEvent(false);
-            return false;
+            return;
         }
 
 
@@ -1202,14 +1216,14 @@ public class CombatUtils {
 
         if (nearest == null) {
             bot.getCombatVariables().setCombatEvent(false);
-            return false;
+            return;
         }
 
         Area mArea = getMonsterArea(nearest);
 
         if (mArea == null) {
             bot.getCombatVariables().setCombatEvent(false);
-            return false;
+            return;
         }
 
         Coordinate safeTile = mArea.getCenter();
@@ -1222,19 +1236,16 @@ public class CombatUtils {
             bot.getCombatVariables().setCombatEventToggle(false);
             bot.getCombatVariables().setCombatEvent(false);
             bot.getCombatVariables().setEventStep(0);
-            return false;
         }
         else if (!Objects.equals(player.getServerPosition(), safeTile)) {
             log.info("offticking event!");
             bot.getCombatVariables().setOffTicking(true);
             bot.getCombatVariables().setOffTickingMonster(nearest);
             bot.getCombatVariables().setOffTickingDestination(safeTile);
-            return false;
         } else {
             bot.getCombatVariables().setCombatEventToggle(false);
             bot.getCombatVariables().setCombatEvent(false);
             bot.getCombatVariables().setEventStep(0);
-            return false;
         }
     }
 
@@ -1414,19 +1425,17 @@ public class CombatUtils {
         return checkEquipment(bot, bot.getCombatVariables().getEquipment()).size() == 0;
     }
 
-    public static boolean checkStyles(Bot bot, String mName, int id) {
+    public static void checkStyles(Bot bot, String mName, int id) {
         //log.info("checking combat style for " + mName);
         if (mName != null) {
-            AttackStyles mWeakness = MonstersData.valueOf(convertName(mName)).getWeakness(bot, id);
+            AttackStyles mWeakness = MonstersData.getMonster(convertName(mName)).getWeakness(bot, id);
             if (mWeakness != null) {
                 if (!Objects.equals(bot.getCombatVariables().getStyle(), mWeakness)) {
                     bot.getCombatVariables().setStyle(mWeakness);
                     bot.getCombatVariables().setEquipment(new ArrayList<>(List.of(getEquipmentByStyle(bot))));
-                    return true;
                 }
             }
         }
-        return false;
     }
 
     public static void attackingFlow(Bot bot, Player player, Npc monster) {
@@ -1438,7 +1447,7 @@ public class CombatUtils {
         Area mArea = getMonsterArea(monster);
         String mName = monster.getName();
         if (mName == null || mArea == null) return;
-        if (MonstersData.valueOf(convertName(mName)).getIgnore(monster.getId())) return;
+        if (MonstersData.getMonster(convertName(mName)).getIgnore()) return;
 
         CombatGauge healthBar = monster.getHealthGauge();
         if (healthBar != null && healthBar.getCurrentWidth() == 0) return;
@@ -1472,9 +1481,9 @@ public class CombatUtils {
             return;
         }
 
-        //If flinch-able, flinch.
-        if (monster.getName() != null && MonstersData.valueOf(convertName(monster.getName())).getFlinch())
-            flinchMonster(bot, player, monster);
+//        //If flinch-able, flinch.
+//        if (monster.getName() != null && monster.getFlinch())
+//            flinchMonster(bot, player, monster);
 
         //If flinching
         if (bot.getCombatVariables().isFlinching()) walkUnderMonster(bot, player, monster, monster.getArea(), true);
@@ -1517,13 +1526,13 @@ public class CombatUtils {
     public static int getWeaponRange() {
         SpriteItem weapon = Equipment.getItemIn(Equipment.Slot.WEAPON);
         if(weapon == null || weapon.getDefinition() == null) return 0;
-        return Items.valueOf(convertName(weapon.getDefinition().getName())).weaponRange();
+        return ItemsData.getItem(convertName(weapon.getDefinition().getName())).getAttackRange();
     }
 
     public static int getWeaponAttackSpeed() {
         SpriteItem weapon = Equipment.getItemIn(Equipment.Slot.WEAPON);
         if(weapon == null || weapon.getDefinition() == null) return 0;
-        return Items.valueOf(convertName(weapon.getDefinition().getName())).attackSpeed();
+        return ItemsData.getItem(convertName(weapon.getDefinition().getName())).getAttackSpeed();
     }
 
     public static void walkUnderMonster(Bot bot, Player player, Npc monster, Area monsterArea, boolean start) {
@@ -1552,16 +1561,16 @@ public class CombatUtils {
         }
     }
 
-    public static void attackMonsterWithMagic(Bot bot, Player player, Npc monster) {
+    public static void attackMonsterWithMagic(Bot bot, Player player, Monster monster) {
         log.info("Attacking: " + monster);
         SpellsData spell;
 
         //TODO fix
         if (Objects.equals(monster.getName(), "Cave Kraken")) {
-            DirectInput.send(MenuAction.forNpc(monster, "Disturb"));
+            DirectInput.send(MenuAction.forNpc(monster.getMonster(), "Disturb"));
             delayWhileIdle(150, 200);
         } else {
-            if(monster.isMoving() && MonstersData.valueOf(convertName(monster.getName())).getFreeze()) {
+            if(monster.isMoving() && monster.isFreeze()) {
                 spell = SpellsData.ICE_BURST;
             }else {
                 spell = SpellsData.BLOOD_BURST;
@@ -1571,9 +1580,9 @@ public class CombatUtils {
                 BooleanSupplier condition = () -> Skill.MAGIC.getCurrentLevel() < spell.getSkillReq();
                 checkPotion(bot, condition, false, true, p, "Drink");
             }else{
-                DirectInput.sendSpellCastOn(spell.getSpell(), monster);
+                DirectInput.sendSpellCastOn(spell.getSpell(), monster.getMonster());
             }
-            delayUntilTarget(monster, 150, 200);
+            delayUntilTarget(monster.getMonster(), 150, 200);
             bot.getCombatVariables().setPendingAttack(true);
         }
     }
@@ -1636,7 +1645,7 @@ public class CombatUtils {
         int meleeCount = 0;
         for(Monster m : filteredMonsters) {
             Area mArea = m.getArea();
-            int monsterAttackRange = MonstersData.valueOf(convertName(m.getName())).getAttackRange(m);
+            int monsterAttackRange = m.getAttackRange();
             Area mAttackArea = mArea.getArea().grow(monsterAttackRange, monsterAttackRange);
             if(inRangeOfThem){
                 if(monsterAttackRange == 1){
@@ -1802,8 +1811,8 @@ public class CombatUtils {
 
     public static void configureInfernoDirectionalFlags(Bot bot, Player player, GameObject nPillar, List<Monster> filteredMonsters, List<Monster> meleeMonsters){
 
-        bot.getCombatVariables().setOccupied(new ArrayList<>(getMonsterOccupiedCoordinates(filteredMonsters)));
-        bot.getCombatVariables().setMeleeOccupied(new ArrayList<>(getMonsterOccupiedCoordinates(meleeMonsters)));
+        bot.getCombatVariables().setOccupied(new ArrayList<>(getMonsterOccupiedCoordinates(filteredMonsters, false)));
+        bot.getCombatVariables().setMeleeOccupied(new ArrayList<>(getMonsterOccupiedCoordinates(meleeMonsters, false)));
         bot.getCombatVariables().setNorth(false);
         bot.getCombatVariables().setEast(false);
         bot.getCombatVariables().setSouth(false);

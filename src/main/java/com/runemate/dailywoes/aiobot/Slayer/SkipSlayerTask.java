@@ -5,7 +5,6 @@ import com.runemate.dailywoes.aiobot.BotStates.SlayerStates.SlayerStates;
 
 import com.runemate.dailywoes.aiobot.Data.NPCsData;
 import com.runemate.dailywoes.Bot;
-import com.runemate.dailywoes.aiobot.Data.TeleportObjects;
 import com.runemate.dailywoes.aiobot.Utils.SlayerUtils;
 import com.runemate.game.api.hybrid.entities.Npc;
 import com.runemate.game.api.hybrid.entities.Player;
@@ -33,7 +32,7 @@ public class SkipSlayerTask extends LeafTask {
     public void execute() {
         Player player = Players.getLocal();
         //TODO
-        String npcName = NPCsData.valueOf(bot.getConfig().SLAYER_MASTER).getName();
+        String npcName = NPCsData.getNPC(bot.getConfig().SLAYER_MASTER).getFullName();
         Npc npc = Npcs.newQuery().names(Pattern.compile(npcName)).results().first();
         if (player != null && npc != null) {
             if (npc.isVisible()) {

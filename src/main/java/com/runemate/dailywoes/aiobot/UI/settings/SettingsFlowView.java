@@ -23,6 +23,7 @@ import java.awt.image.BufferedImage;
 @Log4j2
 public class SettingsFlowView extends VBox {
     @Getter
+    final
     UserInterface root;
     final SettingsFlowProps props;
     final SettingsFlowNodes nodes;

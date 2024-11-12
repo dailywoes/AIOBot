@@ -1,7 +1,6 @@
 package com.runemate.dailywoes.aiobot.UI.traversal;
 
 import com.runemate.dailywoes.Bot;
-import com.runemate.dailywoes.aiobot.Data.Prayers.MeleePrayers;
 import com.runemate.dailywoes.aiobot.UI.SettingsView;
 import com.runemate.dailywoes.aiobot.UI.TitledVBox;
 import com.runemate.game.api.hybrid.Environment;
@@ -15,7 +14,6 @@ import lombok.Setter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 
 @Getter
 public abstract class TraversalView extends SettingsView {

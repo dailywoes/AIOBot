@@ -2,7 +2,7 @@ package com.runemate.dailywoes.aiobot.Pathing;
 
 import com.runemate.dailywoes.aiobot.BotStates.SlayerStates.SlayerStates;
 
-import com.runemate.dailywoes.aiobot.Data.Items;
+import com.runemate.dailywoes.aiobot.Data.Item;
 import com.runemate.dailywoes.Bot;
 import com.runemate.game.api.hybrid.entities.Player;
 import com.runemate.game.api.hybrid.local.hud.interfaces.SpriteItem;
@@ -25,7 +25,7 @@ public class HandleObject extends LeafTask {
     private final Bot bot;
     private final String objectAction;
     private final String objectName;
-    private Items objectItem;
+    private Item objectItem;
 
     public HandleObject(Bot bot) {
         objectAction = GameObjectsData.valueOf(bot.getPathingVariables().getObstacles().get(0)).getAction(bot);

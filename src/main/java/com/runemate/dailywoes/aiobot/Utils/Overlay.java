@@ -2,7 +2,6 @@ package com.runemate.dailywoes.aiobot.Utils;
 
 import static javafx.scene.paint.Color.*;
 
-import com.runemate.commons.internal.scene.locations.Tile;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.local.Screen;
@@ -15,8 +14,7 @@ import com.runemate.game.api.hybrid.projection.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.script.framework.*;
-import java.awt.Polygon;
-import java.awt.Rectangle;
+
 import java.awt.*;
 import java.awt.geom.*;
 import java.io.*;
@@ -30,15 +28,12 @@ import javafx.beans.property.*;
 import javafx.collections.*;
 import javafx.embed.swing.*;
 import javafx.scene.*;
-import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.image.*;
-import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Shape;
 import javafx.scene.text.Font;
-import javafx.scene.text.Text;
 import javafx.scene.text.TextAlignment;
 import javafx.stage.*;
 import lombok.extern.log4j.Log4j2;
@@ -118,7 +113,7 @@ public class Overlay {
         private final IntegerProperty mouseYProperty = new SimpleIntegerProperty(0);
         private final Map<StringProperty, Callable<String>> textProperties = new HashMap<>();
         private int textFrames = 0;
-        Group group = new Group();
+        final Group group = new Group();
 
         public void start() {
             shapes.addListener((MapChangeListener<Integer, Shape>) change -> {

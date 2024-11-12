@@ -3,6 +3,7 @@ package com.runemate.dailywoes.aiobot.Teleport;
 import com.runemate.dailywoes.aiobot.Data.SpellsData;
 import com.runemate.dailywoes.aiobot.Data.TeleportLocations;
 import com.runemate.dailywoes.Bot;
+import com.runemate.dailywoes.aiobot.Utility.DoNothing;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.Player;
 import com.runemate.game.api.hybrid.region.GameObjects;
@@ -41,19 +42,19 @@ public class DoWeUseSpellbookAltar extends BranchTask {
     @Override
     public TreeTask successTask() {
         Magic.Book currentBook = Magic.Book.getCurrent();
-        Magic.Book requiredBook = SpellsData.valueOf(bot.getSlayerVariables().getTaskParameters()[bot.getSlayerVariables().getSpellIndex()]).getBook();
+        Magic.Book requiredBook = SpellsData.valueOf(bot.getSlayerVariables().getTask().getSpell()).getBook();
 
         log.info("Current spellbook is: " + currentBook.toString());
         log.info("Required spellbook is: " + requiredBook.toString());
         if(!Objects.equals(currentBook, requiredBook)){
             return new UseSpellbookAltar(bot);
         }else{
-            return new IsTeleportObjectFairyRing(bot, teleport);
+            return new DoNothing();
         }
     }
 
     @Override
     public TreeTask failureTask() {
-        return new IsTeleportObjectFairyRing(bot, teleport);
+        return new DoNothing();
     }
 }

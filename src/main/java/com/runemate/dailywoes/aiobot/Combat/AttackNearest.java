@@ -27,8 +27,8 @@ public class AttackNearest extends LeafTask {
 
         if(player == null) return;
         Area attackRadius = player.getArea().grow(10, 10);
-        SlayerMonsters sm = SlayerMonsters.valueOf(bot.getSlayerVariables().getTaskParameters()[bot.getSlayerVariables().getMonsterIndex()]);
-        cTarget = Npcs.newQuery().names(sm.getFullName(bot.getSlayerVariables().getTaskParameters()[bot.getSlayerVariables().getLocationIndex()])).within(attackRadius).reachable().targeting(null, player).results().nearest();
+        SlayerMonsters sm = SlayerMonsters.valueOf(bot.getSlayerVariables().getTask().getMonster());
+        cTarget = Npcs.newQuery().names(sm.getFullName(bot.getSlayerVariables().getTask().getLocation())).within(attackRadius).reachable().targeting(null, player).results().nearest();
         if (cTarget != null) {
             CombatUtils.attackingFlow(bot, player, cTarget);
         } else {

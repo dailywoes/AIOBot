@@ -3,6 +3,10 @@ package com.runemate.dailywoes.aiobot.Data.Variables;
 import com.runemate.dailywoes.aiobot.BotStates.SlayerStates.SlayerStates;
 import com.runemate.dailywoes.aiobot.Data.Bosses;
 import com.runemate.dailywoes.Bot;
+import com.runemate.dailywoes.aiobot.Data.SlayerData.SlayerMaster;
+import com.runemate.dailywoes.aiobot.Data.SlayerData.SlayerTask;
+import com.runemate.dailywoes.aiobot.Utils.EquipmentUtils;
+import com.runemate.dailywoes.aiobot.Utils.SlayerUtils;
 import com.runemate.game.api.hybrid.location.Coordinate;
 import lombok.Getter;
 import lombok.Setter;
@@ -18,8 +22,10 @@ public class SlayerVariables {
 
     private SlayerStates state = SlayerStates.SLAYING_SETUP;
 
-    private String[] masterParameters;
-    private String[] taskParameters;
+    private SlayerMaster master;
+    private SlayerTask task;
+    //private String[] masterParameters;
+    //private String[] taskParameters;
 
     private int destinationIndex = 8;
     private int obstacleIndex = 9;
@@ -45,6 +51,9 @@ public class SlayerVariables {
     public void setState(Bot bot, SlayerStates state) {
         if(state != SLAYING){
             deactivateCombatListener(bot);
+        }else{
+            SlayerUtils.setStyle(bot);
+            EquipmentUtils.doWeNeedToChangeEquipment(bot, false);
         }
         log.info("Switching slayer step state to " + state);
         this.state = state;

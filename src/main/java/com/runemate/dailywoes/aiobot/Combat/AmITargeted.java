@@ -52,9 +52,9 @@ public class AmITargeted extends BranchTask {
             if (Objects.equals(mTarget, player) && m.getPosition().isReachable()) {
                 boolean flag;
                 if (bot.getSlayerVariables().isBossTask()) {
-                    flag = Objects.equals(m.getName(), Bosses.valueOf(bot.getSlayerVariables().getTaskParameters()[bot.getSlayerVariables().getMonsterIndex()]).getName());
+                    flag = Objects.equals(m.getName(), Bosses.valueOf(bot.getSlayerVariables().getTask().getMonster()).getName());
                 } else {
-                    flag = Objects.equals(m.getName(), SlayerMonsters.valueOf(bot.getSlayerVariables().getTaskParameters()[bot.getSlayerVariables().getMonsterIndex()]).getFullName(bot.getSlayerVariables().getTaskParameters()[bot.getSlayerVariables().getLocationIndex()]));
+                    flag = Objects.equals(m.getName(), SlayerMonsters.valueOf(bot.getSlayerVariables().getTask().getMonster()).getFullName(bot.getSlayerVariables().getTask().getLocation()));
                 }
                 log.info("M name is: " + m.getName());
                 log.info("Flag is: " + flag);

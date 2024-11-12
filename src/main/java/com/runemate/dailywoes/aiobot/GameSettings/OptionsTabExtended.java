@@ -85,7 +85,7 @@ public class OptionsTabExtended extends OptionsTab {
             this.settingValue = settingValue;
         }
 
-        public boolean toggle() {
+        public void toggle() {
             log.info("Toggling {}", this);
             boolean initialState = isEnabled();
             if (OptionsTab.openAdvancedOptionsMenu()) {
@@ -110,14 +110,15 @@ public class OptionsTabExtended extends OptionsTab {
                                 .results()
                                 .first();
                         if (toggle != null && settingValue == null) {
-                            return toggle.interact(Regex.getPatternContainingOneOf("Select", "Toggle"))
-                                    && Execution.delayUntil(() -> isEnabled() != initialState, 500, 1000);
+                            if (toggle.interact(Regex.getPatternContainingOneOf("Select", "Toggle"))) {
+                                Execution.delayUntil(() -> isEnabled() != initialState, 500, 1000);
+                            }
                         }else if(toggle != null) {
                             toggle.interact(Regex.getPatternContainingOneOf("Select", "Toggle"));
                             Execution.delayUntil(() -> isEnabled() != initialState, 500, 1000);
                             //String currentSettingValue = getCurrentSettingValue();
                             //if (currentSettingValue == null || currentSettingValue.isEmpty()) {
-                            return Keyboard.type(settingValue, true);
+                            Keyboard.type(settingValue, true);
                             //Execution.delayUntil(() -> searchTerm.equals(getCurrentSearchTerm()), 600, 1200);
                             //currentSettingValue = getCurrentSettingValue();
                             //}
@@ -127,7 +128,6 @@ public class OptionsTabExtended extends OptionsTab {
                     }
                 }
             }
-            return false;
         }
     }
 

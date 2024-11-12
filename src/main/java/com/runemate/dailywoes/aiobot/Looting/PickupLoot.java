@@ -15,23 +15,23 @@ import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
 @AllArgsConstructor
 public class PickupLoot extends LeafTask {
     private final Bot bot;
-    private final GroundItem item;
+    private final GroundItem groundItem;
 
     @Override
     public void execute() {
-        if (item != null) {
-            ItemDefinition iDef = item.getDefinition();
+        if (groundItem != null) {
+            ItemDefinition iDef = groundItem.getDefinition();
             if (iDef != null) {
-                log.info("Picking up " + item.getDefinition().getName() + " on the floor");
+                log.info("Picking up " + groundItem.getDefinition().getName() + " on the floor");
                 //DirectInput.send(MenuAction.forGroundItem(item, "Take"));
-                item.take();
+                groundItem.take();
                 delay(150, 200);
                 delayWhileMoving(600, 600);
                 delay(600, 600);
             }
         }
         int foodThreshold = 0;
-        if (bot.getConfig().USING_CANNON && !bot.getSlayerVariables().getTaskParameters()[bot.getSlayerVariables().getCannonIndex()].isEmpty()) {
+        if (bot.getConfig().USING_CANNON && !bot.getSlayerVariables().getTask().getCannon().isEmpty()) {
             foodThreshold = 5;
         }
         if (Inventory.isFull() && countFood() <= foodThreshold) {

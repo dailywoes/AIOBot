@@ -24,7 +24,7 @@ public class UseSpellbookAltar extends LeafTask {
         GameObject spellbookAltar = GameObjects.newQuery().names(Pattern.compile("Altar of the Occult")).results().first();
         if(spellbookAltar != null){
             if(spellbookAltar.isVisible()){
-                Magic.Book requiredBook = SpellsData.valueOf(bot.getSlayerVariables().getTaskParameters()[bot.getSlayerVariables().getSpellIndex()]).getBook();
+                Magic.Book requiredBook = SpellsData.valueOf(bot.getSlayerVariables().getTask().getSpell()).getBook();
                 switch(requiredBook){
                     case STANDARD   -> spellbookAltar.interact(Pattern.compile("Standard"));
                     case ANCIENT    -> spellbookAltar.interact(Pattern.compile("Ancient"));

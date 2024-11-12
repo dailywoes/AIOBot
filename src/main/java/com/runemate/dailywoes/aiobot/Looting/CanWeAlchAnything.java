@@ -1,6 +1,6 @@
 package com.runemate.dailywoes.aiobot.Looting;
 
-import com.runemate.dailywoes.aiobot.Data.Items;
+import com.runemate.dailywoes.aiobot.Data.ItemsData;
 import com.runemate.dailywoes.Bot;
 import com.runemate.game.api.hybrid.entities.GroundItem;
 import com.runemate.game.api.hybrid.entities.Player;
@@ -23,7 +23,7 @@ import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
 public class CanWeAlchAnything extends BranchTask {
     private final Bot bot;
     private final Player player;
-    private final GroundItem item;
+    private final GroundItem groundItem;
 
     @Override
     public boolean validate() {
@@ -31,8 +31,8 @@ public class CanWeAlchAnything extends BranchTask {
         for (SpriteItem i : Inventory.getItems()) {
             ItemDefinition iDef = i.getDefinition();
             if (iDef != null) {
-                if (Items.valueOf(convertName(iDef.getName())).getAlchable()) {
-                    if (Objects.equals(bot.getSlayerVariables().getTaskParameters()[bot.getSlayerVariables().getSpellIndex()], "HIGH_ALCH")) {
+                if (ItemsData.getItem(convertName(iDef.getName())).isAlchable()) {
+                    if (Objects.equals(bot.getSlayerVariables().getTask().getSpell(), "HIGH_ALCHEMY")) {
                         if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD - 1) return false;
                         DirectInput.send(getAlchSpell());
                         delay(250, 300);
@@ -49,7 +49,7 @@ public class CanWeAlchAnything extends BranchTask {
     @Override
     public TreeTask successTask() {
         if (bot.getSlayerVariables().isBossTask()) {
-            return new IsBossInventoryFull(bot, player, item);
+            return new IsBossInventoryFull(bot, player, groundItem);
         } else {
             return new IsInventoryFull(bot, player, bot.getCombatVariables().getLoot());
         }
@@ -58,7 +58,7 @@ public class CanWeAlchAnything extends BranchTask {
     @Override
     public TreeTask failureTask() {
         if (bot.getSlayerVariables().isBossTask()) {
-            return new IsBossInventoryFull(bot, player, item);
+            return new IsBossInventoryFull(bot, player, groundItem);
         } else {
             return new IsInventoryFull(bot, player, bot.getCombatVariables().getLoot());
         }

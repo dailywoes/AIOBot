@@ -19,7 +19,7 @@ public class IsThereSuperior extends BranchTask {
     public boolean validate() {
         SlayerMonsters sm = SlayerMonsters.lookupMonster();
         if (sm == null) return false;
-        String superior = sm.getSuperiorName(bot.getSlayerVariables().getTaskParameters()[bot.getSlayerVariables().getLocationIndex()]);
+        String superior = sm.getSuperiorName(bot.getSlayerVariables().getTask().getLocation());
         if (superior == null) return false;
 
         //log.info("Looking for " + superior);

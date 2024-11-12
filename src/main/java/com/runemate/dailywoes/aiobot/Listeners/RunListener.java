@@ -1,6 +1,6 @@
 package com.runemate.dailywoes.aiobot.Listeners;
 
-import com.runemate.dailywoes.aiobot.Data.Items;
+import com.runemate.dailywoes.aiobot.Data.ItemsData;
 import com.runemate.dailywoes.Bot;
 import com.runemate.game.api.hybrid.Environment;
 import com.runemate.game.api.hybrid.local.hud.interfaces.Bank;
@@ -28,9 +28,10 @@ public class RunListener implements EngineListener {
         AbstractBot abstractBot = Environment.getBot();
         if (abstractBot != null && !abstractBot.isPaused()) {
             if (isActive) {
+                //TODO run listener combined with other ? general ?
                 if (!Traversal.isStaminaEnhanced() || Traversal.getRunEnergy() < 10) {
-                    if(getEnergyPotion(bot).equals("")) return;
-                    String p = Items.valueOf(getEnergyPotion(bot)).getFullName();
+                    if(getEnergyPotion(bot).isEmpty()) return;
+                    String p = ItemsData.getItem(getEnergyPotion(bot)).getFullName();
                     if (havePotion(p)) {
                         if (!Bank.isOpen()) {
                             //TODO change this to sip staminas when banking then deposit stamina?
@@ -38,13 +39,13 @@ public class RunListener implements EngineListener {
                         }
                     }
                 }
-                if (!Traversal.isRunEnabled() && (Traversal.isStaminaEnhanced() || Traversal.getRunEnergy() > 50)) {
-                    log.info("Toggling run on.");
-                    Traversal.toggleRun();
-                }
-                if (Traversal.isRunEnabled() && !Traversal.isStaminaEnhanced() && Traversal.getRunEnergy() < 40) {
-                    Traversal.toggleRun();
-                }
+//                if (!Traversal.isRunEnabled() && (Traversal.isStaminaEnhanced() || Traversal.getRunEnergy() > 50)) {
+//                    log.info("Toggling run on.");
+//                    Traversal.toggleRun();
+//                }
+//                if (Traversal.isRunEnabled() && !Traversal.isStaminaEnhanced() && Traversal.getRunEnergy() < 40) {
+//                    Traversal.toggleRun();
+//                }
             }
         }
     }

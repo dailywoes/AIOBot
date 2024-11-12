@@ -5,7 +5,6 @@ public enum SlayerStates {
     SKIP_TASK,
     SLAYING_SETUP,
     BANKING,
-    TELEPORT,
     PATHING_SETUP,
     PATHING,
     SLAYING,

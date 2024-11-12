@@ -1,13 +1,14 @@
 package com.runemate.dailywoes.aiobot.Bank;
 
 import com.runemate.dailywoes.Bot;
+import com.runemate.dailywoes.aiobot.Data.Item;
 import com.runemate.dailywoes.aiobot.Utility.DoNothing;
 import com.runemate.dailywoes.aiobot.Utils.EquipmentUtils;
 import com.runemate.dailywoes.aiobot.Utils.Utils;
 import com.runemate.game.api.client.ClientUI;
 import com.runemate.game.api.script.framework.tree.BranchTask;
 import com.runemate.game.api.script.framework.tree.TreeTask;
-import com.runemate.dailywoes.aiobot.Data.Items;
+import com.runemate.dailywoes.aiobot.Data.ItemsData;
 import lombok.extern.log4j.Log4j2;
 
 import java.util.ArrayList;
@@ -25,7 +26,7 @@ public class HaveEquipment extends BranchTask {
     @Override
     public boolean validate() {
         indexes = EquipmentUtils.checkEquipment(bot, bot.getBankVariables().getEquipment());
-        return indexes.size() == 0;
+        return indexes.isEmpty();
     }
 
     @Override
@@ -35,22 +36,22 @@ public class HaveEquipment extends BranchTask {
 
     @Override
     public TreeTask failureTask(){
-        String item = bot.getBankVariables().getEquipment().get(indexes.get(0));
+        Item item = ItemsData.getItem(bot.getBankVariables().getEquipment().get(indexes.get(0)));
         try{
-            if(Items.valueOf(item).hasVersions()){
-                for(String i : Items.valueOf(item).getVersions()){
+            if(item.hasVersions()){
+                for(String i : item.getVersionNames()){
                     if(Utils.checkInventory(i)){
-                        return new EquipEquipment(bot, i);
+                        return new EquipEquipment(bot, item);
                     }
                 }
                 log.info("We do not have all gear.");
                 return new AreWeAtBank(bot, item, 1);
             }else{
-                if(!Utils.checkInventory(Items.valueOf(item).getFullName())){
+                if(!Utils.checkInventory(item.getFullName())){
                     log.info("We do not have all gear.");
-                    return new AreWeAtBank(bot, Items.valueOf(item).getFullName(), 1);
+                    return new AreWeAtBank(bot, item, 1);
                 }else{
-                    return new EquipEquipment(bot, Items.valueOf(item).getFullName());
+                    return new EquipEquipment(bot, item);
                 }
             }
         }catch(IllegalArgumentException e){

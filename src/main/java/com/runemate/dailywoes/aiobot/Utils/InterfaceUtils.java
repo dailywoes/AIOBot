@@ -17,6 +17,7 @@ import java.awt.image.BufferedImage;
 import java.io.*;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -154,25 +155,39 @@ public class InterfaceUtils {
     }
 
     @Nullable
-    public static BufferedImage loadCommonIcon(String name) {
-        return loadCommonIcon((Bot) Environment.getBot(), name);
-    }
-
-    @Nullable
-    public static BufferedImage loadCommonIcon(Bot bot, String name) {
-        return loadIcon(bot, name);
-    }
-
-    @Nullable
-    public static BufferedImage loadIcon(Bot bot, String path) {
+    public static BufferedImage loadCommonIcon(String path) {
         try {
-            return Resources.getAsBufferedImage(bot, path);
+            return Resources.getAsBufferedImage(Environment.getBot(), path);
         } catch (IOException e) {
             log.debug("IconLoader", e.getMessage());
             log.error("IconLoader", null, "Error=", e);
         }
         return null;
     }
+
+    @Nullable
+    public static String loadCommonData(String path) {
+        try {
+            return Resources.getAsString(path, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            log.debug("IconLoader", e.getMessage());
+            log.error("IconLoader", null, "Error=", e);
+        }
+        return null;
+    }
+
+    @Nullable
+    public static byte[] loadByteData(String path) {
+        try {
+            return Resources.getAsByteArray(path);
+        } catch (IOException e) {
+            log.debug("IconLoader", e.getMessage());
+            log.error("IconLoader", null, "Error=", e);
+        }
+        return null;
+    }
+
+
 
     public static BufferedImage getScaledImage(BufferedImage src, double scale) {
         if (scale == 1.0) {

@@ -52,7 +52,7 @@ public class HandleEvent extends LeafTask {
                 }
             }
             else if (bot.getCombatVariables().getCombatEventCase() == 2) {
-                List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.isIgnore() && m.isAlive()).toList());
+                List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
                 if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return;
                 if(bot.getCombatVariables().getDISpell() >= 1) return;
                 for(Monster m : monsters){

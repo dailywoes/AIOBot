@@ -23,7 +23,7 @@ public class IsThereNewTarget extends BranchTask {
 
     @Override
     public boolean validate() {
-        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.isIgnore() && m.isAlive()).toList());
+        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
         Varbit multi = Varbits.load(4605);
         if(monsters.isEmpty()) return false;
         if(bot.getSlayerVariables().isBossTask() && multi == null) return false;

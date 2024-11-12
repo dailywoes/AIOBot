@@ -30,8 +30,6 @@ public class WalkToDestination extends LeafTask {
             String[] coords = bot.getPathingVariables().getDestination();
             destinationCoord = new Coordinate(Integer.parseInt(coords[0]), Integer.parseInt(coords[1]), Integer.parseInt(coords[2]));
         }
-
-
     }
 
     @Override

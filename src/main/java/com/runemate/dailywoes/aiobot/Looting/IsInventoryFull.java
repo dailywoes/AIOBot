@@ -1,7 +1,7 @@
 package com.runemate.dailywoes.aiobot.Looting;
 
 import com.runemate.dailywoes.aiobot.Combat.IsThereAvoidableAttack;
-import com.runemate.dailywoes.aiobot.Data.Items;
+import com.runemate.dailywoes.aiobot.Data.ItemsData;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utility.DoNothing;
 import com.runemate.game.api.hybrid.entities.GroundItem;
@@ -14,6 +14,7 @@ import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import static com.runemate.dailywoes.aiobot.Utils.Utils.convertName;
+import static com.runemate.dailywoes.aiobot.Utils.Utils.isItemWorthPickingUp;
 
 @Log4j2
 @AllArgsConstructor
@@ -33,14 +34,14 @@ public class IsInventoryFull extends BranchTask {
         //TODO if loot is food items, leave on floor
         ItemDefinition iDef = item.getDefinition();
         if (iDef != null) {
-            if (Items.valueOf(convertName(iDef.getName())).isFood()) {
+            if (ItemsData.getItem(convertName(iDef.getName())).isFood()) {
                 log.info("Ignoring food on floor");
                 return new IsThereAvoidableAttack(bot, player);
             } else {
                 log.info("Checking if loot is replaceable");
-                if (Items.valueOf(convertName(iDef.getName())).getValue()) {
+                if (ItemsData.getItem(convertName(iDef.getName())).isValue()) {
                     return new CanWeMakeSpace(bot, player, item);
-                } else if (!Items.valueOf(convertName(iDef.getName())).getValue() && iDef.isNoted()) {
+                } else if (!ItemsData.getItem(convertName(iDef.getName())).isValue() && iDef.isNoted()) {
                     return new CanWeMakeSpace(bot, player, item);
                 } else {
                     log.info("Ignoring loot");
@@ -54,22 +55,7 @@ public class IsInventoryFull extends BranchTask {
     @Override
     public TreeTask failureTask() {
         log.info("Inventory is not full");
-        ItemDefinition iDef = item.getDefinition();
-        if (iDef == null) return new DoNothing();
-        String name = iDef.getName();
-        if (!Items.valueOf(convertName(name)).getValue() && iDef.isNoted()) {
-            log.info("Picking up " + iDef.getName());
-            return new PickupLoot(bot, item);
-        } else if (!Items.valueOf(convertName(name)).getValue() && (Items.valueOf(convertName(name)).isRune() || Items.valueOf(convertName(name)).isAmmunition())) {
-            log.info("Picking up " + iDef.getName());
-            return new PickupLoot(bot, item);
-        } else if (!Items.valueOf(convertName(name)).getValue() && Items.valueOf(convertName(name)).getAlchable()) {
-            log.info("Picking up " + iDef.getName());
-            return new PickupLoot(bot, item);
-        } else if (Items.valueOf(convertName(name)).getValue()) {
-            log.info("Picking up " + iDef.getName());
-            return new PickupLoot(bot, item);
-        }
+        if(isItemWorthPickingUp(bot, item)) return new PickupLoot(bot, item);
         return new DoNothing();
     }
 }

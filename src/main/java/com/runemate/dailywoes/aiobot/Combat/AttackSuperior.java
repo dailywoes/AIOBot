@@ -27,7 +27,7 @@ public class AttackSuperior extends LeafTask {
         SlayerMonsters sm = SlayerMonsters.lookupMonster();
         if (bot.getCombatVariables().isSuperior()) {
             if(sm == null) return;
-            String name = sm.getSuperiorName(bot.getSlayerVariables().getTaskParameters()[bot.getSlayerVariables().getLocationIndex()]);
+            String name = sm.getSuperiorName(bot.getSlayerVariables().getTask().getLocation());
             Npc monster = Npcs.newQuery().names(name).targeting(null, player).results().nearest();
             if(monster == null) return;
             if(pTarget == null || !Objects.equals(pTarget.getServerPosition(), monster.getServerPosition())) CombatUtils.attackingFlow(bot, player, monster);

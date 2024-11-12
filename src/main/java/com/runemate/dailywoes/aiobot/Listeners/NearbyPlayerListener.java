@@ -105,7 +105,7 @@ public class NearbyPlayerListener implements EngineListener {
         if (hiding && !RuneScape.logout()) {
             log.info("Failed logout when hiding.");
             bot.getGeneralVariables().setPathingState(PathingStates.SLAY);
-            bot.getSlayerVariables().setState(SlayerStates.TELEPORT);
+            bot.getSlayerVariables().setState(SlayerStates.PATHING_SETUP);
         } else if (!hiding && !RuneScape.logout()) {
             log.info("Failed logout, time to hide.");
             hide(player);
@@ -140,7 +140,7 @@ public class NearbyPlayerListener implements EngineListener {
 
     public void setActive(boolean flag) {
         this.isActive = flag;
-        bot.getSlayerVariables().setLogoutLocation(createNewCoordinate(bot.getSlayerVariables().getTaskParameters()[bot.getSlayerVariables().getDestinationIndex()].split(", ")));
+        bot.getSlayerVariables().setLogoutLocation(createNewCoordinate(bot.getSlayerVariables().getTask().getDestination().split(", ")));
     }
 
     public boolean getActive() {

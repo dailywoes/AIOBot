@@ -4,6 +4,7 @@ import com.runemate.dailywoes.aiobot.Data.AttackStyles;
 import com.runemate.dailywoes.aiobot.Data.Monster;
 import com.runemate.dailywoes.aiobot.Data.SpellsData;
 import com.runemate.dailywoes.Bot;
+import com.runemate.dailywoes.aiobot.Utils.CombatUtils;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.Npc;
 import com.runemate.game.api.hybrid.entities.Player;
@@ -24,8 +25,6 @@ import lombok.extern.log4j.Log4j2;
 import java.util.*;
 
 import static com.runemate.dailywoes.aiobot.Data.GameObjectsData.*;
-import static com.runemate.dailywoes.aiobot.Data.MonstersData.CERBERUS;
-import static com.runemate.dailywoes.aiobot.Data.MonstersData.ZOMBIFIED_SPAWN;
 import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.EventUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.PathingUtils.checkCoordinateForDanger;
@@ -91,7 +90,7 @@ public enum CombatEvents {
 
     YT_HURKOT_CLUMPED {
         public boolean setEvent(Bot bot, Player player) {
-            List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.isIgnore() && m.isAlive()).toList());
+            List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
             List<Monster> healers = new ArrayList<>(monsters.stream().filter((m) -> m != null && m.getMonster() != null && yt_hurKot.test(m)).toList());
             Npc target = null;
             SpellsData spell;
@@ -230,7 +229,7 @@ public enum CombatEvents {
 
     HYDRA_P3 {
         public boolean setEvent(Bot bot, Player player) {
-            List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.isIgnore() && m.isAlive()).toList());
+            List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
             GameObject o = GameObjects.newQuery().names(CHEMICAL_VENT_BLUE.getFullName()).results().first();
             if (bot.getCombatVariables().getEventCounter() == 3) {
                 delay(99, 100);
@@ -273,11 +272,11 @@ public enum CombatEvents {
 
     CERBERUS_GHOST {
         public boolean setEvent(Bot bot, Player player) {
-            List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.isIgnore() && m.isAlive()).toList());
+            List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
             Monster cerberus = null;
 
             for (Monster m : monsters) {
-                if (Objects.equals(CERBERUS.getFullName(), m.getName())) {
+                if (Objects.equals("Cerberus", m.getName())) {
                     cerberus = m;
                 }
             }
@@ -326,26 +325,10 @@ public enum CombatEvents {
                         }
                     }
                 }
-                Coordinate pos;
-                //Coordinate posLeft;
-                //Coordinate posRight;
-                if(bot.getConfig().DRAGON_STYLE.equals("MELEE")){
-                    pos = new Coordinate(o.getPosition().getX(), o.getPosition().getY() + 8, o.getPosition().getPlane());
-                    //posLeft = new Coordinate(o.getPosition().getX() - 1, o.getPosition().getY() + 8, o.getPosition().getPlane());
-                    //posRight = new Coordinate(o.getPosition().getX() + 1, o.getPosition().getY() + 8, o.getPosition().getPlane());
-                }else{
-                    pos = new Coordinate(o.getPosition().getX(), o.getPosition().getY() + 4, o.getPosition().getPlane());
-                    //posLeft = new Coordinate(o.getPosition().getX() - 1, o.getPosition().getY() + 4, o.getPosition().getPlane());
-                    //posRight = new Coordinate(o.getPosition().getX() + 1, o.getPosition().getY() + 4, o.getPosition().getPlane());
+                Coordinate eventPos = CombatUtils.vorkathPosByStyle(bot, o);
+                if(!Objects.equals(player.getServerPosition(), eventPos)){
+                    regularPath(bot, player, eventPos, false, false);
                 }
-                if(!Objects.equals(player.getServerPosition(), pos)){
-                    regularPath(bot, player, pos, false, false);
-                }
-//                if(!Objects.equals(player.getServerPosition(), posLeft)){
-//                    regularPath(bot, player, posLeft, false, false);
-//                }else if(!Objects.equals(player.getServerPosition(), posRight)){
-//                    regularPath(bot, player, posRight, false, false);
-//                }
             }
             return false;
         }
@@ -443,12 +426,7 @@ public enum CombatEvents {
                     if (!Traversal.isRunEnabled()) {
                         Traversal.toggleRun();
                     }
-                    Coordinate eventPos;
-                    if(bot.getConfig().DRAGON_STYLE.equals("MELEE")){
-                        eventPos = new Coordinate(o.getPosition().getX(), o.getPosition().getY() + 8, o.getPosition().getPlane());
-                    }else{
-                        eventPos = new Coordinate(o.getPosition().getX(), o.getPosition().getY() + 4, o.getPosition().getPlane());
-                    }
+                    Coordinate eventPos = CombatUtils.vorkathPosByStyle(bot, o);
                     regularPath(bot, player, eventPos, false, false);
                     bot.getCombatVariables().setEventStep(0);
                 }
@@ -465,7 +443,7 @@ public enum CombatEvents {
                 delay(45, 50);
             }
 
-            Npc zombified_spawn = Npcs.newQuery().names(ZOMBIFIED_SPAWN.getFullName()).results().first();
+            Npc zombified_spawn = Npcs.newQuery().names("Zombified Spawn").results().first();
 
             prepEventConditions(bot, 2, false);
             if (zombified_spawn != null) {

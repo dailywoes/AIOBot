@@ -54,7 +54,7 @@ public class GetSlayerInfo extends LeafTask {
             }
         } else {
             log.info("We are not at the slayer master");
-            bot.getSlayerVariables().setState(SlayerStates.TELEPORT);
+            bot.getSlayerVariables().setState(SlayerStates.PATHING_SETUP);
         }
     }
 
@@ -63,7 +63,7 @@ public class GetSlayerInfo extends LeafTask {
         if (BankUtils.checkIfWeHaveItems(bot)) {
             log.info("We have the required items");
             if(Bank.isOpen()) Bank.close();
-            bot.getSlayerVariables().setState(SlayerStates.TELEPORT);
+            bot.getSlayerVariables().setState(SlayerStates.PATHING_SETUP);
             bot.getGeneralVariables().setPathingState(PathingStates.SLAY);
         } else {
             log.info("We dont have the required items");

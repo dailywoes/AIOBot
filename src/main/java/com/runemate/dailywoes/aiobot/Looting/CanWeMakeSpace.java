@@ -1,6 +1,6 @@
 package com.runemate.dailywoes.aiobot.Looting;
 
-import com.runemate.dailywoes.aiobot.Data.Items;
+import com.runemate.dailywoes.aiobot.Data.ItemsData;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utility.DoNothing;
 import com.runemate.game.api.hybrid.entities.GroundItem;
@@ -41,7 +41,7 @@ public class CanWeMakeSpace extends BranchTask {
                 }
             }
         }
-        String p = Items.valueOf(bot.getBankVariables().getHealing()).getFullName();
+        String p = ItemsData.getItem(bot.getBankVariables().getHealing()).getFullName();
         return dropFood(bot, p, p);
     }
 

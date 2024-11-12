@@ -1,7 +1,7 @@
 package com.runemate.dailywoes.aiobot.Looting;
 
 import com.runemate.dailywoes.aiobot.Combat.IsThereEnoughSupplies;
-import com.runemate.dailywoes.aiobot.Data.Items;
+import com.runemate.dailywoes.aiobot.Data.ItemsData;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utility.DoNothing;
 import com.runemate.game.api.hybrid.entities.GroundItem;
@@ -21,7 +21,7 @@ import static com.runemate.dailywoes.aiobot.Utils.Utils.haveFood;
 public class IsBossInventoryFull extends BranchTask {
     private final Bot bot;
     private final Player player;
-    private final GroundItem item;
+    private final GroundItem groundItem;
 
     @Override
     public boolean validate() {
@@ -31,22 +31,22 @@ public class IsBossInventoryFull extends BranchTask {
     @Override
     public TreeTask successTask() {
         //TODO if loot is food items, leave on floor
-        ItemDefinition iDef = item.getDefinition();
+        ItemDefinition iDef = groundItem.getDefinition();
         if (iDef != null) {
-            if (Items.valueOf(convertName(iDef.getName())).isFood()) {
-                if (!haveFood(Items.valueOf(bot.getBankVariables().getHealing()).getFullName())) {
+            if (ItemsData.getItem(convertName(iDef.getName())).isFood()) {
+                if (!haveFood(ItemsData.getItem(bot.getBankVariables().getHealing()).getFullName())) {
                     log.info("Do we have room for food on floor.");
-                    return new CanWeMakeSpace(bot, player, item);
+                    return new CanWeMakeSpace(bot, player, groundItem);
                 } else {
                     log.info("Ignoring food on floor.");
                     return new IsThereEnoughSupplies(bot, player);
                 }
             } else {
                 log.info("Checking if loot is replaceable.");
-                if (Items.valueOf(convertName(iDef.getName())).getValue()) {
-                    return new CanWeMakeSpace(bot, player, item);
-                } else if (!Items.valueOf(convertName(iDef.getName())).getValue() && iDef.isNoted()) {
-                    return new CanWeMakeSpace(bot, player, item);
+                if (ItemsData.getItem(convertName(iDef.getName())).isValue()) {
+                    return new CanWeMakeSpace(bot, player, groundItem);
+                } else if (!ItemsData.getItem(convertName(iDef.getName())).isValue() && iDef.isNoted()) {
+                    return new CanWeMakeSpace(bot, player, groundItem);
                 } else {
                     log.info("Ignoring loot.");
                     return new IsThereEnoughSupplies(bot, player);
@@ -58,10 +58,10 @@ public class IsBossInventoryFull extends BranchTask {
 
     @Override
     public TreeTask failureTask() {
-        ItemDefinition iDef = item.getDefinition();
+        ItemDefinition iDef = groundItem.getDefinition();
         if (iDef != null) {
             log.info("Picking up " + iDef.getName());
         }
-        return new PickupLoot(bot, item);
+        return new PickupLoot(bot, groundItem);
     }
 }

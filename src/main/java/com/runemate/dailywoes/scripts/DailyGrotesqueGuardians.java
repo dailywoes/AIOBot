@@ -3,8 +3,6 @@ package com.runemate.dailywoes.scripts;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Data.*;
 import com.runemate.dailywoes.aiobot.Data.Variables.*;
-import com.runemate.dailywoes.aiobot.Listeners.*;
-import com.runemate.dailywoes.aiobot.Utils.CombatPathing;
 import com.runemate.game.api.script.framework.listeners.events.MenuInteractionEvent;
 import com.runemate.game.api.script.framework.tree.TreeTask;
 import lombok.Getter;

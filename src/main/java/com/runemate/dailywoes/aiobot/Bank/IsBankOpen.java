@@ -1,9 +1,9 @@
 package com.runemate.dailywoes.aiobot.Bank;
 
-import com.runemate.dailywoes.aiobot.Data.Items;
+import com.runemate.dailywoes.aiobot.Data.Item;
+import com.runemate.dailywoes.aiobot.Data.ItemsData;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utility.DoNothing;
-import com.runemate.dailywoes.aiobot.Utils.BankUtils;
 import com.runemate.game.api.hybrid.input.direct.DirectInput;
 import com.runemate.game.api.hybrid.input.direct.MenuAction;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
@@ -21,7 +21,7 @@ import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
 @AllArgsConstructor
 public class IsBankOpen extends BranchTask {
     private final Bot bot;
-    private final String item;
+    private final Item item;
     private final int qty;
 
     @Override
@@ -33,9 +33,8 @@ public class IsBankOpen extends BranchTask {
     public TreeTask successTask() {
         log.info("Bank is open");
         if(bot.getBankVariables().isDeposit()) return new DepositItems(bot);
-        log.info("Looking for: " + item);
-        log.info("Check if item is rune: " + BankUtils.checkIfItemIsRune(bot, item));
-        if(!BankUtils.checkIfItemIsRune(bot, item)) return new WithdrawItems(bot, item, qty);
+        log.info("Looking for: {}", item.getFullName());
+        if(!item.isRune()) return new WithdrawItems(bot, item, qty);
         if(bot.getConfig().RUNE_POUCH == null) return new WithdrawItems(bot, item, qty);
         InterfaceComponent runepouch_interface = Interfaces.newQuery().containers(15).actions(Pattern.compile("Deposit runes")).results().first();
         if(checkIfRunePouchIsFull(bot)){
@@ -49,7 +48,7 @@ public class IsBankOpen extends BranchTask {
         if(runepouch_interface != null && runepouch_interface.isVisible()){
             return new WithdrawItems(bot, item, qty);
         }else{
-            SpriteItem runepouch = Inventory.getItems(Items.valueOf(bot.getConfig().RUNE_POUCH).getFullName()).first();
+            SpriteItem runepouch = Inventory.getItems(ItemsData.getItem(bot.getConfig().RUNE_POUCH).getFullName()).first();
             if(runepouch == null) return new DoNothing();
             runepouch.interact(Pattern.compile("Configure"));
             delay(500, 750);
