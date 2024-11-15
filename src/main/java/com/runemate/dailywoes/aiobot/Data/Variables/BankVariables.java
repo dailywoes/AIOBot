@@ -1,6 +1,6 @@
 package com.runemate.dailywoes.aiobot.Data.Variables;
 
-import com.runemate.dailywoes.aiobot.Data.Item;
+import com.runemate.dailywoes.aiobot.Data.GameData.ItemsData;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -30,7 +30,7 @@ public class BankVariables {
     private int healingQty;
     private int healingEscapeQty;
 
-    private Item curItem;
+    private ItemsData.Item curItem;
     private int curQty;
 
     public void addAdditionalItems(ArrayList<String> items){

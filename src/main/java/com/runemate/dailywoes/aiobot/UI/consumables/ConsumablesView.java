@@ -1,8 +1,8 @@
 package com.runemate.dailywoes.aiobot.UI.consumables;
 
-import com.runemate.dailywoes.aiobot.Data.Food.Food;
-import com.runemate.dailywoes.aiobot.Data.Potions.*;
+import com.runemate.dailywoes.aiobot.Data.SettingsData.Food.Food;
 import com.runemate.dailywoes.Bot;
+import com.runemate.dailywoes.aiobot.Data.SettingsData.Potions.*;
 import com.runemate.dailywoes.aiobot.UI.SettingsView;
 import com.runemate.dailywoes.aiobot.UI.TitledVBox;
 import com.runemate.game.api.hybrid.Environment;

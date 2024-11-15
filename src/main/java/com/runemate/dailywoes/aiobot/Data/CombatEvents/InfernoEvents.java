@@ -1,7 +1,9 @@
 package com.runemate.dailywoes.aiobot.Data.CombatEvents;
 
-import com.runemate.dailywoes.aiobot.Data.*;
 import com.runemate.dailywoes.Bot;
+import com.runemate.dailywoes.aiobot.Data.GameData.Monster;
+import com.runemate.dailywoes.aiobot.Data.GameData.SpellsData;
+import com.runemate.dailywoes.aiobot.Data.SettingsData.AttackStyles.AttackStyles;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.Npc;
 import com.runemate.game.api.hybrid.entities.Player;
@@ -431,7 +433,7 @@ public enum InfernoEvents {
 
                     if(target == null) return false;
                     //if(!nPillar.getPosition().getArea().grow(1, 1).contains(target.getCurrentPos())) return false;
-                    return spellCastTarget(bot, player, target, false, true);
+                    return spellCastTarget(bot, player, target.getMonster(), false, true);
                 }else{
                     bot.getCombatVariables().setCombatEventToggle(false);
                     bot.getCombatVariables().setCombatEvent(false);
@@ -492,9 +494,9 @@ public enum InfernoEvents {
 //                return false;
 //            }else
             if((Skill.CONSTITUTION.getCurrentLevel() + healThreshold <= Skill.CONSTITUTION.getBaseLevel()) && healableMonsters.contains(target)){
-                return spellCastTarget(bot, player, target, false, true);
+                return spellCastTarget(bot, player, target.getMonster(), false, true);
             }else if((Skill.CONSTITUTION.getCurrentLevel() + healThreshold <= Skill.CONSTITUTION.getBaseLevel()) && !healableMonsters.isEmpty() && filteredMonsters.size() == 1){
-                return spellCastTarget(bot, player, healableMonsters.get(0), false, true);
+                return spellCastTarget(bot, player, healableMonsters.get(0).getMonster(), false, true);
             }else{
                 bot.getCombatVariables().setCombatEventToggle(false);
                 bot.getCombatVariables().setCombatEvent(false);
@@ -909,7 +911,7 @@ public enum InfernoEvents {
             }
 
             if(target == null) return false;
-            return spellCastTarget(bot, player, target, true, false);
+            return spellCastTarget(bot, player, target.getMonster(), true, false);
         }
     },
 
@@ -949,7 +951,7 @@ public enum InfernoEvents {
             if (!Objects.equals(player.getServerPosition(), safeTile)) {
                 return regularPath(bot, player, safeTile, false, true);
             }else{
-                return spellCastTarget(bot, player, target, true, false);
+                return spellCastTarget(bot, player, target.getMonster(), true, false);
             }
         }
     };
@@ -962,88 +964,18 @@ public enum InfernoEvents {
             return true;
         }
         log.info("spellCastTarget");
-        SpellsData spell;
+        SpellsData.Spell spell;
         if(ice){
-            spell = SpellsData.ICE_BARRAGE;
+            spell = SpellsData.getSpell("ICE_BARRAGE");
         } else if(blood){
-            spell = SpellsData.BLOOD_BARRAGE;
+            spell = SpellsData.getSpell("BLOOD_BARRAGE");
         }else{
-            if (monster.isMoving() && monster.getName().equals("JAL_NIB")) {
-                spell = SpellsData.ICE_BARRAGE;
+            if (monster.isMoving() && Objects.equals(monster.getName(), "JAL_NIB")) {
+                spell = SpellsData.getSpell("ICE_BARRAGE");
             } else if(Skill.CONSTITUTION.getCurrentLevel() >= Skill.CONSTITUTION.getBaseLevel() - 5){
-                spell = SpellsData.ICE_BARRAGE;
+                spell = SpellsData.getSpell("ICE_BARRAGE");
             }else {
-                spell = SpellsData.BLOOD_BARRAGE;
-            }
-        }
-        if(
-                bot.getCombatVariables().getDICounter() <= bot.getConfig().DI_COUNTER_THRESHOLD - 2 &&
-                bot.getCombatVariables().getDIConsumable() == 0
-        ){
-            if(bot.getCombatVariables().getHeartCooldown() == 0 && !bot.getCombatVariables().isRestore()){
-                if(Skill.MAGIC.getCurrentLevel() < spell.getSkillReq()){
-                    String p = getMagicPotion(bot);
-                    SpellsData finalSpell = spell;
-                    BooleanSupplier condition = () -> Skill.MAGIC.getCurrentLevel() < finalSpell.getSkillReq();
-                    checkPotion(bot, condition, false, bot.getParams()[2].equals("0"), p, "Invigorate");
-                }
-            }
-        }
-        if(Skill.MAGIC.getCurrentLevel() < spell.getSkillReq()){
-            if(ice){
-                spell = SpellsData.ICE_BURST;
-            }else if(blood){
-                spell = SpellsData.BLOOD_BURST;
-            }else{
-                if(Skill.CONSTITUTION.getCurrentLevel() >= Skill.CONSTITUTION.getBaseLevel() - 5){
-                    spell = SpellsData.ICE_BURST;
-                }else {
-                    spell = SpellsData.BLOOD_BURST;
-                }
-            }
-        }
-        AttackStyles attackStyle = AttackStyles.NIBBLER_FREEZE;
-        if(hard_nibblers.contains(bot.getCombatVariables().getEventCounter()) && monster.getId() == 7691){
-            attackStyle = AttackStyles.INFERNO_HYBRID;
-        }
-        //log.info("elapsed time: " + (System.currentTimeMillis() - bot.getCombatVariables().getTimer()));
-        if(!bot.getCombatVariables().isFirstFreeze() && !areWeUsingEventEquipment(bot, attackStyle, false)){
-            bot.getCombatVariables().setCombatEvent(true);
-            bot.getCombatVariables().setCombatEventCase(0);
-            return true;
-        }else if((spell == SpellsData.ICE_BARRAGE) || (spell == SpellsData.BLOOD_BARRAGE) || (spell == SpellsData.ICE_BURST) || (spell == SpellsData.BLOOD_BURST)){
-            bot.getCombatVariables().setEventSpell(spell.getSpell());
-            bot.getCombatVariables().setEventTarget(monster);
-            prepEventConditions(bot, 2, false);
-            bot.getCombatVariables().setTarget(null);
-            return true;
-        } else{
-            bot.getCombatVariables().setPriorityOverride(true);
-            bot.getCombatVariables().setCombatEvent(false);
-            bot.getCombatVariables().setTarget(monster);
-            log.info("Set priority override to true");
-            return true;
-        }
-    }
-
-    public boolean spellCastTarget(Bot bot, Player player, Monster monster, boolean ice, boolean blood){
-        if(bot.getCombatVariables().getDISpell() > 1){
-            bot.getCombatVariables().setCombatEvent(true);
-            return true;
-        }
-        log.info("spellCastTarget");
-        SpellsData spell;
-        if(ice){
-            spell = SpellsData.ICE_BARRAGE;
-        } else if(blood){
-            spell = SpellsData.BLOOD_BARRAGE;
-        }else{
-            if (monster.isMoving() && monster.isFreeze()) {
-                spell = SpellsData.ICE_BARRAGE;
-            } else if(Skill.CONSTITUTION.getCurrentLevel() >= Skill.CONSTITUTION.getBaseLevel() - 5){
-                spell = SpellsData.ICE_BARRAGE;
-            }else {
-                spell = SpellsData.BLOOD_BARRAGE;
+                spell = SpellsData.getSpell("BLOOD_BARRAGE");
             }
         }
         if(
@@ -1053,7 +985,7 @@ public enum InfernoEvents {
             if(bot.getCombatVariables().getHeartCooldown() == 0 && !bot.getCombatVariables().isRestore()){
                 if(Skill.MAGIC.getCurrentLevel() < spell.getSkillReq()){
                     String p = getMagicPotion(bot);
-                    SpellsData finalSpell = spell;
+                    SpellsData.Spell finalSpell = spell;
                     BooleanSupplier condition = () -> Skill.MAGIC.getCurrentLevel() < finalSpell.getSkillReq();
                     checkPotion(bot, condition, false, bot.getParams()[2].equals("0"), p, "Invigorate");
                 }
@@ -1061,14 +993,14 @@ public enum InfernoEvents {
         }
         if(Skill.MAGIC.getCurrentLevel() < spell.getSkillReq()){
             if(ice){
-                spell = SpellsData.ICE_BURST;
+                spell = SpellsData.getSpell("ICE_BURST");
             }else if(blood){
-                spell = SpellsData.BLOOD_BURST;
+                spell = SpellsData.getSpell("BLOOD_BURST");
             }else{
                 if(Skill.CONSTITUTION.getCurrentLevel() >= Skill.CONSTITUTION.getBaseLevel() - 5){
-                    spell = SpellsData.ICE_BURST;
+                    spell = SpellsData.getSpell("ICE_BURST");
                 }else {
-                    spell = SpellsData.BLOOD_BURST;
+                    spell = SpellsData.getSpell("BLOOD_BURST");
                 }
             }
         }
@@ -1081,15 +1013,20 @@ public enum InfernoEvents {
             bot.getCombatVariables().setCombatEvent(true);
             bot.getCombatVariables().setCombatEventCase(0);
             return true;
-        }else if((spell == SpellsData.ICE_BARRAGE) || (spell == SpellsData.BLOOD_BARRAGE) || (spell == SpellsData.ICE_BURST) || (spell == SpellsData.BLOOD_BURST)){
-            bot.getCombatVariables().setEventTarget(monster.getMonster());
+        }else if(
+                (spell == SpellsData.getSpell("ICE_BARRAGE")) ||
+                (spell == SpellsData.getSpell("BLOOD_BARRAGE")) ||
+                (spell == SpellsData.getSpell("ICE_BURST")) ||
+                (spell == SpellsData.getSpell("BLOOD_BURST"))
+        ){
+            bot.getCombatVariables().setEventTarget(monster);
             bot.getCombatVariables().setEventSpell(spell.getSpell());
             prepEventConditions(bot, 2, false);
             bot.getCombatVariables().setTarget(null);
             return true;
         } else{
             log.info("case 5");
-            bot.getCombatVariables().setTarget(monster.getMonster());
+            bot.getCombatVariables().setTarget(monster);
             bot.getCombatVariables().setPriorityOverride(true);
             bot.getCombatVariables().setCombatEvent(false);
             log.info("Set priority override to true");
@@ -1138,7 +1075,7 @@ public enum InfernoEvents {
             for(Monster m : monsters){
                 if(m.getId() == 7691 && target.getCurrentPos().getArea().grow(1, 1).contains(m.getCurrentPos())){
                     log.info("Case 2");
-                    return spellCastTarget(bot, player, target, false, true);
+                    return spellCastTarget(bot, player, target.getMonster(), false, true);
                 }
             }
         }
@@ -1168,9 +1105,9 @@ public enum InfernoEvents {
             return regularPath(bot, player, safeTile, false, true);
         } else{
             if(count == 2){
-                return spellCastTarget(bot, player, nibbler, true, false);
+                return spellCastTarget(bot, player, nibbler.getMonster(), true, false);
             }else{
-                return spellCastTarget(bot, player, nibbler, true, false);
+                return spellCastTarget(bot, player, nibbler.getMonster(), true, false);
             }
         }
     }

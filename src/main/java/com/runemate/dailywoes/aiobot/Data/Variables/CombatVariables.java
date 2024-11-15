@@ -1,8 +1,8 @@
 package com.runemate.dailywoes.aiobot.Data.Variables;
 
-import com.runemate.dailywoes.aiobot.Data.AttackStyles;
-import com.runemate.dailywoes.aiobot.Data.Monster;
+import com.runemate.dailywoes.aiobot.Data.SettingsData.AttackStyles.AttackStyles;
 import com.runemate.dailywoes.Bot;
+import com.runemate.dailywoes.aiobot.Data.GameData.Monster;
 import com.runemate.game.api.hybrid.Scene;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.GroundItem;

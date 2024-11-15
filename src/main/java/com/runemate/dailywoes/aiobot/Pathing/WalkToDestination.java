@@ -2,7 +2,7 @@ package com.runemate.dailywoes.aiobot.Pathing;
 
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utils.PathingUtils;
-import com.runemate.dailywoes.aiobot.Data.GameObjectsData;
+import com.runemate.dailywoes.aiobot.Data.GameData.GameObjectsData;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.Player;
 import com.runemate.game.api.hybrid.region.Players;
@@ -20,8 +20,8 @@ public class WalkToDestination extends LeafTask {
         Player player = Players.getLocal();
         String obstacle = bot.getPathingVariables().getDestination()[0];
         int obstacleType = bot.getPathingVariables().getDestinationType();
-        if (obstacleType == 1 && GameObjectsData.valueOf(obstacle).isInstanced()) {
-            String objectName = GameObjectsData.valueOf(obstacle).getFullName();
+        if (obstacleType == 1 && GameObjectsData.getGameObject(obstacle).isInstanced()) {
+            String objectName = GameObjectsData.getGameObject(obstacle).getFullName();
             GameObject object = com.runemate.game.api.hybrid.region.GameObjects.newQuery().names(Pattern.compile(objectName)).within(player.getArea().grow(20, 20)).results().nearest();
             if (object != null) {
                 destinationCoord = object.getPosition();

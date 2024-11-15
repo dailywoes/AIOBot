@@ -1,6 +1,6 @@
 package com.runemate.dailywoes.aiobot.Listeners;
 
-import com.runemate.dailywoes.aiobot.Data.ItemsData;
+import com.runemate.dailywoes.aiobot.Data.GameData.ItemsData;
 import com.runemate.dailywoes.Bot;
 import com.runemate.game.api.hybrid.Environment;
 import com.runemate.game.api.hybrid.local.hud.interfaces.Bank;

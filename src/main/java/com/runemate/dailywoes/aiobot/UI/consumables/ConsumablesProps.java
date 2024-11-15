@@ -1,7 +1,7 @@
 package com.runemate.dailywoes.aiobot.UI.consumables;
 
-import com.runemate.dailywoes.aiobot.Data.Food.Food;
-import com.runemate.dailywoes.aiobot.Data.Potions.*;
+import com.runemate.dailywoes.aiobot.Data.SettingsData.Food.Food;
+import com.runemate.dailywoes.aiobot.Data.SettingsData.Potions.*;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;

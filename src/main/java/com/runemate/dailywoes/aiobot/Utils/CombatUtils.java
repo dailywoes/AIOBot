@@ -2,6 +2,9 @@ package com.runemate.dailywoes.aiobot.Utils;
 
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Data.*;
+import com.runemate.dailywoes.aiobot.Data.GameData.*;
+import com.runemate.dailywoes.aiobot.Data.GameData.Monster;
+import com.runemate.dailywoes.aiobot.Data.SettingsData.AttackStyles.AttackStyles;
 import com.runemate.dailywoes.scripts.*;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.Npc;
@@ -36,7 +39,6 @@ import static com.runemate.dailywoes.aiobot.Data.CombatEvents.CombatEvents.*;
 import static com.runemate.dailywoes.aiobot.Data.CombatEvents.GrotesqueGuardiansEvents.*;
 import static com.runemate.dailywoes.aiobot.Data.CombatEvents.InfernoEvents.*;
 import static com.runemate.dailywoes.aiobot.Data.CombatEvents.TzKalZukEvents.FOLLOW_ZUK_SHIELD;
-import static com.runemate.dailywoes.aiobot.Data.GameObjectsData.INFERNO_PILLAR;
 import static com.runemate.dailywoes.aiobot.Utils.EquipmentUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.PathingUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
@@ -487,7 +489,7 @@ public class CombatUtils {
                     ItemDefinition wDef = weapon.getDefinition();
                     if (wDef != null) {
                         if (cTarget.getServerPosition() != null &&
-                                (ItemsData.getItem(convertName(wDef.getName())).isRangedWeapon() ||
+                                (ItemsData.getItem(convertName(wDef.getName())).isRangeWeapon() ||
                                         ItemsData.getItem(convertName(wDef.getName())).isMagicWeapon())) {
                             bot.getCombatVariables().setTarget(cTarget);
                             return true;
@@ -709,7 +711,7 @@ public class CombatUtils {
         List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
         if (bot.getSlayerVariables().getBoss() == Bosses.TZKAL_ZUK) {
             if(bot.getCombatVariables().getEventCounter() <= 66) {
-                GameObject nPillar = GameObjects.newQuery().names(INFERNO_PILLAR.getFullName()).within(player.getArea().grow(30, 30))
+                GameObject nPillar = GameObjects.newQuery().names(GameObjectsData.getGameObject("INFERNO_PILLAR").getFullName()).within(player.getArea().grow(30, 30))
                         .results().stream().min(compareYPositionsDesc.thenComparing(compareXPositions)).stream().findFirst().orElse(null);
                 if (nPillar == null) {
                     bot.getCombatVariables().setCombatEvent(true);
@@ -1447,6 +1449,7 @@ public class CombatUtils {
         Area mArea = getMonsterArea(monster);
         String mName = monster.getName();
         if (mName == null || mArea == null) return;
+        log.info("Attacking: " + mName);
         if (MonstersData.getMonster(convertName(mName)).getIgnore()) return;
 
         CombatGauge healthBar = monster.getHealthGauge();
@@ -1563,7 +1566,7 @@ public class CombatUtils {
 
     public static void attackMonsterWithMagic(Bot bot, Player player, Monster monster) {
         log.info("Attacking: " + monster);
-        SpellsData spell;
+        SpellsData.Spell spell;
 
         //TODO fix
         if (Objects.equals(monster.getName(), "Cave Kraken")) {
@@ -1571,9 +1574,9 @@ public class CombatUtils {
             delayWhileIdle(150, 200);
         } else {
             if(monster.isMoving() && monster.isFreeze()) {
-                spell = SpellsData.ICE_BURST;
+                spell = SpellsData.getSpell("ICE_BURST");
             }else {
-                spell = SpellsData.BLOOD_BURST;
+                spell = SpellsData.getSpell("BLOOD_BURST");
             }
             if(Skill.MAGIC.getCurrentLevel() < spell.getSkillReq()){
                 String p = getPrayerPotion(bot);

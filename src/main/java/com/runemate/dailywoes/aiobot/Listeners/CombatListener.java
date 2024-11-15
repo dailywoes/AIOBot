@@ -2,7 +2,10 @@ package com.runemate.dailywoes.aiobot.Listeners;
 
 import com.runemate.dailywoes.aiobot.Data.*;
 import com.runemate.dailywoes.Bot;
-import com.runemate.dailywoes.aiobot.Data.Item;
+import com.runemate.dailywoes.aiobot.Data.GameData.ItemsData;
+import com.runemate.dailywoes.aiobot.Data.GameData.Monster;
+import com.runemate.dailywoes.aiobot.Data.GameData.MonstersData;
+import com.runemate.dailywoes.aiobot.Data.SettingsData.AttackStyles.AttackStyles;
 import com.runemate.dailywoes.aiobot.Utils.*;
 import com.runemate.game.api.client.ClientUI;
 import com.runemate.game.api.hybrid.Environment;
@@ -963,7 +966,7 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
         if (bot.getCombatVariables().getDIConsumable() > 0) return true;
         SpriteItem weapon = Equipment.getItemIn(Equipment.Slot.WEAPON);
         if(bot.getCombatVariables().getRangeDivineCooldown() == 0){
-            if (weapon != null && weapon.getDefinition() != null && ItemsData.getItem(convertName(weapon.getDefinition().getName())).isRangedWeapon()
+            if (weapon != null && weapon.getDefinition() != null && ItemsData.getItem(convertName(weapon.getDefinition().getName())).isRangeWeapon()
                     && !convertName(weapon.getDefinition().getName()).equals("ECLIPSE_ATLATL")) {
                 String p = getRangedPotion(bot);
                 BooleanSupplier condition = () -> Skill.RANGED.getCurrentLevel() <= (Skill.RANGED.getBaseLevel() + (Skill.RANGED.getBaseLevel() * 0.1) - 2);
@@ -1684,7 +1687,7 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
         SpriteItem weaponItem = Equipment.getItemIn(Equipment.Slot.WEAPON);
         if (weaponItem != null) {
             if (weaponItem.getDefinition() != null) {
-                Item weapon = ItemsData.getItem(convertName(weaponItem.getDefinition().getName()));
+                ItemsData.Item weapon = ItemsData.getItem(convertName(weaponItem.getDefinition().getName()));
                 if (weapon.hasSpecialAttack()) {
                     if (Varps.getAt(300).getValue() >= weapon.getSpecialEnergy()) {
                         if (!SpecialAttack.isActivated()) {

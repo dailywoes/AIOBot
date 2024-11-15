@@ -1,8 +1,7 @@
 package com.runemate.dailywoes.aiobot.Looting;
 
 import com.runemate.dailywoes.aiobot.Combat.IsThereEnoughSupplies;
-import com.runemate.dailywoes.aiobot.Data.Item;
-import com.runemate.dailywoes.aiobot.Data.ItemsData;
+import com.runemate.dailywoes.aiobot.Data.GameData.ItemsData;
 import com.runemate.dailywoes.Bot;
 import com.runemate.game.api.hybrid.entities.GroundItem;
 import com.runemate.game.api.hybrid.entities.Player;
@@ -37,7 +36,7 @@ public class IsThereBossLoot extends BranchTask {
                 for (GroundItem groundItem : items) {
                     ItemDefinition iDef = groundItem.getDefinition();
                     if (iDef != null) {
-                        Item item = ItemsData.getItem(convertName(iDef.getName()));
+                        ItemsData.Item item = ItemsData.getItem(convertName(iDef.getName()));
                         if (ItemsData.dontIgnoreIfBossLoot(item) || !item.isIgnore()) {
                             this.groundItem = groundItem;
                             return true;

@@ -1,6 +1,9 @@
 package com.runemate.dailywoes.aiobot.Utils;
 
 import com.runemate.dailywoes.aiobot.Data.*;
+import com.runemate.dailywoes.aiobot.Data.GameData.GameObjectsData;
+import com.runemate.dailywoes.aiobot.Data.GameData.ItemsData;
+import com.runemate.dailywoes.aiobot.Data.GameData.NPCsData;
 import com.runemate.dailywoes.aiobot.Listeners.DangerListener;
 import com.runemate.dailywoes.aiobot.Listeners.RunListener;
 import com.runemate.dailywoes.Bot;
@@ -341,7 +344,7 @@ public class Utils {
         if (weapon != null) {
             ItemDefinition wDef = weapon.getDefinition();
             if (wDef != null) {
-                if (ItemsData.getItem(convertName(wDef.getName())).isRangedWeapon()) {
+                if (ItemsData.getItem(convertName(wDef.getName())).isRangeWeapon()) {
                     return bot.getConfig().RANGE_PRAYER;
                 } else if (ItemsData.getItem(convertName(wDef.getName())).isMagicWeapon()) {
                     return bot.getConfig().MAGIC_PRAYER;
@@ -358,7 +361,7 @@ public class Utils {
         if (weapon != null) {
             ItemDefinition wDef = weapon.getDefinition();
             if (wDef != null) {
-                if (ItemsData.getItem(convertName(wDef.getName())).isRangedWeapon()) {
+                if (ItemsData.getItem(convertName(wDef.getName())).isRangeWeapon()) {
                     return MenuAction.builder().identifier(1).param0(-1).param1(14287039).opcode(57).build();
                 } else if (ItemsData.getItem(convertName(wDef.getName())).isMagicWeapon()) {
                     return MenuAction.builder().identifier(1).param0(-1).param1(14287038).opcode(57).build();
@@ -412,9 +415,9 @@ public class Utils {
                 if(!checkNextCoord(bot, bot.getPathingVariables().getDestination(), var3)) return false;
             }
         }
-        if (nextObstacleType == 1 && GameObjectsData.valueOf(nextObstacle).isInstanced()) {
+        if (nextObstacleType == 1 && GameObjectsData.getGameObject(nextObstacle).isInstanced()) {
             delayWhileNotIdle(250, 500);
-            String objectName = GameObjectsData.valueOf(nextObstacle).getFullName();
+            String objectName = GameObjectsData.getGameObject(nextObstacle).getFullName();
             log.info("Next object name is:" + objectName);
             return checkNextInstanceObject(bot, objectName, var3);
         } else {
@@ -441,11 +444,11 @@ public class Utils {
         boolean hasDialog = false;
         String[] dialog = null;
         if (option == 1) {
-            hasDialog = GameObjectsData.valueOf(bot.getPathingVariables().getObstacles().get(0)).hasDialog();
-            dialog = GameObjectsData.valueOf(bot.getPathingVariables().getObstacles().get(0)).getDialog();
+            hasDialog = GameObjectsData.getGameObject(bot.getPathingVariables().getObstacles().get(0)).hasDialog();
+            dialog = GameObjectsData.getGameObject(bot.getPathingVariables().getObstacles().get(0)).getDialog();
         } else if (option == 2) {
             hasDialog = NPCsData.getNPC(bot.getPathingVariables().getObstacles().get(0)).hasDialog();
-            dialog = NPCsData.getNPC(bot.getPathingVariables().getObstacles().get(0)).getDialogSequence();
+            dialog = NPCsData.getNPC(bot.getPathingVariables().getObstacles().get(0)).getDialog();
         }
         if (dialog != null) {
             if (hasDialog) {
@@ -736,7 +739,7 @@ public class Utils {
         if (!items.isEmpty()) {
             for (GroundItem item : items) {
                 //todo this is done poorly
-                for (Map.Entry<String, Item> i : ItemsData.getItemsMap().entrySet()) {
+                for (Map.Entry<String, ItemsData.Item> i : ItemsData.getItemsMap().entrySet()) {
                     ItemDefinition iDef = item.getDefinition();
                     if (iDef != null) {
                         if (i.getValue().isFood() && Objects.equals(i.getValue().getFullName(), iDef.getName())) {

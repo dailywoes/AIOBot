@@ -1,15 +1,15 @@
 package com.runemate.dailywoes.aiobot.UI.general;
 
-import com.runemate.dailywoes.aiobot.Data.BankTeleport.BankTeleport;
+import com.runemate.dailywoes.aiobot.Data.SettingsData.BankTeleport.BankTeleport;
 import com.runemate.dailywoes.aiobot.Data.Banks;
-import com.runemate.dailywoes.aiobot.Data.DragonStyle.DragonStyle;
-import com.runemate.dailywoes.aiobot.Data.HouseTeleport.HouseTeleport;
-import com.runemate.dailywoes.aiobot.Data.Prayers.MagicPrayers;
-import com.runemate.dailywoes.aiobot.Data.Prayers.MeleePrayers;
-import com.runemate.dailywoes.aiobot.Data.Prayers.RangePrayers;
-import com.runemate.dailywoes.aiobot.Data.RunePouch.RunePouch;
-import com.runemate.dailywoes.aiobot.Data.SlayerHelmet.SlayerHelmet;
-import com.runemate.dailywoes.aiobot.Data.SlayerMaster.SlayerMaster;
+import com.runemate.dailywoes.aiobot.Data.SettingsData.DragonStyle.DragonStyle;
+import com.runemate.dailywoes.aiobot.Data.SettingsData.HouseTeleport.HouseTeleport;
+import com.runemate.dailywoes.aiobot.Data.SettingsData.Prayers.MagicPrayers;
+import com.runemate.dailywoes.aiobot.Data.SettingsData.Prayers.MeleePrayers;
+import com.runemate.dailywoes.aiobot.Data.SettingsData.Prayers.RangePrayers;
+import com.runemate.dailywoes.aiobot.Data.SettingsData.RunePouch.RunePouch;
+import com.runemate.dailywoes.aiobot.Data.SettingsData.SlayerHelmet.SlayerHelmet;
+import com.runemate.dailywoes.aiobot.Data.SettingsData.SlayerMaster.SlayerMaster;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
 import lombok.Data;

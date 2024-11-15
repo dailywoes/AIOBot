@@ -1,14 +1,19 @@
 package com.runemate.dailywoes.aiobot.Utils;
 
+import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.runemate.dailywoes.aiobot.BotStates.PathingStates.PathingStates;
 import com.runemate.dailywoes.aiobot.BotStates.SlayerStates.SlayerStates;
 import com.runemate.dailywoes.aiobot.Data.*;
+import com.runemate.dailywoes.aiobot.Data.GameData.GameObjectsData;
+import com.runemate.dailywoes.aiobot.Data.GameData.NPCsData;
+import com.runemate.dailywoes.aiobot.Data.SettingsData.AttackStyles.AttackStyles;
 import com.runemate.dailywoes.aiobot.Data.SlayerData.SlayerMaster;
 import com.runemate.dailywoes.aiobot.Data.SlayerData.SlayerTask;
-import com.runemate.dailywoes.aiobot.Data.Item;
 import com.runemate.dailywoes.Bot;
 import com.runemate.game.api.client.ClientUI;
 import com.runemate.game.api.hybrid.Environment;
@@ -289,6 +294,7 @@ public class SlayerUtils {
             if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return;
             log.info("Problem finding nearest monster, going to start position.");
             DirectInput.sendMovement(taskLocation.getCenter());
+            Utils.delay(600, 1200);
         }
     }
 
@@ -302,7 +308,7 @@ public class SlayerUtils {
             taskLocation = createNewArea(destination.split(", "), 25);
         } else if (destinationType == 1) {
             log.info("Destination is instanced.");
-            GameObject object = GameObjects.newQuery().names(GameObjectsData.valueOf(destination).getFullName()).results().nearest();
+            GameObject object = GameObjects.newQuery().names(GameObjectsData.getGameObject(destination).getFullName()).results().nearest();
             if (object != null) {
                 if (object.getPosition() != null) {
                     taskLocation = object.getPosition().getArea().grow(50, 50);
@@ -337,7 +343,7 @@ public class SlayerUtils {
     }
 
     public static void setMasterParameters(Bot bot, String[] masterParameters) {
-        log.info("Task params are: " + Arrays.toString(masterParameters));
+        log.info("Slayer master parameters are: " + Arrays.toString(masterParameters));
         bot.getSlayerVariables().setMaster(new SlayerMaster(bot, masterParameters));
         log.info("Slayer master parameters are " + Arrays.toString(masterParameters));
     }
@@ -372,11 +378,12 @@ public class SlayerUtils {
         HashMap<String, T> map = new HashMap<>();
         ObjectMapper objectMapper = new ObjectMapper();
         String data = InterfaceUtils.loadCommonData(fileName);
-        //log.info("Data is: {}", data);
-        try {
+        log.info("Data is: {}", data);
 
+        try {
             map = objectMapper.readValue(
-                    new ByteArrayInputStream(data.getBytes("UTF-8")), typeRef
+                    new ByteArrayInputStream(data.getBytes("UTF-8")),
+                    typeRef
             );
         } catch (Exception e) {
             log.info("Error reading JSON file.");

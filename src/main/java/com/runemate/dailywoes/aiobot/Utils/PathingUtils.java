@@ -3,10 +3,12 @@ package com.runemate.dailywoes.aiobot.Utils;
 import com.runemate.dailywoes.aiobot.BotStates.PathingStates.PathingStates;
 import com.runemate.dailywoes.aiobot.Data.*;
 import com.runemate.dailywoes.Bot;
+import com.runemate.dailywoes.aiobot.Data.GameData.GameObjectsData;
+import com.runemate.dailywoes.aiobot.Data.GameData.Monster;
+import com.runemate.dailywoes.aiobot.Data.GameData.NPCsData;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.Player;
 import com.runemate.game.api.hybrid.input.direct.DirectInput;
-import com.runemate.game.api.hybrid.local.Skill;
 import com.runemate.game.api.hybrid.local.hud.interfaces.Equipment;
 import com.runemate.game.api.hybrid.location.Area;
 import com.runemate.game.api.hybrid.location.Coordinate;
@@ -14,7 +16,9 @@ import com.runemate.game.api.hybrid.location.navigation.Path;
 import com.runemate.game.api.hybrid.region.Players;
 import com.runemate.game.api.hybrid.util.calculations.Distance;
 import com.runemate.pathfinder.Pathfinder;
+import com.runemate.pathfinder.data.JewelleryBox;
 import com.runemate.pathfinder.data.Portal;
+import com.runemate.pathfinder.data.PortalNexus;
 import com.runemate.pathfinder.model.POH;
 import lombok.Getter;
 import lombok.Setter;
@@ -36,13 +40,13 @@ public class PathingUtils {
 
     public static void walkToCoordinate(Bot bot, Coordinate location) {
         if (bot.getPathingVariables().getPath() != null) {
-            try{
-                if(!bot.getPathingVariables().getPath().step()) throw new Exception();
-                log.info("Taking step");
-                delay(750, 1000);
-            }catch(Exception e){
+            if(bot.getPathingVariables().getPath().getNext() == null) {
                 bot.getPathingVariables().resetPath();
                 log.info("Resetting path");
+            }else{
+                bot.getPathingVariables().getPath().step();
+                log.info("Taking step");
+                delay(750, 1000);
             }
         } else {
             log.info("Building path");
@@ -277,36 +281,39 @@ public class PathingUtils {
     public static Path buildPathing(Bot bot, Coordinate location, String teleport) {
         Pathfinder pathfinder = Pathfinder.create(bot);
         log.info("Building Pathfinder Path to " + location.toString());
-        log.info("bot.getConfig().isHOUSE_FAIRY_RING(): " + bot.getConfig().isHOUSE_FAIRY_RING());
+        //log.info("bot.getConfig().isHOUSE_FAIRY_RING(): " + bot.getConfig().isHOUSE_FAIRY_RING());
+        POH poh;
         Portal portal;
         try{
+            if(!bot.getConfig().isUSING_HOUSE()) throw new Exception();
             portal = Portal.valueOf(teleport);
+            poh = POH.builder()
+                    .mountedGlory(bot.getConfig().isHOUSE_GLORY())
+                    .mountedXericsTalisman(bot.getConfig().isHOUSE_XERICS())
+                    .mountedDigsitePendant(bot.getConfig().isHOUSE_DIGSITE())
+                    .spiritTree(bot.getConfig().isHOUSE_SPIRIT_TREE())
+                    //TODO case for elite diary completed
+                    .fairyRing(bot.getConfig().isHOUSE_FAIRY_RING() && Equipment.containsAnyOf("Dramen staff", "Lunar staff"))
+                    .nexusPortal(portal)
+                    .portal(portal)
+                    .build();
             log.info("Teleport portal is: " + portal);
         }catch(Exception e){
-            portal = null;
+            poh = POH.builder()
+                    .mountedGlory(bot.getConfig().isHOUSE_GLORY())
+                    .mountedXericsTalisman(bot.getConfig().isHOUSE_XERICS())
+                    .mountedDigsitePendant(bot.getConfig().isHOUSE_DIGSITE())
+                    .spiritTree(bot.getConfig().isHOUSE_SPIRIT_TREE())
+                    //TODO case for elite diary completed
+                    .fairyRing(bot.getConfig().isHOUSE_FAIRY_RING() && Equipment.containsAnyOf("Dramen staff", "Lunar staff"))
+                    .build();
             log.info("Teleport portal is null");
         }
-        portal = bot.getConfig().isUSING_HOUSE() ? portal : null;
-        //todo portal
-        Path path = pathfinder.pathBuilder()
-                .preferAccuracy()
-                .poh(
-                        POH.builder()
-                                .mountedGlory(bot.getConfig().isHOUSE_GLORY())
-                                .mountedXericsTalisman(bot.getConfig().isHOUSE_XERICS())
-                                .mountedDigsitePendant(bot.getConfig().isHOUSE_DIGSITE())
-                                //.jewelleryBoxTier(JewelleryBox.Tier.valueOf(bot.getConfig().getHOUSE_JEWELLERY_BOX()))
-                                .nexusPortal(portal)
-                                .portal(portal)
-                                .spiritTree(bot.getConfig().isHOUSE_SPIRIT_TREE())
-                                //TODO case for elite diary completed
-                                .fairyRing(bot.getConfig().isHOUSE_FAIRY_RING() && Equipment.containsAnyOf("Dramen staff", "Lunar staff"))
-                                .build()
-                )
+        return pathfinder.pathBuilder()
                 .destination(location)
+                .preferAccuracy()
+                .poh(poh)
                 .findPath();
-
-        return path;
     }
 
     public static String[] checkObstacleRequirements(Bot bot, String[] params, int index) {
@@ -315,8 +322,8 @@ public class PathingUtils {
         ArrayList<Integer> pathingItemsCount = new ArrayList<>();
         for (String s : new ArrayList<>(Arrays.asList(params).subList(index, params.length))) {
             if (isNpcOrObjectOrCoord(s) == 1) {
-                if (GameObjectsData.valueOf(s).getItem(bot) != null) {
-                    String item = GameObjectsData.valueOf(s).getItem(bot).getName();
+                if (GameObjectsData.getGameObject(s).getItem(bot) != null) {
+                    String item = GameObjectsData.getGameObject(s).getItem(bot).getName();
                     log.info("Adding " + item + " to required Items.");
                     if (pathingItems.contains(item)) {
                         pathingItemsCount.set(pathingItems.indexOf(item), pathingItemsCount.get(pathingItems.indexOf(item)) + 1);
@@ -325,15 +332,15 @@ public class PathingUtils {
                         pathingItemsCount.add(1);
                     }
                 }
-                if (GameObjectsData.valueOf(s).getCondition() != null) {
-                    String skill = Skill.valueOf(GameObjectsData.valueOf(s).getCondition().split(", ")[0]).name();
-                    int cur = Skill.valueOf(GameObjectsData.valueOf(s).getCondition().split(", ")[0]).getBaseLevel();
-                    int req = Integer.parseInt(GameObjectsData.valueOf(s).getCondition().split(", ")[1]);
-                    if (req > cur) {
-                        log.info("Missing level " + req + " " + skill);
-                        obstacles.remove(s);
-                    }
-                }
+//                if (GameObjectsData.valueOf(s).getCondition() != null) {
+//                    String skill = Skill.valueOf(GameObjectsData.valueOf(s).getCondition().split(", ")[0]).name();
+//                    int cur = Skill.valueOf(GameObjectsData.valueOf(s).getCondition().split(", ")[0]).getBaseLevel();
+//                    int req = Integer.parseInt(GameObjectsData.valueOf(s).getCondition().split(", ")[1]);
+//                    if (req > cur) {
+//                        log.info("Missing level " + req + " " + skill);
+//                        obstacles.remove(s);
+//                    }
+//                }
             }
         }
         for (int i = 0; i < pathingItems.size(); i++) {
@@ -454,12 +461,12 @@ public class PathingUtils {
         if (s.contains(", ")) {
             return -1;
         }
-        for (GameObjectsData o : GameObjectsData.values()) {
-            if (o.name().equalsIgnoreCase(s)) {
+        for (Map.Entry<String, GameObjectsData.GameObject> entry : GameObjectsData.getGameObjectsMap().entrySet()) {
+            if (entry.getValue().getName().equalsIgnoreCase(s)) {
                 return 1;
             }
         }
-        for (Map.Entry<String, NPC> entry : NPCsData.getNpcsMap().entrySet()) {
+        for (Map.Entry<String, NPCsData.NPC> entry : NPCsData.getNpcsMap().entrySet()) {
             if (entry.getValue().getName().equalsIgnoreCase(s)) {
                 return 2;
             }
@@ -473,7 +480,7 @@ public class PathingUtils {
                 return obstacle.split(", ");
             }
             case 1 -> {
-                return GameObjectsData.valueOf(obstacle).getCoordinates().split(", ");
+                return GameObjectsData.getGameObject(obstacle).getCoordinates().split(", ");
             }
             case 2 -> {
                 return NPCsData.getNPC(obstacle).getCoordinates().split(", ");

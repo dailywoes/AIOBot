@@ -1,7 +1,7 @@
 package com.runemate.dailywoes.aiobot.Utils;
 
 import com.runemate.dailywoes.aiobot.BotStates.SlayerStates.SlayerStates;
-import com.runemate.dailywoes.aiobot.Data.ItemsData;
+import com.runemate.dailywoes.aiobot.Data.GameData.ItemsData;
 import com.runemate.dailywoes.Bot;
 import com.runemate.game.api.client.ClientUI;
 import com.runemate.game.api.hybrid.Environment;
@@ -151,7 +151,7 @@ public class EquipmentUtils {
     }
 
     public static ArrayList<Integer> checkEquipment(Bot bot, ArrayList<String> equipment) {
-        //log.info("Check equipment items: " + equipment);
+        log.info("Check equipment items: " + equipment);
         ArrayList<Integer> indexes = new ArrayList<>();
         for (String i : equipment) {
             try {

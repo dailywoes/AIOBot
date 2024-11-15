@@ -160,7 +160,9 @@ public enum SlayerMonsters {
     }
 
     public String getFullName(String location){
-        if(Objects.equals(location, "CATACOMBS_OF_KOUREND")){
+        if(Objects.equals(location, "CATACOMBS_OF_KOUREND") ||
+                Objects.equals(location, "IORWERTH_DUNGEON")
+        ){
             if(Objects.equals(this, BLUE_DRAGON)){
                 return "Brutal blue dragon";
             }
@@ -189,7 +191,9 @@ public enum SlayerMonsters {
     }
 
     public String getSuperiorName(String location){
-        if(Objects.equals(location, "CATACOMBS_OF_KOUREND")){
+        if(Objects.equals(location, "CATACOMBS_OF_KOUREND") ||
+                Objects.equals(location, "IORWERTH_DUNGEON")
+        ){
             if(Objects.equals(this, ABERRANT_SPECTRE)){
                 return "Repugnant spectre";
             }

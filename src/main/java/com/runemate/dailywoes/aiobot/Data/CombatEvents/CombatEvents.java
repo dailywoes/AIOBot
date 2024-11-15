@@ -1,8 +1,9 @@
 package com.runemate.dailywoes.aiobot.Data.CombatEvents;
 
-import com.runemate.dailywoes.aiobot.Data.AttackStyles;
-import com.runemate.dailywoes.aiobot.Data.Monster;
-import com.runemate.dailywoes.aiobot.Data.SpellsData;
+import com.runemate.dailywoes.aiobot.Data.SettingsData.AttackStyles.AttackStyles;
+import com.runemate.dailywoes.aiobot.Data.GameData.GameObjectsData;
+import com.runemate.dailywoes.aiobot.Data.GameData.Monster;
+import com.runemate.dailywoes.aiobot.Data.GameData.SpellsData;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utils.CombatUtils;
 import com.runemate.game.api.hybrid.entities.GameObject;
@@ -24,7 +25,6 @@ import lombok.extern.log4j.Log4j2;
 
 import java.util.*;
 
-import static com.runemate.dailywoes.aiobot.Data.GameObjectsData.*;
 import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.EventUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.PathingUtils.checkCoordinateForDanger;
@@ -93,7 +93,7 @@ public enum CombatEvents {
             List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
             List<Monster> healers = new ArrayList<>(monsters.stream().filter((m) -> m != null && m.getMonster() != null && yt_hurKot.test(m)).toList());
             Npc target = null;
-            SpellsData spell;
+            SpellsData.Spell spell;
 
             if(healers.size() != 0){
                 boolean heal = false;
@@ -119,8 +119,8 @@ public enum CombatEvents {
                         return false;
                     }
 
-                    spell = SpellsData.BLOOD_BARRAGE;
-                    if(Skill.MAGIC.getCurrentLevel() < spell.getSkillReq()) spell = SpellsData.BLOOD_BURST;
+                    spell = SpellsData.getSpell("BLOOD_BARRAGE");
+                    if(Skill.MAGIC.getCurrentLevel() < spell.getSkillReq()) spell = SpellsData.getSpell("BLOOD_BURST");
 
                     areWeUsingEventEquipment(bot, AttackStyles.NIBBLER_FREEZE, false);
                     if(SpecialAttack.isActivated()) SpecialAttack.deactivate();
@@ -165,18 +165,18 @@ public enum CombatEvents {
     HYDRA_P1 {
         public boolean setEvent(Bot bot, Player player) {
             if (bot.getCombatVariables().getEventStep() == 0) {
-                GameObject o = GameObjects.newQuery().names(CHEMICAL_VENT_RED.getFullName()).results().first();
+                GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("CHEMICAL_VENT_RED").getFullName()).results().first();
                 if (o != null && o.getPosition() != null) {
                     setType1Event(bot, player, o.getPosition(), 6, 0, 0, false, null);
                 }
             } else if (bot.getCombatVariables().getEventStep() == 1) {
-                GameObject o = GameObjects.newQuery().names(CHEMICAL_VENT_GREEN.getFullName()).results().first();
+                GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("CHEMICAL_VENT_GREEN").getFullName()).results().first();
                 if (o != null && o.getPosition() != null) {
                     Runnable additional = () -> bot.getCombatVariables().setEventStep(2);
                     setType1Event(bot, player, o.getPosition(), 0, 0, 0, true, additional);
                 }
             } else if (bot.getCombatVariables().getEventStep() == 2) {
-                GameObject o = GameObjects.newQuery().names(CHEMICAL_VENT_GREEN.getFullName()).results().first();
+                GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("CHEMICAL_VENT_GREEN").getFullName()).results().first();
                 if (o != null && o.getPosition() != null) {
                     setType1Event(bot, player, o.getPosition(), 2, 5, 0, true, null);
                 }
@@ -188,7 +188,7 @@ public enum CombatEvents {
     HYDRA_P2 {
         public boolean setEvent(Bot bot, Player player) {
             if (bot.getCombatVariables().getEventStep() == 0 || bot.getCombatVariables().getEventStep() == 1) {
-                GameObject o = GameObjects.newQuery().names(CHEMICAL_VENT_GREEN.getFullName()).results().first();
+                GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("CHEMICAL_VENT_GREEN").getFullName()).results().first();
                 if (o != null && o.getPosition() != null) {
                     Runnable additional = () -> {
                         if (bot.getCombatVariables().getSpotType() == 4) {
@@ -198,7 +198,7 @@ public enum CombatEvents {
                     setType1Event(bot, player, o.getPosition(), -1, 6, 0, false, additional);
                 }
             } else if (bot.getCombatVariables().getEventStep() == 2) {
-                GameObject o = GameObjects.newQuery().names(CHEMICAL_VENT_GREEN.getFullName()).results().first();
+                GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("CHEMICAL_VENT_GREEN").getFullName()).results().first();
                 if (o != null && o.getPosition() != null) {
                     Runnable additional = () -> {
                         bot.getCombatVariables().setCombatEvent(true);
@@ -208,7 +208,7 @@ public enum CombatEvents {
                     setType1Event(bot, player, o.getPosition(), 1, 6, 0, false, additional);
                 }
             } else if (bot.getCombatVariables().getEventStep() == 3) {
-                GameObject o = GameObjects.newQuery().names(CHEMICAL_VENT_BLUE.getFullName()).results().first();
+                GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("CHEMICAL_VENT_BLUE").getFullName()).results().first();
                 if (o != null && o.getPosition() != null) {
                     Runnable additional = () -> {
                         bot.getCombatVariables().setCombatEvent(true);
@@ -218,7 +218,7 @@ public enum CombatEvents {
                     setType1Event(bot, player, o.getPosition(), -4, 6, 0, false, additional);
                 }
             } else if (bot.getCombatVariables().getEventStep() == 4) {
-                GameObject o = GameObjects.newQuery().names(CHEMICAL_VENT_BLUE.getFullName()).results().first();
+                GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("CHEMICAL_VENT_BLUE").getFullName()).results().first();
                 if (o != null && o.getPosition() != null) {
                     setType1Event(bot, player, o.getPosition(), -4, 1, 0, false, null);
                 }
@@ -230,7 +230,7 @@ public enum CombatEvents {
     HYDRA_P3 {
         public boolean setEvent(Bot bot, Player player) {
             List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
-            GameObject o = GameObjects.newQuery().names(CHEMICAL_VENT_BLUE.getFullName()).results().first();
+            GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("CHEMICAL_VENT_BLUE").getFullName()).results().first();
             if (bot.getCombatVariables().getEventCounter() == 3) {
                 delay(99, 100);
                 bot.getCombatVariables().setEventStep(3);
@@ -260,7 +260,7 @@ public enum CombatEvents {
 
     HYDRA_P4 {
         public boolean setEvent(Bot bot, Player player) {
-            GameObject o = GameObjects.newQuery().names(CHEMICAL_VENT_BLUE.getFullName()).results().first();
+            GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("CHEMICAL_VENT_BLUE").getFullName()).results().first();
             if (o != null && o.getPosition() != null) {
                 if (bot.getCombatVariables().getEventStep() == 0) {
                     setType1Event(bot, player, o.getPosition(), 0, -1, 0, true, null);
@@ -315,7 +315,7 @@ public enum CombatEvents {
 
     VORKATH_KITING {
         public boolean setEvent(Bot bot, Player player) {
-            GameObject o = GameObjects.newQuery().names(EXIT_VORKATH.getFullName()).actions("Escape").results().nearest();
+            GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("EXIT_VORKATH").getFullName()).actions("Escape").results().nearest();
             if (o != null && o.getPosition() != null) {
                 int[][] collisionFlags = bot.getCombatVariables().getCollisionFlags();
                 for (int x = 0; x < 104; x++) {
@@ -337,7 +337,7 @@ public enum CombatEvents {
     VORKATH_WALKING {
         public boolean setEvent(Bot bot, Player player) {
             List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter(vorkath).toList());
-            GameObject o = GameObjects.newQuery().names(EXIT_VORKATH.getFullName()).actions("Escape").results().nearest();
+            GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("EXIT_VORKATH").getFullName()).actions("Escape").results().nearest();
             if (o != null && o.getPosition() != null) {
                 if (bot.getCombatVariables().getDurationTicks() > 1) {
                     bot.getCombatVariables().setSingleStep(true);
@@ -460,7 +460,7 @@ public enum CombatEvents {
 
     VORKATH_FIREBALL {
         public boolean setEvent(Bot bot, Player player) {
-            GameObject o = GameObjects.newQuery().names(EXIT_VORKATH.getFullName()).actions("Escape").results().nearest();
+            GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("EXIT_VORKATH").getFullName()).actions("Escape").results().nearest();
             if (o != null && o.getPosition() != null) {
                 Random random = new Random();
                 Coordinate eventPos;

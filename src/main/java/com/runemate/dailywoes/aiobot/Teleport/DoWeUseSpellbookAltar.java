@@ -1,6 +1,6 @@
 package com.runemate.dailywoes.aiobot.Teleport;
 
-import com.runemate.dailywoes.aiobot.Data.SpellsData;
+import com.runemate.dailywoes.aiobot.Data.GameData.SpellsData;
 import com.runemate.dailywoes.aiobot.Data.TeleportLocations;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utility.DoNothing;
@@ -42,7 +42,7 @@ public class DoWeUseSpellbookAltar extends BranchTask {
     @Override
     public TreeTask successTask() {
         Magic.Book currentBook = Magic.Book.getCurrent();
-        Magic.Book requiredBook = SpellsData.valueOf(bot.getSlayerVariables().getTask().getSpell()).getBook();
+        Magic.Book requiredBook = SpellsData.getSpell(bot.getSlayerVariables().getTask().getSpell()).getBook();
 
         log.info("Current spellbook is: " + currentBook.toString());
         log.info("Required spellbook is: " + requiredBook.toString());

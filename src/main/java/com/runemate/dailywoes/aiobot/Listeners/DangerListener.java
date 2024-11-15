@@ -1,11 +1,9 @@
 package com.runemate.dailywoes.aiobot.Listeners;
 
-import com.runemate.dailywoes.aiobot.Data.MonstersData;
 import com.runemate.dailywoes.Bot;
 import com.runemate.game.api.hybrid.Environment;
 import com.runemate.game.api.hybrid.entities.Player;
 import com.runemate.game.api.hybrid.location.Area;
-import com.runemate.game.api.hybrid.region.Npcs;
 import com.runemate.game.api.hybrid.region.Players;
 import com.runemate.game.api.osrs.local.hud.interfaces.Prayer;
 import com.runemate.game.api.script.Execution;
@@ -14,9 +12,6 @@ import com.runemate.game.api.script.framework.listeners.EngineListener;
 import com.runemate.game.api.script.framework.listeners.events.EngineEvent;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.regex.Pattern;
-import java.util.stream.IntStream;
 
 import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.*;
 

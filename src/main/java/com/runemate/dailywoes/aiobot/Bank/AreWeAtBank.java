@@ -3,7 +3,7 @@ package com.runemate.dailywoes.aiobot.Bank;
 import com.runemate.dailywoes.aiobot.BotStates.PathingStates.PathingStates;
 import com.runemate.dailywoes.aiobot.BotStates.SlayerStates.SlayerStates;
 import com.runemate.dailywoes.Bot;
-import com.runemate.dailywoes.aiobot.Data.Item;
+import com.runemate.dailywoes.aiobot.Data.GameData.ItemsData;
 import com.runemate.dailywoes.aiobot.Utility.DoNothing;
 import com.runemate.dailywoes.aiobot.Utils.BankUtils;
 import com.runemate.game.api.hybrid.entities.GameObject;
@@ -16,10 +16,10 @@ import lombok.extern.log4j.Log4j2;
 @Log4j2
 public class AreWeAtBank extends BranchTask {
     private final Bot bot;
-    private final Item item;
+    private final ItemsData.Item item;
     private final int qty;
 
-    public AreWeAtBank(Bot bot, Item item, int qty) {
+    public AreWeAtBank(Bot bot, ItemsData.Item item, int qty) {
         this.item = item;
         this.qty = qty;
         this.bot = bot;

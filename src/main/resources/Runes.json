@@ -1,0 +1,66 @@
+{
+  "AIR_RUNE": {
+    "fullName": "Air rune",
+    "runepouchID": 1
+  },
+  "WATER_RUNE": {
+    "fullName": "Water rune",
+    "runepouchID": 2
+  },
+  "EARTH_RUNE": {
+    "fullName": "Earth rune",
+    "runepouchID": 3
+  },
+  "FIRE_RUNE": {
+    "fullName": "Fire rune",
+    "runepouchID": 4
+  },
+  "MIND_RUNE": {
+    "fullName": "Mind rune",
+    "runepouchID": 5
+  },
+  "CHAOS_RUNE": {
+    "fullName": "Chaos rune",
+    "runepouchID": 6
+  },
+  "DEATH_RUNE": {
+    "fullName": "Death rune",
+    "runepouchID": 7
+  },
+  "BLOOD_RUNE": {
+    "fullName": "Blood rune",
+    "runepouchID": 8
+  },
+  "COSMIC_RUNE": {
+    "fullName": "Cosmic rune",
+    "runepouchID": 9
+  },
+  "NATURE_RUNE": {
+    "fullName": "Nature rune",
+    "runepouchID": 10
+  },
+  "LAW_RUNE": {
+    "fullName": "Law rune",
+    "runepouchID": 11
+  },
+  "BODY_RUNE": {
+    "fullName": "Body rune",
+    "runepouchID": 12
+  },
+  "SOUL_RUNE": {
+    "fullName": "Soul rune",
+    "runepouchID": 13
+  },
+  "ASTRAL_RUNE": {
+    "fullName": "Astral rune",
+    "runepouchID": 14
+  },
+  "STEAM_RUNE": {
+    "fullName": "Steam rune",
+    "runepouchID": 19
+  },
+  "WRATH_RUNE": {
+    "fullName": "Wrath rune",
+    "runepouchID": 0
+  }
+}

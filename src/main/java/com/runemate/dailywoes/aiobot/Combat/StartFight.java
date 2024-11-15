@@ -1,7 +1,7 @@
 package com.runemate.dailywoes.aiobot.Combat;
 
 import com.runemate.dailywoes.aiobot.Data.Bosses;
-import com.runemate.dailywoes.aiobot.Data.GameObjectsData;
+import com.runemate.dailywoes.aiobot.Data.GameData.GameObjectsData;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utils.PathingUtils;
 import com.runemate.dailywoes.aiobot.Utils.Utils;
@@ -47,16 +47,16 @@ public class StartFight extends LeafTask {
             }
         } else if (obstacleType == 1) {
             log.info("Using " + obstacle);
-            String objectName = GameObjectsData.valueOf(obstacle).getFullName();
-            String objectAction = GameObjectsData.valueOf(obstacle).getAction(bot);
+            String objectName = GameObjectsData.getGameObject(obstacle).getFullName();
+            String objectAction = GameObjectsData.getGameObject(obstacle).getAction(bot);
             GameObject object = GameObjects.newQuery().names(Pattern.compile(objectName)).actions(objectAction).within(player.getArea().grow(20, 20)).results().nearest();
             if (object == null) {
-                objectAction = GameObjectsData.valueOf(obstacle).getBackupAction();
+                objectAction = GameObjectsData.getGameObject(obstacle).getBackupAction();
                 object = GameObjects.newQuery().names(Pattern.compile(objectName)).actions(objectAction).within(player.getArea().grow(20, 20)).results().nearest();
             }
             if (object != null && object.getActiveDefinition() != null) {
                 if (!object.getActiveDefinition().getActions().contains(objectAction)) {
-                    objectAction = GameObjectsData.valueOf(obstacle).getBackupAction();
+                    objectAction = GameObjectsData.getGameObject(obstacle).getBackupAction();
                 }
                 if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return;
                 DirectInput.send(MenuAction.forGameObject(object, objectAction));

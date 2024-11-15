@@ -1,6 +1,6 @@
 package com.runemate.dailywoes.aiobot.Combat;
 
-import com.runemate.dailywoes.aiobot.Data.AttackStyles;
+import com.runemate.dailywoes.aiobot.Data.SettingsData.AttackStyles.AttackStyles;
 import com.runemate.dailywoes.aiobot.Looting.IsThereLoot;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utility.DoNothing;

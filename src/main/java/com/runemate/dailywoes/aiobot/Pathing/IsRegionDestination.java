@@ -4,7 +4,7 @@ package com.runemate.dailywoes.aiobot.Pathing;
 import com.runemate.dailywoes.Bot;
 import com.runemate.game.api.hybrid.location.Coordinate;
 import com.runemate.game.api.script.framework.tree.BranchTask;
-import com.runemate.dailywoes.aiobot.Data.GameObjectsData;
+import com.runemate.dailywoes.aiobot.Data.GameData.GameObjectsData;
 import com.runemate.game.api.script.framework.tree.TreeTask;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.Player;
@@ -27,7 +27,7 @@ public class IsRegionDestination extends BranchTask {
             //TODO ensure testing is fullproof
         } else if (bot.getPathingVariables().getDestinationType() == 1) {
             //Destination is instanced, check if we're within bounds of an object area
-            GameObject object = com.runemate.game.api.hybrid.region.GameObjects.newQuery().names(GameObjectsData.valueOf(bot.getSlayerVariables().getTask().getDestination()).getFullName()).results().first();
+            GameObject object = com.runemate.game.api.hybrid.region.GameObjects.newQuery().names(GameObjectsData.getGameObject(bot.getSlayerVariables().getTask().getDestination()).getFullName()).results().first();
             if (object != null) {
                 Coordinate objectPos = object.getPosition();
                 if (objectPos != null) {

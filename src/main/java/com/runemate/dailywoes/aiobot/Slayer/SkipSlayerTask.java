@@ -3,7 +3,7 @@ package com.runemate.dailywoes.aiobot.Slayer;
 import com.runemate.dailywoes.aiobot.BotStates.SlayerStates.SlayerStates;
 
 
-import com.runemate.dailywoes.aiobot.Data.NPCsData;
+import com.runemate.dailywoes.aiobot.Data.GameData.NPCsData;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utils.SlayerUtils;
 import com.runemate.game.api.hybrid.entities.Npc;

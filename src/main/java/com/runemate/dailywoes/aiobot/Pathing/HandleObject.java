@@ -2,8 +2,8 @@ package com.runemate.dailywoes.aiobot.Pathing;
 
 import com.runemate.dailywoes.aiobot.BotStates.SlayerStates.SlayerStates;
 
-import com.runemate.dailywoes.aiobot.Data.Item;
 import com.runemate.dailywoes.Bot;
+import com.runemate.dailywoes.aiobot.Data.GameData.ItemsData;
 import com.runemate.game.api.hybrid.entities.Player;
 import com.runemate.game.api.hybrid.local.hud.interfaces.SpriteItem;
 import com.runemate.game.api.hybrid.local.hud.interfaces.Inventory;
@@ -11,7 +11,7 @@ import com.runemate.game.api.hybrid.input.direct.DirectInput;
 import com.runemate.game.api.hybrid.input.direct.MenuAction;
 import com.runemate.game.api.hybrid.region.Players;
 import com.runemate.game.api.script.framework.tree.LeafTask;
-import com.runemate.dailywoes.aiobot.Data.GameObjectsData;
+import com.runemate.dailywoes.aiobot.Data.GameData.GameObjectsData;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.local.Camera;
 import lombok.extern.log4j.Log4j2;
@@ -25,14 +25,14 @@ public class HandleObject extends LeafTask {
     private final Bot bot;
     private final String objectAction;
     private final String objectName;
-    private Item objectItem;
+    private ItemsData.Item objectItem;
 
     public HandleObject(Bot bot) {
-        objectAction = GameObjectsData.valueOf(bot.getPathingVariables().getObstacles().get(0)).getAction(bot);
-        objectName = GameObjectsData.valueOf(bot.getPathingVariables().getObstacles().get(0)).getFullName();
+        objectAction = GameObjectsData.getGameObject(bot.getPathingVariables().getObstacles().get(0)).getAction(bot);
+        objectName = GameObjectsData.getGameObject(bot.getPathingVariables().getObstacles().get(0)).getFullName();
         this.bot = bot;
         if (objectAction.equals("Use-Item")) {
-            objectItem = GameObjectsData.valueOf(bot.getPathingVariables().getObstacles().get(0)).getItem(bot);
+            objectItem = GameObjectsData.getGameObject(bot.getPathingVariables().getObstacles().get(0)).getItem(bot);
         }
 
     }
@@ -42,11 +42,11 @@ public class HandleObject extends LeafTask {
         Player player = Players.getLocal();
         String obstacle = bot.getPathingVariables().getObstacles().get(0);
         GameObject object;
-        if (GameObjectsData.valueOf(obstacle).isInstanced()) {
-            String objectName = GameObjectsData.valueOf(obstacle).getFullName();
+        if (GameObjectsData.getGameObject(obstacle).isInstanced()) {
+            String objectName = GameObjectsData.getGameObject(obstacle).getFullName();
             object = com.runemate.game.api.hybrid.region.GameObjects.newQuery().names(Pattern.compile(objectName)).within(player.getArea().grow(20, 20)).results().nearest();
         } else {
-            String[] objectCoords = GameObjectsData.valueOf(bot.getPathingVariables().getObstacles().get(0)).getCoordinates().split(", ");
+            String[] objectCoords = GameObjectsData.getGameObject(bot.getPathingVariables().getObstacles().get(0)).getCoordinates().split(", ");
             object = com.runemate.game.api.hybrid.region.GameObjects.newQuery().names(Pattern.compile(objectName)).within(createNewArea(objectCoords, 5)).results().nearestTo(createNewCoordinate(objectCoords));
         }
         if (object != null) {

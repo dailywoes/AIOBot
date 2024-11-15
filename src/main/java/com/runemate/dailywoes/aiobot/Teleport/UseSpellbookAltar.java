@@ -1,6 +1,6 @@
 package com.runemate.dailywoes.aiobot.Teleport;
 
-import com.runemate.dailywoes.aiobot.Data.SpellsData;
+import com.runemate.dailywoes.aiobot.Data.GameData.SpellsData;
 import com.runemate.dailywoes.Bot;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.local.Camera;
@@ -24,7 +24,7 @@ public class UseSpellbookAltar extends LeafTask {
         GameObject spellbookAltar = GameObjects.newQuery().names(Pattern.compile("Altar of the Occult")).results().first();
         if(spellbookAltar != null){
             if(spellbookAltar.isVisible()){
-                Magic.Book requiredBook = SpellsData.valueOf(bot.getSlayerVariables().getTask().getSpell()).getBook();
+                Magic.Book requiredBook = SpellsData.getSpell(bot.getSlayerVariables().getTask().getSpell()).getBook();
                 switch(requiredBook){
                     case STANDARD   -> spellbookAltar.interact(Pattern.compile("Standard"));
                     case ANCIENT    -> spellbookAltar.interact(Pattern.compile("Ancient"));

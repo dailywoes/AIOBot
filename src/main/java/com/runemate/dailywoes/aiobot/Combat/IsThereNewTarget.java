@@ -1,7 +1,7 @@
 package com.runemate.dailywoes.aiobot.Combat;
 
-import com.runemate.dailywoes.aiobot.Data.Monster;
 import com.runemate.dailywoes.Bot;
+import com.runemate.dailywoes.aiobot.Data.GameData.Monster;
 import com.runemate.dailywoes.aiobot.Utils.CombatUtils;
 import com.runemate.game.api.script.framework.tree.BranchTask;
 import com.runemate.game.api.script.framework.tree.TreeTask;

@@ -1,6 +1,9 @@
 package com.runemate.dailywoes.aiobot.Data;
 
 import com.runemate.dailywoes.Bot;
+import com.runemate.dailywoes.aiobot.Data.GameData.GameObjectsData;
+import com.runemate.dailywoes.aiobot.Data.GameData.Monster;
+import com.runemate.dailywoes.aiobot.Data.SettingsData.AttackStyles.AttackStyles;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.Npc;
 import com.runemate.game.api.hybrid.entities.Player;
@@ -24,7 +27,6 @@ import java.util.List;
 import java.util.Objects;
 
 import static com.runemate.dailywoes.aiobot.BotStates.SlayerStates.SlayerStates.SLAYING_SETUP;
-import static com.runemate.dailywoes.aiobot.Data.GameObjectsData.*;
 import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.PathingUtils.compareXPositions;
 import static com.runemate.dailywoes.aiobot.Utils.PathingUtils.compareYPositionsDesc;
@@ -184,7 +186,7 @@ public enum Bosses {
         Player player = Players.getLocal();
         List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
         if (monsters.isEmpty()) {
-            GameObject o = GameObjects.newQuery().names(EXIT_KBD.getFullName()).results().first();
+            GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("EXIT_KBD").getFullName()).results().first();
             if (player != null && o != null && o.getPosition() != null) {
                 return (bot.getCombatVariables().getPPos().getX()) + ", " + (o.getPosition().getY() + 15) + ", " + bot.getCombatVariables().getPPos().getPlane();
             } else {
@@ -195,7 +197,7 @@ public enum Bosses {
     }
 
     public String checkVorkathCase(Bot bot) {
-        GameObject o = GameObjects.newQuery().names(EXIT_VORKATH.getFullName()).actions("Escape").results().nearest();
+        GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("EXIT_VORKATH").getFullName()).actions("Escape").results().nearest();
         Npc n = Npcs.newQuery().names("Vorkath").actions("Poke").results().first();
         if (o != null && o.getPosition() != null) {
             if(bot.getConfig().DRAGON_STYLE.equals("MELEE")){
@@ -212,7 +214,7 @@ public enum Bosses {
 
     public String checkGrotesqueGuardiansCase(Bot bot) {
         bot.getCombatVariables().resetScene(bot);
-        GameObject o = GameObjects.newQuery().names(THE_CLOISTER_BELL.getFullName()).results().nearest();
+        GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("THE_CLOISTER_BELL").getFullName()).results().nearest();
         Npc n = Npcs.newQuery().names("Dusk").results().first();
         areWeUsingEventEquipment(bot, AttackStyles.DAWN, false);
         if (o != null && o.getPosition() != null) {
@@ -253,19 +255,19 @@ public enum Bosses {
             Coordinate mPos = monsters.get(0).getCurrentPos();
             if (player != null && mPos != null) {
                 if (mPos.isReachable()) {
-                    GameObject o = GameObjects.newQuery().names(SOUL_DEVOURER.getFullName()).results().first();
+                    GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("SOUL_DEVOURER").getFullName()).results().first();
                     if (o != null && o.getPosition() != null) {
                         return (player.getServerPosition().getX()) + ", " + (o.getPosition().getY() - 5) + ", " + o.getPosition().getPlane();
                     } else {
                         return null;
                     }
                 } else {
-                    GameObject o = GameObjects.newQuery().names(EXIT_CERBERUS.getFullName()).results().first();
+                    GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("EXIT_CERBERUS").getFullName()).results().first();
                     if (o != null && o.getPosition() != null) {
                         if (player.getPosition() != null && player.getPosition().getY() < o.getPosition().getY()) {
                             return "EXIT_CERBERUS";
                         } else {
-                            GameObject o2 = GameObjects.newQuery().names(SOUL_DEVOURER.getFullName()).results().first();
+                            GameObject o2 = GameObjects.newQuery().names(GameObjectsData.getGameObject("SOUL_DEVOURER").getFullName()).results().first();
                             if (o2 != null && o2.getPosition() != null) {
                                 return (player.getServerPosition().getX()) + ", " + (o2.getPosition().getY() - 5) + ", " + o2.getPosition().getPlane();
                             } else {
@@ -278,7 +280,7 @@ public enum Bosses {
                 }
             }
         } else {
-            GameObject o = GameObjects.newQuery().names(PORTCULLIS_CERBERUS.getFullName()).results().first();
+            GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("PORTCULLIS_CERBERUS").getFullName()).results().first();
             if (player != null && o != null && o.getPosition() != null) {
                 return (player.getServerPosition().getX()) + ", " + (o.getPosition().getY() + 24) + ", " + o.getPosition().getPlane();
             } else {
@@ -295,7 +297,7 @@ public enum Bosses {
             Coordinate mPos = monsters.get(0).getCurrentPos();
             if (player != null && mPos != null) {
                 if (mPos.isReachable()) {
-                    GameObject o = GameObjects.newQuery().names(CHEMICAL_VENT_RED.getFullName()).results().first();
+                    GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("CHEMICAL_VENT_RED").getFullName()).results().first();
                     if (o != null && o.getPosition() != null) {
                         return (o.getPosition().getX() + 6) + ", " + (o.getPosition().getY()) + ", " + o.getPosition().getPlane();
                     } else {
@@ -309,7 +311,7 @@ public enum Bosses {
             GameObject object = GameObjects.newQuery().names("Alchemical door").results().first();
             if (player != null && player.getPosition() != null && object != null && object.getPosition() != null) {
                 if (player.getPosition().getX() >= object.getPosition().getX()) {
-                    GameObject o = GameObjects.newQuery().names(CHEMICAL_VENT_RED.getFullName()).results().first();
+                    GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("CHEMICAL_VENT_RED").getFullName()).results().first();
                     if (o != null && o.getPosition() != null) {
                         return (o.getPosition().getX() + 6) + ", " + (o.getPosition().getY()) + ", " + o.getPosition().getPlane();
                     } else {
@@ -325,8 +327,8 @@ public enum Bosses {
 
     public String checkChambersCase(Bot bot) {
         Player player = Players.getLocal();
-        GameObject exit_stairs = GameObjects.newQuery().names(EXIT_COX.getFullName()).results().first();
-        GameObject tekton_passage = GameObjects.newQuery().names(COX_TEKTON_PASSAGE.getFullName()).within(player.getArea().grow(15, 15)).results().first();
+        GameObject exit_stairs = GameObjects.newQuery().names(GameObjectsData.getGameObject("EXIT_COX").getFullName()).results().first();
+        GameObject tekton_passage = GameObjects.newQuery().names(GameObjectsData.getGameObject("COX_TEKTON_PASSAGE").getFullName()).within(player.getArea().grow(15, 15)).results().first();
         if (player.getPosition() != null && exit_stairs != null && exit_stairs.getPosition() != null) {
             if (tekton_passage != null) {
                 if (player.getPosition().getX() > tekton_passage.getPosition().getX()) {
@@ -346,8 +348,8 @@ public enum Bosses {
     public String checkTektonCase(Bot bot) {
         log.info("TEKTON CASE");
         Player player = Players.getLocal();
-        GameObject object = GameObjects.newQuery().names(COX_TEKTON_PASSAGE.getFullName()).within(player.getArea().grow(15, 15)).results().first();
-        GameObject fire = GameObjects.newQuery().names(COX_TEKTON_FIRE.getFullName()).within(player.getArea().grow(15, 15)).actions("Cross").results().first();
+        GameObject object = GameObjects.newQuery().names(GameObjectsData.getGameObject("COX_TEKTON_PASSAGE").getFullName()).within(player.getArea().grow(15, 15)).results().first();
+        GameObject fire = GameObjects.newQuery().names(GameObjectsData.getGameObject("COX_TEKTON_FIRE").getFullName()).within(player.getArea().grow(15, 15)).actions("Cross").results().first();
         if (player.getPosition() != null && object != null && object.getPosition() != null) {
             if (fire != null && player.getPosition().getX() >= fire.getPosition().getX()) {
                 if (player.getPosition().getX() > object.getPosition().getX()) {
@@ -418,7 +420,7 @@ public enum Bosses {
         //Melee
 
         //Range
-        GameObject object = GameObjects.newQuery().names(INFERNO_PILLAR.getFullName()).within(player.getArea().grow(25, 25))
+        GameObject object = GameObjects.newQuery().names(GameObjectsData.getGameObject("INFERNO_PILLAR").getFullName()).within(player.getArea().grow(25, 25))
                 .results().stream().min(compareYPositionsDesc.thenComparing(compareXPositions)).get();
         if (player.getPosition() != null && object != null && object.getPosition() != null) {
             Coordinate dest;
@@ -486,7 +488,7 @@ public enum Bosses {
                 new Coordinate(sceneBase.getX()+41+28, sceneBase.getY()+33+28, sceneBase.getPlane())
         ));
 
-        GameObject object = GameObjects.newQuery().names(INFERNO_PILLAR.getFullName()).within(player.getArea().grow(25, 25))
+        GameObject object = GameObjects.newQuery().names(GameObjectsData.getGameObject("INFERNO_PILLAR").getFullName()).within(player.getArea().grow(25, 25))
                 .results().stream().min(compareYPositionsDesc.thenComparing(compareXPositions)).get();
 
         if (player.getPosition() != null && object != null && object.getPosition() != null) {

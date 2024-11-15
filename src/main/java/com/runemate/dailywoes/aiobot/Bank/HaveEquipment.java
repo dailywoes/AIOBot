@@ -1,14 +1,13 @@
 package com.runemate.dailywoes.aiobot.Bank;
 
 import com.runemate.dailywoes.Bot;
-import com.runemate.dailywoes.aiobot.Data.Item;
 import com.runemate.dailywoes.aiobot.Utility.DoNothing;
 import com.runemate.dailywoes.aiobot.Utils.EquipmentUtils;
 import com.runemate.dailywoes.aiobot.Utils.Utils;
 import com.runemate.game.api.client.ClientUI;
 import com.runemate.game.api.script.framework.tree.BranchTask;
 import com.runemate.game.api.script.framework.tree.TreeTask;
-import com.runemate.dailywoes.aiobot.Data.ItemsData;
+import com.runemate.dailywoes.aiobot.Data.GameData.ItemsData;
 import lombok.extern.log4j.Log4j2;
 
 import java.util.ArrayList;
@@ -36,7 +35,7 @@ public class HaveEquipment extends BranchTask {
 
     @Override
     public TreeTask failureTask(){
-        Item item = ItemsData.getItem(bot.getBankVariables().getEquipment().get(indexes.get(0)));
+        ItemsData.Item item = ItemsData.getItem(bot.getBankVariables().getEquipment().get(indexes.get(0)));
         try{
             if(item.hasVersions()){
                 for(String i : item.getVersionNames()){

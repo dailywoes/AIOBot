@@ -1,7 +1,6 @@
 package com.runemate.dailywoes.aiobot.Bank;
 
-import com.runemate.dailywoes.aiobot.Data.Item;
-import com.runemate.dailywoes.aiobot.Data.ItemsData;
+import com.runemate.dailywoes.aiobot.Data.GameData.ItemsData;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utility.DoNothing;
 import com.runemate.game.api.hybrid.input.direct.DirectInput;
@@ -21,7 +20,7 @@ import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
 @AllArgsConstructor
 public class IsBankOpen extends BranchTask {
     private final Bot bot;
-    private final Item item;
+    private final ItemsData.Item item;
     private final int qty;
 
     @Override

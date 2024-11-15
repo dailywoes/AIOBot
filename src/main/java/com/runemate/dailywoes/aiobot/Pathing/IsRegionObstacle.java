@@ -1,6 +1,6 @@
 package com.runemate.dailywoes.aiobot.Pathing;
 
-import com.runemate.dailywoes.aiobot.Data.GameObjectsData;
+import com.runemate.dailywoes.aiobot.Data.GameData.GameObjectsData;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utils.PathingUtils;
 import com.runemate.game.api.hybrid.entities.GameObject;
@@ -31,9 +31,9 @@ public class IsRegionObstacle extends BranchTask {
         String obstacle = bot.getPathingVariables().getObstacles().get(0);
         obstacleType = bot.getPathingVariables().getObstacleTypes().get(0);
         log.info("Obstacle type is: " + obstacleType);
-        if(obstacleType == 1 && GameObjectsData.valueOf(obstacle).isInstanced()){
+        if(obstacleType == 1 && GameObjectsData.getGameObject(obstacle).isInstanced()){
             log.info("Obstacle is instanced");
-            String objectName = GameObjectsData.valueOf(obstacle).getFullName();
+            String objectName = GameObjectsData.getGameObject(obstacle).getFullName();
             GameObject object = com.runemate.game.api.hybrid.region.GameObjects.newQuery().names(Pattern.compile(objectName)).within(player.getArea().grow(20, 20)).results().nearest();
             if(object != null){
                 obstacleArea = object.getArea();

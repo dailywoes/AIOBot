@@ -1,7 +1,7 @@
 package com.runemate.dailywoes.aiobot.Bank;
 
 import com.runemate.dailywoes.Bot;
-import com.runemate.dailywoes.aiobot.Data.Item;
+import com.runemate.dailywoes.aiobot.Data.GameData.ItemsData;
 import com.runemate.dailywoes.aiobot.Utils.BankUtils;
 
 import com.runemate.game.api.hybrid.local.hud.interfaces.Bank;
@@ -14,7 +14,7 @@ import lombok.extern.log4j.Log4j2;
 @AllArgsConstructor
 public class WithdrawItems extends LeafTask {
     private final Bot bot;
-    private final Item item;
+    private final ItemsData.Item item;
     private final int qty;
 
 
@@ -53,7 +53,7 @@ public class WithdrawItems extends LeafTask {
         Execution.delay(50, 150);
     }
 
-    public void withdrawItemWithVersions(Item item){
+    public void withdrawItemWithVersions(ItemsData.Item item){
         boolean exists = false;
         for (String i : item.getVersionNames()) {
             log.info("Looking for: " + i);

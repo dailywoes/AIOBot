@@ -1,6 +1,7 @@
 package com.runemate.dailywoes.aiobot.Data.CombatEvents;
 
 import com.runemate.dailywoes.Bot;
+import com.runemate.dailywoes.aiobot.Data.GameData.GameObjectsData;
 import com.runemate.dailywoes.aiobot.Utils.PathingUtils;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.Npc;
@@ -17,7 +18,6 @@ import lombok.extern.log4j.Log4j2;
 import java.util.ArrayList;
 import java.util.regex.Pattern;
 
-import static com.runemate.dailywoes.aiobot.Data.GameObjectsData.THE_CLOISTER_BELL;
 import static com.runemate.dailywoes.aiobot.Utils.PathingUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.Utils.delay;
 import static com.runemate.dailywoes.aiobot.Utils.Utils.delayWhileMoving;
@@ -29,7 +29,7 @@ public enum GrotesqueGuardiansEvents {
         @Override
         public boolean setEvent(Bot bot, Player player) {
             if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return false;
-            GameObject o = GameObjects.newQuery().names(THE_CLOISTER_BELL.getFullName()).results().nearest();
+            GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("THE_CLOISTER_BELL").getFullName()).results().nearest();
             if(o == null) return false;
             Coordinate c = new Coordinate(o.getPosition().getX() + 2, o.getPosition().getY() - 9, o.getPosition().getPlane());
             if(!c.getArea().grow(3, 3).contains(player)){

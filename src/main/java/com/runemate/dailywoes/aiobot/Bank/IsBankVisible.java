@@ -1,7 +1,7 @@
 package com.runemate.dailywoes.aiobot.Bank;
 
 import com.runemate.dailywoes.Bot;
-import com.runemate.dailywoes.aiobot.Data.Item;
+import com.runemate.dailywoes.aiobot.Data.GameData.ItemsData;
 import com.runemate.dailywoes.aiobot.Utils.BankUtils;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.Npc;
@@ -15,7 +15,7 @@ import lombok.extern.log4j.Log4j2;
 @AllArgsConstructor
 public class IsBankVisible extends BranchTask {
     private final Bot bot;
-    private final Item item;
+    private final ItemsData.Item item;
     private final int qty;
 
     @Override

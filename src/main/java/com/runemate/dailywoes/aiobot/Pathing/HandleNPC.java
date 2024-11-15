@@ -4,7 +4,7 @@ import com.runemate.dailywoes.aiobot.BotStates.SlayerStates.SlayerStates;
 
 import com.runemate.dailywoes.Bot;
 import com.runemate.game.api.script.framework.tree.LeafTask;
-import com.runemate.dailywoes.aiobot.Data.NPCsData;
+import com.runemate.dailywoes.aiobot.Data.GameData.NPCsData;
 import com.runemate.game.api.hybrid.entities.Npc;
 import com.runemate.game.api.hybrid.local.Camera;
 import com.runemate.game.api.hybrid.region.Npcs;
