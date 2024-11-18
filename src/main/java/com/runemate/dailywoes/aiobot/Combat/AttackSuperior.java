@@ -19,7 +19,6 @@ public class AttackSuperior extends LeafTask {
     private final Bot bot;
     private final Player player;
 
-
     @Override
     public void execute() {
         Actor pTarget = player.getTarget();
@@ -30,7 +29,7 @@ public class AttackSuperior extends LeafTask {
             String name = sm.getSuperiorName(bot.getSlayerVariables().getTask().getLocation());
             Npc monster = Npcs.newQuery().names(name).targeting(null, player).results().nearest();
             if(monster == null) return;
-            if(pTarget == null || !Objects.equals(pTarget.getServerPosition(), monster.getServerPosition())) CombatUtils.attackingFlow(bot, player, monster);
+            //if(pTarget == null || !Objects.equals(pTarget.getServerPosition(), monster.getServerPosition())) CombatUtils.attackingFlow(bot, player, monster);
         } else {
             log.info("That is not my superior.");
         }

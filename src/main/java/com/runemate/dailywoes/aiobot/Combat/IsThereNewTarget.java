@@ -1,7 +1,7 @@
 package com.runemate.dailywoes.aiobot.Combat;
 
 import com.runemate.dailywoes.Bot;
-import com.runemate.dailywoes.aiobot.Data.GameData.Monster;
+import com.runemate.dailywoes.aiobot.Data.Monster;
 import com.runemate.dailywoes.aiobot.Utils.CombatUtils;
 import com.runemate.game.api.script.framework.tree.BranchTask;
 import com.runemate.game.api.script.framework.tree.TreeTask;
@@ -20,18 +20,27 @@ public class IsThereNewTarget extends BranchTask {
     private final Bot bot;
     private final Player player;
 
-
     @Override
     public boolean validate() {
-        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
-        Varbit multi = Varbits.load(4605);
-        if(monsters.isEmpty()) return false;
-        if(bot.getSlayerVariables().isBossTask() && multi == null) return false;
+        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
+
+        if (monsters.isEmpty()) return false;
+        if (isInvalidBossTask()) return false;
         if (bot.getCombatVariables().isPriorityOverride()) return true;
-        if (CombatUtils.attackPriority(bot, player, true, true)) return true;
-        if (CombatUtils.attackPriority(bot, player, false, true)) return true;
-        if (CombatUtils.attackPriority(bot, player, true, false)) return true;
-        return  CombatUtils.attackPriority(bot, player, false, false);
+
+        return hasValidTarget();
+    }
+
+    private boolean isInvalidBossTask() {
+        Varbit multi = Varbits.load(CombatUtils.MULTI_COMBAT_VARBIT);
+        return bot.getSlayerVariables().isBossTask() && multi == null;
+    }
+
+    private boolean hasValidTarget() {
+        return CombatUtils.attackPriority(bot, player, true, true) ||
+                CombatUtils.attackPriority(bot, player, false, true) ||
+                CombatUtils.attackPriority(bot, player, true, false) ||
+                CombatUtils.attackPriority(bot, player, false, false);
     }
 
     @Override

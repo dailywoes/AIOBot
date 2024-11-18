@@ -293,7 +293,7 @@ public class SlayerUtils {
         if (taskLocation != null) {
             if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return;
             log.info("Problem finding nearest monster, going to start position.");
-            DirectInput.sendMovement(taskLocation.getCenter());
+            //DirectInput.sendMovement(taskLocation.getCenter());
             Utils.delay(600, 1200);
         }
     }
@@ -378,8 +378,7 @@ public class SlayerUtils {
         HashMap<String, T> map = new HashMap<>();
         ObjectMapper objectMapper = new ObjectMapper();
         String data = InterfaceUtils.loadCommonData(fileName);
-        log.info("Data is: {}", data);
-
+        //log.info("Data is: {}", data);
         try {
             map = objectMapper.readValue(
                     new ByteArrayInputStream(data.getBytes("UTF-8")),

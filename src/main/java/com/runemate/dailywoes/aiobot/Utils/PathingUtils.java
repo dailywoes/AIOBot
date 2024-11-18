@@ -4,7 +4,7 @@ import com.runemate.dailywoes.aiobot.BotStates.PathingStates.PathingStates;
 import com.runemate.dailywoes.aiobot.Data.*;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Data.GameData.GameObjectsData;
-import com.runemate.dailywoes.aiobot.Data.GameData.Monster;
+import com.runemate.dailywoes.aiobot.Data.Monster;
 import com.runemate.dailywoes.aiobot.Data.GameData.NPCsData;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.Player;
@@ -16,9 +16,7 @@ import com.runemate.game.api.hybrid.location.navigation.Path;
 import com.runemate.game.api.hybrid.region.Players;
 import com.runemate.game.api.hybrid.util.calculations.Distance;
 import com.runemate.pathfinder.Pathfinder;
-import com.runemate.pathfinder.data.JewelleryBox;
 import com.runemate.pathfinder.data.Portal;
-import com.runemate.pathfinder.data.PortalNexus;
 import com.runemate.pathfinder.model.POH;
 import lombok.Getter;
 import lombok.Setter;
@@ -281,11 +279,13 @@ public class PathingUtils {
     public static Path buildPathing(Bot bot, Coordinate location, String teleport) {
         Pathfinder pathfinder = Pathfinder.create(bot);
         log.info("Building Pathfinder Path to " + location.toString());
+        log.info("Teleport is: " + teleport);
         //log.info("bot.getConfig().isHOUSE_FAIRY_RING(): " + bot.getConfig().isHOUSE_FAIRY_RING());
         POH poh;
         Portal portal;
         try{
             if(!bot.getConfig().isUSING_HOUSE()) throw new Exception();
+            if(teleport.equals("KOUREND_CASTLE")) teleport = "KOUREND";
             portal = Portal.valueOf(teleport);
             poh = POH.builder()
                     .mountedGlory(bot.getConfig().isHOUSE_GLORY())
@@ -652,10 +652,10 @@ public class PathingUtils {
         adjacent.remove(new Coordinate(targetX + targetSize, targetY + targetSize, targetZ));
     }
 
-    public final static Comparator<Coordinate> compareDistance = (i1, i2) -> {
-        Double y1 = Distance.between(Players.getLocal(), i1);
-        Double y2 = Distance.between(Players.getLocal(), i2);
-        return y2.compareTo(y1);
+    public final static Comparator<Monster> compareDistanceToPlayer = (m1, m2) -> {
+        Double y1 = Distance.between(Players.getLocal(), m1.getNpc());
+        Double y2 = Distance.between(Players.getLocal(), m2.getNpc());
+        return Double.compare(y1, y2);
     };
 
     public final static Comparator<GameObject> compareYPositionsDesc = (i1, i2) -> {

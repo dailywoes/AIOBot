@@ -29,7 +29,9 @@ public class ItemsData {
     }
 
     public static ItemsData.Item getItem(String name) {
+        //log.info("Getting item: " + name);
         if (itemsMap == null) loadItems();
+        //log.info("Item in itemMap: " + itemsMap.get(name));
         return itemsMap.get(name);
     }
 
@@ -63,8 +65,10 @@ public class ItemsData {
 
         private String name;
         private String fullName;
-        private boolean versions;
-        private String[] versionNames;
+
+        private boolean variants;
+        private String[] variantNames;
+
         private boolean value;
         private boolean alchable;
         private boolean ignore;
@@ -72,17 +76,21 @@ public class ItemsData {
         private boolean potion;
         private boolean rune;
         private boolean ammunition;
+
         private boolean weapon;
         private boolean meleeWeapon;
         private boolean rangeWeapon;
         private boolean magicWeapon;
-        private boolean specialAttack;
-        private int specialEnergy;
         private int attackSpeed;
         private int attackRange;
 
-        public boolean hasVersions() {
-            return versions;
+        private boolean specialAttack;
+        private int specialEnergy;
+
+
+
+        public boolean hasVariants() {
+            return variants;
         }
 
         public boolean hasSpecialAttack() {

@@ -1,8 +1,10 @@
 package com.runemate.dailywoes.aiobot.Combat;
 
+import com.runemate.dailywoes.aiobot.Data.Monster;
 import com.runemate.dailywoes.aiobot.Data.SlayerMonsters;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Data.Bosses;
+import com.runemate.dailywoes.aiobot.Utils.CombatUtils;
 import com.runemate.game.api.hybrid.entities.definitions.NpcDefinition;
 
 import com.runemate.game.api.hybrid.region.Npcs;
@@ -26,7 +28,7 @@ import static com.runemate.dailywoes.aiobot.Utils.Utils.activateConsumablesListe
 public class AmITargeted extends BranchTask {
     private final Bot bot;
     private final Player player;
-    private Npc monster;
+    private Monster monster;
 
     public AmITargeted(Bot bot, Player player) {
         this.player = player;
@@ -35,37 +37,21 @@ public class AmITargeted extends BranchTask {
 
     @Override
     public boolean validate() {
-        Varbit multi = Varbits.load(4605);
-
-        if (multi == null) return false;
-        if (player == null) return false;
-        if (multi.getValue() == 1) return false;
-
-        List<Npc> monsters = new ArrayList<>(Npcs.newQuery().actions("Disturb", "Attack")
-                .within(Players.getLocal().getServerPosition().getArea().grow(40, 40)).results());
-        for (Npc m : monsters) {
-            log.info("Monster is: " + m);
-            log.info("Monster target is: " + m.getTarget());
-            Actor mTarget = m.getTarget();
-            if(mTarget == null) continue;
-            log.info("mTarget is: " + mTarget);
-            if (Objects.equals(mTarget, player) && m.getPosition().isReachable()) {
+        List<Monster> monsters = CombatUtils.getAvailableMonstersTargetingPlayer(bot, player);
+        log.info("Monsters targeting me size is: {}", monsters.size());
+        for (Monster m : monsters) {
+            log.info("Checking which monster is attacking me");
+            if (m.isLOS()) {
+                log.info("Monster does have line of sight");
                 boolean flag;
                 if (bot.getSlayerVariables().isBossTask()) {
-                    flag = Objects.equals(m.getName(), Bosses.valueOf(bot.getSlayerVariables().getTask().getMonster()).getName());
+                    flag = Objects.equals(m.getMonster().getFullName(), Bosses.valueOf(bot.getSlayerVariables().getTask().getMonster()).getName());
                 } else {
-                    flag = Objects.equals(m.getName(), SlayerMonsters.valueOf(bot.getSlayerVariables().getTask().getMonster()).getFullName(bot.getSlayerVariables().getTask().getLocation()));
+                    flag = Objects.equals(m.getMonster().getFullName(), SlayerMonsters.valueOf(bot.getSlayerVariables().getTask().getMonster()).getFullName(bot.getSlayerVariables().getTask().getLocation()));
                 }
-                log.info("M name is: " + m.getName());
-                log.info("Flag is: " + flag);
                 if (flag) {
-                    NpcDefinition mDef = m.getActiveDefinition();
-                    if(mDef == null) continue;
-                    if (mDef.getActions().contains("Attack")) {
-                        activateConsumablesListener(bot);
-                        this.monster = m;
-                        return true;
-                    }
+                    this.monster = m;
+                    return true;
                 }
             }
         }

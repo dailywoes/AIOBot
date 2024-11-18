@@ -19,9 +19,13 @@ public class IsThereTarget extends BranchTask {
 
     @Override
     public boolean validate() {
-        Npc cTarget =  bot.getCombatVariables().getTarget();
-        if(bot.getSlayerVariables().isBossTask()) return true;
-        return ((cTarget != null) && (cTarget.isValid()));
+        try{
+            Npc cTarget = bot.getCombatVariables().getTarget().getNpc();
+            if(bot.getSlayerVariables().isBossTask()) return true;
+            return ((cTarget != null) && (cTarget.isValid()));
+        }catch(NullPointerException e){
+            return false;
+        }
     }
 
     @Override

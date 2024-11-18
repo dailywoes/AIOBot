@@ -237,7 +237,7 @@ public class DailySlayer extends Bot {
     }
 
     @Override
-    public Collection<Callable<String>> texts() {
+    public Collection<String> texts() {
         return super.texts();
     }
 }

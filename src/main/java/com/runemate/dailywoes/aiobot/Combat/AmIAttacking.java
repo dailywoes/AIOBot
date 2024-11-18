@@ -19,24 +19,18 @@ public class AmIAttacking extends BranchTask {
 
     @Override
     public boolean validate() {
-        if (player != null) {
-            Npc pTarget = (Npc) player.getTarget();
-            return pTarget != null;
-        }
-        return false;
+        return player != null && player.getTarget() instanceof Npc;
     }
 
     @Override
     public TreeTask successTask() {
-        log.info("I am attacking.");
-        activateConsumablesListener(bot);
-        //activatePrayerListener(bot);
+        log.debug("Player is currently attacking a target");
         return new DoNothing();
     }
 
     @Override
     public TreeTask failureTask() {
-        log.info("I am not attacking.");
+        log.debug("Player is not attacking any target");
         return new IsThereTarget(bot, player);
     }
 }

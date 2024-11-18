@@ -48,8 +48,8 @@ public class MonstersData {
         private int attackSpeed;
 
         private ArrayList<Integer> attackIds;
-        private int flinchId;
-        private int deathId;
+        private Integer flinchId;
+        private Integer deathId;
 
         private Prayer prayerStyle;
         private AttackStyles weakness;
@@ -63,6 +63,7 @@ public class MonstersData {
         }
 
         public Prayer getPrayerStyle(Bot bot, int id){
+            log.info("Prayer style is: " + this.prayerStyle);
             if(this.getName().equals("SPAWN_OF_SARACHNIS") && id == 8715){
                 return Prayer.PROTECT_FROM_MAGIC;
             }else if(this.getName().equals("SPAWN_OF_SARACHNIS")){

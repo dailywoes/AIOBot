@@ -130,10 +130,10 @@ public abstract class Bot extends TreeBot implements EmbeddableUI, MenuInteracti
     @Override
     public void onStop(String reason) {
         removeListeners();
-        if(getUI().getSessionTime() != null){
-            getUI().getSessionTime().stop();
+        if(getUI().getSessionTime() != null) getUI().getSessionTime().stop();
+        if (!Environment.isDevMode()) {
+            ClientUI.showAlert("Thanks for using " + getMetadata().getName() + "!");
         }
-        ClientUI.showAlert("Thanks for using " + getMetadata().getName() + "!");
     }
 
     public Config getConfig() {
@@ -227,19 +227,11 @@ public abstract class Bot extends TreeBot implements EmbeddableUI, MenuInteracti
 
     @Override
     public Collection<RenderTarget> renderables() {
-//        final var res = new ArrayList<RenderTarget>();
-//        log.info("ppos is: " + getDebugVariables().getPPos());
-//        res.add(new RenderTarget(getDebugVariables().getPPos(), Color.PURPLE));
         return getDebugVariables().getRenderables();
     }
 
     @Override
-    public Collection<Callable<String>> texts() {
-//        final var texts = new ArrayList<Callable<String>>();
-//        for(String s : getDebugVariables().getTexts()){
-//            texts.add(texts.size(), () -> s);
-//        }
-//        return texts;
-        return Collections.emptyList();
+    public Collection<String> texts() {
+        return getDebugVariables().getTexts();
     }
 }

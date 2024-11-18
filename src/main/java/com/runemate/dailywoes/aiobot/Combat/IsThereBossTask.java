@@ -1,11 +1,12 @@
 package com.runemate.dailywoes.aiobot.Combat;
 
 import com.runemate.dailywoes.aiobot.Data.GameData.ItemsData;
-import com.runemate.dailywoes.aiobot.Data.GameData.Monster;
+import com.runemate.dailywoes.aiobot.Data.Monster;
 import com.runemate.dailywoes.aiobot.Looting.IsThereBossLoot;
 
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utility.DoNothing;
+import com.runemate.dailywoes.aiobot.Utils.CombatUtils;
 import com.runemate.game.api.script.framework.tree.BranchTask;
 import com.runemate.game.api.script.framework.tree.TreeTask;
 import com.runemate.game.api.hybrid.entities.Player;
@@ -30,7 +31,7 @@ public class IsThereBossTask extends BranchTask {
 
     @Override
     public TreeTask successTask() {
-        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
+        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
         if (bot.getCombatVariables().isPrefight()) {
             log.info("Checking if there's loot before starting fight.");
             return new IsThereBossLoot(bot, player);

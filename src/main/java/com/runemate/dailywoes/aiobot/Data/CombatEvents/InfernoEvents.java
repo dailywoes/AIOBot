@@ -1,7 +1,7 @@
 package com.runemate.dailywoes.aiobot.Data.CombatEvents;
 
 import com.runemate.dailywoes.Bot;
-import com.runemate.dailywoes.aiobot.Data.GameData.Monster;
+import com.runemate.dailywoes.aiobot.Data.Monster;
 import com.runemate.dailywoes.aiobot.Data.GameData.SpellsData;
 import com.runemate.dailywoes.aiobot.Data.SettingsData.AttackStyles.AttackStyles;
 import com.runemate.game.api.hybrid.entities.GameObject;
@@ -285,60 +285,60 @@ public enum InfernoEvents {
         }
     },
 
-    JAL_NIB_FIRST_FREEZE {
-        public boolean setEvent(Bot bot, Player player, List<Monster> monsters, GameObject nPillar) {
-            List<Npc> nibblers = Npcs.newQuery().ids(7691).results().stream().toList();
-
-            if(nibblers.size() > 0){
-                List<Coordinate> nibblerCoords = new ArrayList<>();
-                for(Npc n : nibblers){
-                    nibblerCoords.add(n.getServerPosition());
-                }
-
-                int index = -1;
-                int indexOneCount = -1;
-                int indexTwoCount = -1;
-                int indexThreeCount = -1;
-                int indexFourCount = -1;
-                int indexFiveCount = -1;
-                int indexSixCount = -1;
-                for(Coordinate c : nibblerCoords){
-                    if(c.getY() == nPillar.getPosition().getY() - 6) continue;
-                    int nibblerCount = 0;
-                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()-1, c.getY()-1, c.getPlane()))).count();
-                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()-1, c.getY(), c.getPlane()))).count();
-                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()-1, c.getY()+1, c.getPlane()))).count();
-                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX(), c.getY()-1, c.getPlane()))).count();
-                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX(), c.getY(), c.getPlane()))).count();
-                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX(), c.getY()+1, c.getPlane()))).count();
-                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()+1, c.getY()-1, c.getPlane()))).count();
-                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()+1, c.getY(), c.getPlane()))).count();
-                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()+1, c.getY()+1, c.getPlane()))).count();
-                    if(nibblerCount == 1) indexOneCount = nibblerCoords.indexOf(c);
-                    if(nibblerCount == 2) indexTwoCount = nibblerCoords.indexOf(c);
-                    if(nibblerCount == 3) indexThreeCount = nibblerCoords.indexOf(c);
-                    if(nibblerCount == 4) indexFourCount = nibblerCoords.indexOf(c);
-                    if(nibblerCount == 5) indexFiveCount = nibblerCoords.indexOf(c);
-                    if(nibblerCount == 6) indexSixCount = nibblerCoords.indexOf(c);
-                }
-                if(indexSixCount != -1) index = indexSixCount;
-                else if(indexFiveCount != -1) index = indexFiveCount;
-                else if(indexFourCount != -1) index = indexFourCount;
-                else if(indexThreeCount != -1) index = indexThreeCount;
-                else if(indexTwoCount != -1) index = indexTwoCount;
-                else index = indexOneCount;
-
-                if(index == -1) return false;
-                if((Skill.CONSTITUTION.getCurrentLevel() + 5 <= Skill.CONSTITUTION.getBaseLevel()) && easy_nibblers.contains(bot.getCombatVariables().getEventCounter())){
-                    return spellCastTarget(bot, player, nibblers.get(index), false, true);
-                }else{
-                    return spellCastTarget(bot, player, nibblers.get(index), true, false);
-                }
-            }else{
-                return false;
-            }
-        }
-    },
+//    JAL_NIB_FIRST_FREEZE {
+//        public boolean setEvent(Bot bot, Player player, List<Monster> monsters, GameObject nPillar) {
+//            List<Npc> nibblers = Npcs.newQuery().ids(7691).results().stream().toList();
+//
+//            if(nibblers.size() > 0){
+//                List<Coordinate> nibblerCoords = new ArrayList<>();
+//                for(Npc n : nibblers){
+//                    nibblerCoords.add(n.getServerPosition());
+//                }
+//
+//                int index = -1;
+//                int indexOneCount = -1;
+//                int indexTwoCount = -1;
+//                int indexThreeCount = -1;
+//                int indexFourCount = -1;
+//                int indexFiveCount = -1;
+//                int indexSixCount = -1;
+//                for(Coordinate c : nibblerCoords){
+//                    if(c.getY() == nPillar.getPosition().getY() - 6) continue;
+//                    int nibblerCount = 0;
+//                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()-1, c.getY()-1, c.getPlane()))).count();
+//                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()-1, c.getY(), c.getPlane()))).count();
+//                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()-1, c.getY()+1, c.getPlane()))).count();
+//                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX(), c.getY()-1, c.getPlane()))).count();
+//                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX(), c.getY(), c.getPlane()))).count();
+//                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX(), c.getY()+1, c.getPlane()))).count();
+//                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()+1, c.getY()-1, c.getPlane()))).count();
+//                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()+1, c.getY(), c.getPlane()))).count();
+//                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()+1, c.getY()+1, c.getPlane()))).count();
+//                    if(nibblerCount == 1) indexOneCount = nibblerCoords.indexOf(c);
+//                    if(nibblerCount == 2) indexTwoCount = nibblerCoords.indexOf(c);
+//                    if(nibblerCount == 3) indexThreeCount = nibblerCoords.indexOf(c);
+//                    if(nibblerCount == 4) indexFourCount = nibblerCoords.indexOf(c);
+//                    if(nibblerCount == 5) indexFiveCount = nibblerCoords.indexOf(c);
+//                    if(nibblerCount == 6) indexSixCount = nibblerCoords.indexOf(c);
+//                }
+//                if(indexSixCount != -1) index = indexSixCount;
+//                else if(indexFiveCount != -1) index = indexFiveCount;
+//                else if(indexFourCount != -1) index = indexFourCount;
+//                else if(indexThreeCount != -1) index = indexThreeCount;
+//                else if(indexTwoCount != -1) index = indexTwoCount;
+//                else index = indexOneCount;
+//
+//                if(index == -1) return false;
+//                if((Skill.CONSTITUTION.getCurrentLevel() + 5 <= Skill.CONSTITUTION.getBaseLevel()) && easy_nibblers.contains(bot.getCombatVariables().getEventCounter())){
+//                    return spellCastTarget(bot, player, nibblers.get(index), false, true);
+//                }else{
+//                    return spellCastTarget(bot, player, nibblers.get(index), true, false);
+//                }
+//            }else{
+//                return false;
+//            }
+//        }
+//    },
 
     JAL_NIB {
         public boolean setEvent(Bot bot, Player player, List<Monster> monsters, GameObject nPillar) {
@@ -381,9 +381,9 @@ public enum InfernoEvents {
                 if(index == -1) return false;
                 else{
                     if((Skill.CONSTITUTION.getCurrentLevel() + 5 <= Skill.CONSTITUTION.getBaseLevel()) && easy_nibblers.contains(bot.getCombatVariables().getEventCounter())){
-                        return spellCastTarget(bot, player, nibblers.get(index).getMonster(), false, true);
+                        return spellCastTarget(bot, player, nibblers.get(index), false, true);
                     }else{
-                        return spellCastTarget(bot, player, nibblers.get(index).getMonster(), true, false);
+                        return spellCastTarget(bot, player, nibblers.get(index), true, false);
                     }
                 }
             }else{
@@ -433,7 +433,7 @@ public enum InfernoEvents {
 
                     if(target == null) return false;
                     //if(!nPillar.getPosition().getArea().grow(1, 1).contains(target.getCurrentPos())) return false;
-                    return spellCastTarget(bot, player, target.getMonster(), false, true);
+                    return spellCastTarget(bot, player, target, false, true);
                 }else{
                     bot.getCombatVariables().setCombatEventToggle(false);
                     bot.getCombatVariables().setCombatEvent(false);
@@ -449,8 +449,8 @@ public enum InfernoEvents {
 
     HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER {
         public boolean setEvent(Bot bot, Player player, List<Monster> monsters, GameObject nPillar) {
-            List<Monster> filteredMonsters = new ArrayList<>(monsters.stream().filter((m) -> m.getMonster() != null && m.isAlive() && !jal_nib.test(m)).toList());
-            List<Monster> healableMonsters = new ArrayList<>(filteredMonsters.stream().filter((m) -> m.getMonster() != null && m.isAlive() && jal_ak_mini_no_mager.test(m) || jal_mejRah.test(m) || jal_imKot.test(m) || jal_xil.test(m) || jal_zek.test(m)).toList());
+            List<Monster> filteredMonsters = new ArrayList<>(monsters.stream().filter((m) -> m.getNpc() != null && m.isAlive() && !jal_nib.test(m)).toList());
+            List<Monster> healableMonsters = new ArrayList<>(filteredMonsters.stream().filter((m) -> m.getNpc() != null && m.isAlive() && jal_ak_mini_no_mager.test(m) || jal_mejRah.test(m) || jal_imKot.test(m) || jal_xil.test(m) || jal_zek.test(m)).toList());
             List<Monster> possibleTargets = new ArrayList<>();
             Monster target = null;
             int targetID = 0;
@@ -494,9 +494,9 @@ public enum InfernoEvents {
 //                return false;
 //            }else
             if((Skill.CONSTITUTION.getCurrentLevel() + healThreshold <= Skill.CONSTITUTION.getBaseLevel()) && healableMonsters.contains(target)){
-                return spellCastTarget(bot, player, target.getMonster(), false, true);
+                return spellCastTarget(bot, player, target, false, true);
             }else if((Skill.CONSTITUTION.getCurrentLevel() + healThreshold <= Skill.CONSTITUTION.getBaseLevel()) && !healableMonsters.isEmpty() && filteredMonsters.size() == 1){
-                return spellCastTarget(bot, player, healableMonsters.get(0).getMonster(), false, true);
+                return spellCastTarget(bot, player, healableMonsters.get(0), false, true);
             }else{
                 bot.getCombatVariables().setCombatEventToggle(false);
                 bot.getCombatVariables().setCombatEvent(false);
@@ -508,7 +508,7 @@ public enum InfernoEvents {
     IN_DANGER {
         @Override
         public boolean setEvent(Bot bot, Player player, List<Monster> monsters, GameObject nPillar) {
-            List<Monster> filteredMonsters = new ArrayList<>(monsters.stream().filter((m) -> m.getMonster() != null && !m.getIgnore() && m.isAlive() && (jal_mejRah.test(m) || jal_imKot.test(m))).toList());
+            List<Monster> filteredMonsters = new ArrayList<>(monsters.stream().filter((m) -> m.getNpc() != null && !m.getIgnore() && m.isAlive() && (jal_mejRah.test(m) || jal_imKot.test(m))).toList());
             Coordinate safeTile = null;
 
             //log.info("Filtered monsters are: " + filteredMonsters);
@@ -564,11 +564,11 @@ public enum InfernoEvents {
     ATTACK_FAR_TARGET {
         @Override
         public boolean setEvent(Bot bot, Player player, List<Monster> monsters, GameObject nPillar) {
-            List<Monster> filteredMonsters = new ArrayList<>(monsters.stream().filter((m) -> m.getMonster() != null && m.isAlive() && !jal_nib.test(m)).toList());
+            List<Monster> filteredMonsters = new ArrayList<>(monsters.stream().filter((m) -> m.getNpc() != null && m.isAlive() && !jal_nib.test(m)).toList());
             int[][] collisionFlags = bot.getCombatVariables().getCollisionFlags();
             List<Monster> possibleTargets = new ArrayList<>();
             Coordinate safeTile = null;
-            Npc target = null;
+            Monster target = null;
             int targetID = 0;
 
             Area safeRange = new Area.Rectangular(
@@ -599,8 +599,8 @@ public enum InfernoEvents {
 
             for (Monster monster : possibleTargets) {
                 if ((bot.getCombatVariables().getAttackPriority().indexOf(monster.getId()) <= bot.getCombatVariables().getAttackPriority().indexOf(targetID)) || (targetID == 0)) {
-                    target = monster.getMonster();
                     targetID = monster.getId();
+                    target = monster;
                 }
             }
 
@@ -628,8 +628,8 @@ public enum InfernoEvents {
         @Override
         public boolean setEvent(Bot bot, Player player, List<Monster> monsters, GameObject nPillar) {
             if(bot.getCombatVariables().getDIAttack() > 0) return false;
-            List<Monster> filteredMonsters = new ArrayList<>(monsters.stream().filter((m) -> m.getMonster() != null && m.isAlive() && !jal_nib.test(m)).toList());
-            //List<Monster> meleeMonsters = new ArrayList<>(monsters.stream().filter((m) -> m.getMonster() != null && m.isAlive() && jal_imKot.test(m)).toList());
+            List<Monster> filteredMonsters = new ArrayList<>(monsters.stream().filter((m) -> m.getNpc() != null && m.isAlive() && !jal_nib.test(m)).toList());
+            //List<Monster> meleeMonsters = new ArrayList<>(monsters.stream().filter((m) -> m.getNpc() != null && m.isAlive() && jal_imKot.test(m)).toList());
             List<Monster> possibleTargets = new ArrayList<>();
             Monster target = null;
             int targetID = 0;
@@ -667,10 +667,10 @@ public enum InfernoEvents {
             Area mArea = getMonsterArea(target);
             if(mArea == null) return false;
             if(mArea.contains(Players.getLocal().getServerPosition())) return false;
-            if(!areWeUsingCorrectEquipment(bot, player, target.getMonster(), false)) return false;
-            bot.getCombatVariables().setTarget(target.getMonster());
+            if(!areWeUsingCorrectEquipment(bot, player, target, false)) return false;
             bot.getCombatVariables().setPriorityOverride(true);
             bot.getCombatVariables().setCombatEvent(false);
+            bot.getCombatVariables().setTarget(target);
             log.info("Set priority override to true");
             return true;
         }
@@ -679,7 +679,7 @@ public enum InfernoEvents {
     MONSTERS_SOUTH_OR_WEST_OF_NORTH_PILLAR_POSITIONING {
         @Override
         public boolean setEvent(Bot bot, Player player, List<Monster> monsters, GameObject nPillar) {
-            List<Monster> filteredMonsters = new ArrayList<>(monsters.stream().filter((m) -> m.getMonster() != null && m.isAlive() && !jal_nib.test(m)).toList());
+            List<Monster> filteredMonsters = new ArrayList<>(monsters.stream().filter((m) -> m.getNpc() != null && m.isAlive() && !jal_nib.test(m)).toList());
 
             Coordinate safeTile;
             safeTile = bot.getCombatVariables().getN2Tile();
@@ -775,7 +775,7 @@ public enum InfernoEvents {
     MONSTERS_SOUTH_OF_NORTH_PILLAR_PEEK {
         @Override
         public boolean setEvent(Bot bot, Player player, List<Monster> monsters, GameObject nPillar) {
-            List<Monster> filteredMonsters = new ArrayList<>(monsters.stream().filter((m) -> m.getMonster() != null && m.isAlive() && !jal_nib.test(m)).toList());
+            List<Monster> filteredMonsters = new ArrayList<>(monsters.stream().filter((m) -> m.getNpc() != null && m.isAlive() && !jal_nib.test(m)).toList());
             List<Integer> magerXValues = new ArrayList<>(Arrays.asList(nPillar.getPosition().getX() - 1, nPillar.getPosition().getX(), nPillar.getPosition().getX() + 1, nPillar.getPosition().getX() + 2));
             List<Integer> magerYValues = new ArrayList<>(Arrays.asList(nPillar.getPosition().getY() - 5));
             List<Integer> batXValues = new ArrayList<>(Arrays.asList(nPillar.getPosition().getX() - 1, nPillar.getPosition().getX(), nPillar.getPosition().getX() + 1, nPillar.getPosition().getX() + 2));
@@ -832,7 +832,7 @@ public enum InfernoEvents {
             }
             //List<Integer> safeYValues = new ArrayList<>(Arrays.asList(nPillar.getPosition().getY() + 2, nPillar.getPosition().getY() + 1, nPillar.getPosition().getY(), nPillar.getPosition().getY() - 1, nPillar.getPosition().getY() - 2));
 
-            for (Monster nibbler : monsters.stream().filter((m) -> m.getMonster() != null && m.getId() == 7691).toList()) {
+            for (Monster nibbler : monsters.stream().filter((m) -> m.getNpc() != null && m.getId() == 7691).toList()) {
                 if ((nibbler.getCurrentPos().getX() >= nPillar.getPosition().getX() - 12 && (nibbler.getCurrentPos().getX() <= nPillar.getPosition().getX() - 9))) {
                     return handleNibblerActions(bot, player, nibbler, safeTile, bot.getCombatVariables().getC33CountRange());
                 }
@@ -849,7 +849,7 @@ public enum InfernoEvents {
 //                return false;
 //            }
             List<Integer> safeYValues = new ArrayList<>(Arrays.asList(nPillar.getPosition().getY() + 2, nPillar.getPosition().getY() + 1, nPillar.getPosition().getY(), nPillar.getPosition().getY() - 1, nPillar.getPosition().getY() - 2));
-            for (Monster nibbler : monsters.stream().filter((m) -> m.getMonster() != null && m.getId() == 7691).toList()) {
+            for (Monster nibbler : monsters.stream().filter((m) -> m.getNpc() != null && m.getId() == 7691).toList()) {
                 if (nibbler.getCurrentPos().getX() < nPillar.getPosition().getX() - 13 && safeYValues.contains(nibbler.getCurrentPos().getY())) {
                     return handleNibblerActions(bot, player, nibbler, safeTile, bot.getCombatVariables().getC33Count());
                 }
@@ -865,7 +865,7 @@ public enum InfernoEvents {
                 return false;
             }
             //List<Integer> safeXValues = new ArrayList<>(Arrays.asList(nPillar.getPosition().getX() - 5, nPillar.getPosition().getX() - 6, nPillar.getPosition().getX() - 7));
-            for (Monster nibbler : monsters.stream().filter((m) -> m.getMonster() != null && m.getId() == 7691).toList()) {
+            for (Monster nibbler : monsters.stream().filter((m) -> m.getNpc() != null && m.getId() == 7691).toList()) {
                 if ((nibbler.getCurrentPos().getY() <= nPillar.getPosition().getY() - 7 && nibbler.getCurrentPos().getY() >= nPillar.getPosition().getY() - 8)) {
                     return handleNibblerActions(bot, player, nibbler, bot.getCombatVariables().getW2Tile(), bot.getCombatVariables().getC33CountRange());
                 }
@@ -881,7 +881,7 @@ public enum InfernoEvents {
 //                return false;
 //            }
             List<Integer> safeXValues = new ArrayList<>(Arrays.asList(nPillar.getPosition().getX() - 5, nPillar.getPosition().getX() - 6, nPillar.getPosition().getX() - 7));
-            for (Monster nibbler : monsters.stream().filter((m) -> m.getMonster() != null && m.getId() == 7691).toList()) {
+            for (Monster nibbler : monsters.stream().filter((m) -> m.getNpc() != null && m.getId() == 7691).toList()) {
                 if (safeXValues.contains(nibbler.getCurrentPos().getX()) && nibbler.getCurrentPos().getY() < nPillar.getPosition().getY() - 9) {
                     return handleNibblerActions(bot, player, nibbler, bot.getCombatVariables().getC33Tile(), bot.getCombatVariables().getC33Count());
                 }
@@ -892,7 +892,7 @@ public enum InfernoEvents {
 
     FREEZE_JAL_IMKOT {
         public boolean setEvent(Bot bot, Player player, List<Monster> monsters, GameObject nPillar) {
-            List<Monster> meleeMonsters = new ArrayList<>(monsters.stream().filter((m) -> m.getMonster() != null && jal_imKot.test(m)).toList());
+            List<Monster> meleeMonsters = new ArrayList<>(monsters.stream().filter((m) -> m.getNpc() != null && jal_imKot.test(m)).toList());
             Monster target = null;
 
             for(Monster monster : meleeMonsters){
@@ -911,7 +911,7 @@ public enum InfernoEvents {
             }
 
             if(target == null) return false;
-            return spellCastTarget(bot, player, target.getMonster(), true, false);
+            return spellCastTarget(bot, player, target, true, false);
         }
     },
 
@@ -939,7 +939,7 @@ public enum InfernoEvents {
             Monster target = null;
             for (Integer safeXValue : safeXValues) {
                 if(target != null) break;
-                for (Monster nibbler : monsters.stream().filter((m) -> m.getMonster() != null && m.getId() == 7691).toList()) {
+                for (Monster nibbler : monsters.stream().filter((m) -> m.getNpc() != null && m.getId() == 7691).toList()) {
                     if (nibbler.getCurrentPos().getX() == safeXValue && safeYValues.contains(nibbler.getCurrentPos().getY())) {
                         target = nibbler;
                         break;
@@ -951,14 +951,14 @@ public enum InfernoEvents {
             if (!Objects.equals(player.getServerPosition(), safeTile)) {
                 return regularPath(bot, player, safeTile, false, true);
             }else{
-                return spellCastTarget(bot, player, target.getMonster(), true, false);
+                return spellCastTarget(bot, player, target, true, false);
             }
         }
     };
 
     public abstract boolean setEvent(Bot bot, Player player, List<Monster> monsters, GameObject nPillar);
 
-    public boolean spellCastTarget(Bot bot, Player player, Npc monster, boolean ice, boolean blood){
+    public boolean spellCastTarget(Bot bot, Player player, Monster monster, boolean ice, boolean blood){
         if(bot.getCombatVariables().getDISpell() > 1){
             bot.getCombatVariables().setCombatEvent(true);
             return true;
@@ -1019,8 +1019,8 @@ public enum InfernoEvents {
                 (spell == SpellsData.getSpell("ICE_BURST")) ||
                 (spell == SpellsData.getSpell("BLOOD_BURST"))
         ){
-            bot.getCombatVariables().setEventTarget(monster);
             bot.getCombatVariables().setEventSpell(spell.getSpell());
+            bot.getCombatVariables().setEventTarget(monster);
             prepEventConditions(bot, 2, false);
             bot.getCombatVariables().setTarget(null);
             return true;
@@ -1035,7 +1035,7 @@ public enum InfernoEvents {
     }
 
     public boolean attackAfterPeeking(Bot bot, Player player, List<Monster> monsters, Coordinate hideTile, Coordinate attackTile1, Coordinate attackTile2, Coordinate magerAttackTile1, Coordinate magerAttackTile2, boolean southPillar){
-        List<Monster> filteredMonsters = new ArrayList<>(monsters.stream().filter((m) -> m.getMonster() != null && m.isAlive() && !jal_nib.test(m)).toList());
+        List<Monster> filteredMonsters = new ArrayList<>(monsters.stream().filter((m) -> m.getNpc() != null && m.isAlive() && !jal_nib.test(m)).toList());
         Monster target = null;
 
         for(Monster m : filteredMonsters){
@@ -1075,7 +1075,7 @@ public enum InfernoEvents {
             for(Monster m : monsters){
                 if(m.getId() == 7691 && target.getCurrentPos().getArea().grow(1, 1).contains(m.getCurrentPos())){
                     log.info("Case 2");
-                    return spellCastTarget(bot, player, target.getMonster(), false, true);
+                    return spellCastTarget(bot, player, target, false, true);
                 }
             }
         }
@@ -1088,14 +1088,15 @@ public enum InfernoEvents {
             return true;
             //if(checkForSameTickDangers(bot, player, player.getServerPosition().getArea().grow(10, 10))) return true;
         }
-        if(!areWeUsingCorrectEquipment(bot, player, target.getMonster(), false)){
+        if(!areWeUsingCorrectEquipment(bot, player, target, false)){
             log.info("Case 4");
             bot.getCombatVariables().setCombatEvent(true);
             return true;
         }
-        bot.getCombatVariables().setTarget(target.getMonster());
+
         bot.getCombatVariables().setPriorityOverride(true);
         bot.getCombatVariables().setCombatEvent(false);
+        bot.getCombatVariables().setTarget(target);
         log.info("Set priority override to true");
         return false;
     }
@@ -1105,9 +1106,9 @@ public enum InfernoEvents {
             return regularPath(bot, player, safeTile, false, true);
         } else{
             if(count == 2){
-                return spellCastTarget(bot, player, nibbler.getMonster(), true, false);
+                return spellCastTarget(bot, player, nibbler, true, false);
             }else{
-                return spellCastTarget(bot, player, nibbler.getMonster(), true, false);
+                return spellCastTarget(bot, player, nibbler, true, false);
             }
         }
     }

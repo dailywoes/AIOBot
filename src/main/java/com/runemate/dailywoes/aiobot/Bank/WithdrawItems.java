@@ -37,14 +37,14 @@ public class WithdrawItems extends LeafTask {
             }
         }
         else if (item.getFullName().contains("(") || item.getFullName().contains(")")) {
-            if (item.hasVersions()) {
+            if (item.hasVariants()) {
                 withdrawItemWithVersions(item);
             } else {
                 log.info("case 1");
                 BankUtils.outOfItem(bot, item.getFullName());
             }
         }
-        else if (item.hasVersions()) {
+        else if (item.hasVariants()) {
             withdrawItemWithVersions(item);
         } else {
             log.info("case 2");
@@ -55,7 +55,7 @@ public class WithdrawItems extends LeafTask {
 
     public void withdrawItemWithVersions(ItemsData.Item item){
         boolean exists = false;
-        for (String i : item.getVersionNames()) {
+        for (String i : item.getVariantNames()) {
             log.info("Looking for: " + i);
             if (Bank.contains(i)) {
                 if(BankUtils.withdraw(bot, i, qty)) return;

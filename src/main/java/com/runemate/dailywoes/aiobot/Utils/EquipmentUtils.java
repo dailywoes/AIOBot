@@ -51,9 +51,9 @@ public class EquipmentUtils {
                 //log.info("equipment is: " + bot.getCombatVariables().getEquipment());
                 String item = bot.getCombatVariables().getEquipment().get(index);
                 try {
-                    if (ItemsData.getItem(item).hasVersions()) {
+                    if (ItemsData.getItem(item).hasVariants()) {
                         log.info("Item " + item + " has versions");
-                        for (String i : ItemsData.getItem(item).getVersionNames()) {
+                        for (String i : ItemsData.getItem(item).getVariantNames()) {
                             if (checkInventory(i)) {
                                 if(!equipItem(bot, i, true)){
                                     return false;
@@ -119,9 +119,9 @@ public class EquipmentUtils {
         for (String i : equipment) {
             try {
                 if (!i.equals("")) {
-                    if (ItemsData.getItem(i).hasVersions()) {
+                    if (ItemsData.getItem(i).hasVariants()) {
                         boolean flag = false;
-                        for (String s : ItemsData.getItem(i).getVersionNames()) {
+                        for (String s : ItemsData.getItem(i).getVariantNames()) {
                             if (Equipment.contains(s)) {
                                 flag = true;
                                 break;
@@ -155,11 +155,11 @@ public class EquipmentUtils {
         ArrayList<Integer> indexes = new ArrayList<>();
         for (String i : equipment) {
             try {
-                if (!i.equals("")) {
+                if (!i.isEmpty()) {
                     log.info("Item is: " + i);
-                    if (ItemsData.getItem(i).hasVersions()) {
+                    if (ItemsData.getItem(i).hasVariants()) {
                         boolean flag = false;
-                        for (String s : ItemsData.getItem(i).getVersionNames()) {
+                        for (String s : ItemsData.getItem(i).getVariantNames()) {
                             log.info("Item is: " + s);
                             if (Equipment.contains(s)) {
                                 flag = true;

@@ -37,8 +37,8 @@ public class HaveEquipment extends BranchTask {
     public TreeTask failureTask(){
         ItemsData.Item item = ItemsData.getItem(bot.getBankVariables().getEquipment().get(indexes.get(0)));
         try{
-            if(item.hasVersions()){
-                for(String i : item.getVersionNames()){
+            if(item.hasVariants()){
+                for(String i : item.getVariantNames()){
                     if(Utils.checkInventory(i)){
                         return new EquipEquipment(bot, item);
                     }

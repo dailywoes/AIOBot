@@ -8497,8 +8497,8 @@
     "weapon": false,
     "rune": false
   },
-  "AMULET_OF_TORTURE": {
-    "fullName": "Amulet of torture",
+  "NECKLACE_OF_ANGUISH": {
+    "fullName": "Necklace of anguish",
     "variants": false,
     "value": true,
     "alchable": false,
@@ -8509,7 +8509,7 @@
     "rune": false
   },
   "AMULET_OF_TORTURE_OR": {
-    "fullName": "Amulet of torture (or)",
+    "fullName": "Necklace of anguish (or)",
     "variants": false,
     "value": true,
     "alchable": false,

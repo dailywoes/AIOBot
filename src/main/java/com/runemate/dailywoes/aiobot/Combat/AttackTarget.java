@@ -1,6 +1,7 @@
 package com.runemate.dailywoes.aiobot.Combat;
 
 import com.runemate.dailywoes.Bot;
+import com.runemate.dailywoes.aiobot.Data.Monster;
 import com.runemate.dailywoes.aiobot.Utils.CombatUtils;
 import com.runemate.game.api.script.framework.tree.LeafTask;
 import com.runemate.game.api.hybrid.location.Coordinate;
@@ -23,28 +24,6 @@ public class AttackTarget extends LeafTask {
 
     @Override
     public void execute() {
-        if(player == null) return;
-        Npc pTarget = (Npc) player.getTarget();
-        Npc cTarget = bot.getCombatVariables().getTarget();
-        if(cTarget == null) return;
-
-        if (cTarget.getLevel() == -1) {
-            bot.getCombatVariables().setTarget(null);
-            return;
-        }
-
-        log.info("Target is " + cTarget);
-        Coordinate cPos = cTarget.getServerPosition();
-        Coordinate pPos = player.getServerPosition();
-        if(cPos == null || pPos == null) return;
-
-        if (!cTarget.isVisible()) {
-            Camera.turnTo(cTarget);
-        }
-
-        if ((cTarget.isValid()) || (pTarget != null && !Objects.equals(pTarget.getName(), cTarget.getName()))) {
-            CombatUtils.attackingFlow(bot, player, cTarget);
-            delay(150, 200);
-        }
+        CombatUtils.attackingFlow(bot, player, bot.getCombatVariables().getTarget());
     }
 }

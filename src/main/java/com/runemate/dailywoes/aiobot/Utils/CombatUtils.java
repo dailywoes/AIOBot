@@ -3,17 +3,17 @@ package com.runemate.dailywoes.aiobot.Utils;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Data.*;
 import com.runemate.dailywoes.aiobot.Data.GameData.*;
-import com.runemate.dailywoes.aiobot.Data.GameData.Monster;
+import com.runemate.dailywoes.aiobot.Data.Monster;
 import com.runemate.dailywoes.aiobot.Data.SettingsData.AttackStyles.AttackStyles;
 import com.runemate.dailywoes.scripts.*;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.Npc;
 import com.runemate.game.api.hybrid.entities.Player;
-import com.runemate.game.api.hybrid.entities.definitions.ItemDefinition;
 import com.runemate.game.api.hybrid.entities.definitions.NpcDefinition;
 import com.runemate.game.api.hybrid.entities.status.CombatGauge;
 import com.runemate.game.api.hybrid.input.direct.DirectInput;
 import com.runemate.game.api.hybrid.input.direct.MenuAction;
+import com.runemate.game.api.hybrid.local.Camera;
 import com.runemate.game.api.hybrid.local.Skill;
 import com.runemate.game.api.hybrid.local.hud.interfaces.Equipment;
 import com.runemate.game.api.hybrid.local.hud.interfaces.SpriteItem;
@@ -28,11 +28,7 @@ import com.runemate.game.api.script.Execution;
 import lombok.extern.log4j.Log4j2;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
-import java.util.function.BooleanSupplier;
+import java.util.*;
 import java.util.function.Predicate;
 
 import static com.runemate.dailywoes.aiobot.Data.CombatEvents.CombatEvents.*;
@@ -45,6 +41,59 @@ import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
 
 @Log4j2
 public class CombatUtils {
+
+    public static final int MULTI_COMBAT_VARBIT = 4605;
+    public static final int MULTI_COMBAT_VALUE = 1;
+
+    public static Monster findNearestMonster(Player player, List<Monster> monsters) {
+        return monsters.stream()
+                .min((m1, m2) -> Double.compare(
+                        m1.getNpc().getPosition().distanceTo(player.getPosition()),
+                        m2.getNpc().getPosition().distanceTo(player.getPosition())
+                ))
+                .orElse(null);
+    }
+
+    public static List<Monster> getAvailableMonsters(Bot bot) {
+        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters());
+        return monsters.stream().filter(CombatUtils::isValidMonster).toList();
+    }
+
+    public static List<Monster> getAvailableMonstersTargetingPlayer(Bot bot, Player player) {
+        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters());
+        log.info("size of available monsters is: {}", monsters.size());
+        return monsters.stream()
+                .filter((m) -> m.getNpc().getTarget() != null
+                        && m.getNpc().getTarget().equals(player))
+                .toList();
+    }
+
+    public static List<Monster> getAvailableMonstersTargetingNobody(Bot bot) {
+        return getAvailableMonsters(bot).stream()
+                .filter((m) -> m.getNpc().getTarget() == null)
+                .toList();
+    }
+
+    public static List<Monster> getNearbySlayerMonsters(Bot bot, List<Monster> monsters){
+        SlayerMonsters sm = SlayerMonsters.valueOf(bot.getSlayerVariables().getTask().getMonster());
+        log.info("Slayer monster is: " + sm);
+        log.info("Slayer monster full name is: " + sm.getFullName(bot.getSlayerVariables().getTask().getLocation()));
+        return monsters.stream().filter((m) ->
+                Objects.equals(
+                        m.getMonster().getFullName(),
+                        sm.getFullName(bot.getSlayerVariables().getTask().getLocation()))
+        ).toList();
+    }
+
+    public static boolean isValidMonster(Monster m) {
+        return m != null &&
+                m.getNpc() != null &&
+                m.getNpc().getName() != null &&
+                m.getNpc().getLevel() != -1 &&
+                m.getMonster() != null &&
+                !m.getIgnore() &&
+                m.isAlive();
+    }
 
     public static Coordinate vorkathPosByStyle(Bot bot, GameObject o) {
         Coordinate eventPos;
@@ -167,11 +216,11 @@ public class CombatUtils {
     public static Prayer getMonsterAlternatePrayer(Bot bot, Monster monster, int alternate) {
         Prayer prayer;
         if (alternate == 1) {
-            prayer = monster.getAlternatePrayerStyle(true);
+            prayer = monster.getMonster().getAlternatePrayerStyle(true);
         } else if (alternate == 2) {
-            prayer = monster.getAlternatePrayerStyle(false);
+            prayer = monster.getMonster().getAlternatePrayerStyle(false);
         } else {
-            prayer = monster.getPrayerStyle(bot, monster.getId());
+            prayer = monster.getMonster().getPrayerStyle(bot, monster.getId());
         }
         return prayer;
     }
@@ -179,7 +228,7 @@ public class CombatUtils {
     public static Area getMonsterArea(Monster monster) {
         if(monster == null) return null;
 
-        Coordinate mPos = monster.getMonster().getServerPosition();
+        Coordinate mPos = monster.getNpc().getServerPosition();
         if (mPos == null) return null;
 
         int mLength = monster.getLength();
@@ -201,7 +250,7 @@ public class CombatUtils {
     }
 
     public static Area getMonsterArea(Monster monster, Coordinate mPos) {
-        NpcDefinition mDef = monster.getMonster().getActiveDefinition();
+        NpcDefinition mDef = monster.getNpc().getActiveDefinition();
 
         String mName = monster.getName();
 
@@ -220,14 +269,15 @@ public class CombatUtils {
     }
 
     public static Monster createNewMonster(Npc newMonster) throws NullPointerException{
-        Monster mData = MonstersData.getMonster(convertName(newMonster.getName()));
+        MonstersData.Monster mData = MonstersData.getMonster(convertName(newMonster.getName()));
         Monster m = new Monster();
         m.setTicks(-1);
         m.setLOS(true);
         m.setAlive(true);
         m.setDelay(false);
         m.setMoving(false);
-        m.setMonster(newMonster);
+        m.setMonster(mData);
+        m.setNpc(newMonster);
         m.setPrayerOverride(null);
         m.setId(newMonster.getId());
         m.setArea(getMonsterArea(m));
@@ -238,9 +288,11 @@ public class CombatUtils {
         m.setLength(newMonster.getDefinition().getAreaEdgeLength());
 
         m.setTagged(false);
-        m.setTag(mData.isTag());
+        //TODO tag
+        //m.setTag(mData.isTag());
+        m.setTag(true);
 
-        m.setHp(m.getMonster().getActiveDefinition().getCombatLevels().get(Skill.CONSTITUTION));
+        m.setHp(m.getNpc().getActiveDefinition().getCombatLevels().get(Skill.CONSTITUTION));
         return m;
     }
 
@@ -432,85 +484,97 @@ public class CombatUtils {
         return new Coordinate(searchX, searchY, z);
     }
 
-    //If LOS == true, we care about having LOS
-    //If inRange == true, we care if we can reach the monster
-    public static boolean attackPriority(Bot bot, Player player, boolean LOS, boolean inRange) {
-        //log.info("Checking attack priority with LOS: " + LOS + " and inRange: " + inRange + ".");
-        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
-        Npc pTarget = (Npc) player.getTarget();
-        Npc cTarget = bot.getCombatVariables().getTarget();
-        for (Monster nTarget : monsters) {
-            //log.info("Checking if " + monsters.get(i) + " is priority.");
-            if (nTarget != null && bot.getCombatVariables().getAttackPriority().contains(nTarget.getId())) {
-                int nTargetIndex = bot.getCombatVariables().getAttackPriority().indexOf(nTarget.getId());
-                if (nTargetIndex != -1) {
-                    List<Monster> jads = monsters.stream().filter((m) -> tztok_jad.test(m) || jaltok_jad.test(m)).toList();
-                    List<Coordinate> occupied = new ArrayList<>(getMonsterOccupiedCoordinates(jads, false));
-                    if (nTarget.isTag()) {
-                        for(Coordinate c : nTarget.getArea().getArea().grow(1, 1).getCoordinates()){
-                            if(occupied.contains(c)){
-                                cTarget = nTarget.getMonster();
-                                break;
-                            }
-                        }
-                    }
+    public static boolean attackPriority(Bot bot, Player player, boolean inLOS, boolean inRange){
+        List<Monster> monsters = getAvailableMonsters(bot);
+        if (monsters.isEmpty()) return false;
 
-                    //Can we reach monster from current position
-                    Area nTargetArea = nTarget.getArea().getArea().grow(getWeaponRange(), getWeaponRange());
-                    if (inRange && !nTargetArea.contains(player)) continue;
-                    if (LOS && !nTarget.isLOS()) continue;
+        Monster currentTarget = findHighestPriorityTarget(bot, player, monsters, inLOS, inRange);
+        if (currentTarget == null) return false;
 
-                    if ((cTarget == null) || (cTarget.getName() == null)) cTarget = nTarget.getMonster();
-                    int cTargetIndex = bot.getCombatVariables().getAttackPriority().indexOf(cTarget.getId());
-                    if (nTargetIndex < cTargetIndex) {
-                        log.info("Switching to higher kill priority target.");
-                        cTarget = nTarget.getMonster();
-                    } else if (Objects.equals(nTarget.getName(), cTarget.getName())) {
-                        if (Distance.between(player.getServerPosition(), nTarget.getCurrentPos()) < Distance.between(player.getServerPosition(), cTarget.getServerPosition())) {
-                            log.info("Switching to closer equal priority target.");
-                            cTarget = nTarget.getMonster();
-                        }
-                    }
-                }
-            }
+        bot.getCombatVariables().setTarget(currentTarget);
+        return isTargetValid(currentTarget);
+    }
+
+    private static boolean isTargetValid(Monster target) {
+        return target.getNpc().getServerPosition() != null &&
+                (target.getNpc().getServerPosition().isReachable() || usingRangeWeapon());
+    }
+
+    private static Monster findHighestPriorityTarget(Bot bot, Player player, List<Monster> monsters, boolean inLOS, boolean inRange) {
+        Monster currentTarget = bot.getCombatVariables().getTarget();
+
+        for (Monster potentialTarget : monsters) {
+            //Is the monster a priority target
+            if (!isPriorityTarget(bot, potentialTarget)) continue;
+
+            //Do we care about LOS and does the monster have LOS
+            if (!isTargetInSight(potentialTarget, inLOS)) continue;
+
+            //Do we care about being in range and are we in range
+            if(!isTargetInRange(potentialTarget, player, inRange)) continue;
+
+            currentTarget = updateTargetIfBetter(bot, player, currentTarget, potentialTarget);
         }
 
-        if (monsters.size() == 0) {
-            return false;
-        } else if (cTarget == null) {
-            return false;
-        } else if (pTarget == null) {
-            if (cTarget.getServerPosition() != null && cTarget.getServerPosition().isReachable()) {
-                bot.getCombatVariables().setTarget(cTarget);
-                return true;
-            } else {
-                SpriteItem weapon = Equipment.getItemIn(Equipment.Slot.WEAPON);
-                if (weapon != null) {
-                    ItemDefinition wDef = weapon.getDefinition();
-                    if (wDef != null) {
-                        if (cTarget.getServerPosition() != null &&
-                                (ItemsData.getItem(convertName(wDef.getName())).isRangeWeapon() ||
-                                        ItemsData.getItem(convertName(wDef.getName())).isMagicWeapon())) {
-                            bot.getCombatVariables().setTarget(cTarget);
-                            return true;
-                        } else {
-                            return false;
-                        }
-                    }
-                }
-                return false;
-            }
-        } else if (!Objects.equals(pTarget.getServerPosition(), cTarget.getServerPosition())) {
-            //TODO EXCEPTION FOR ZUK, OLM, ETC. check other bosses
-            if (cTarget.getServerPosition() != null && cTarget.getServerPosition().isReachable()) {
-                bot.getCombatVariables().setTarget(cTarget);
-                return true;
-            } else {
-                return false;
-            }
-        } else {
-            return false;
+        return currentTarget;
+    }
+
+    private static Monster updateTargetIfBetter(Bot bot, Player player, Monster currentTarget, Monster newTarget) {
+        if (isValidMonster(currentTarget)) return newTarget;
+
+        int currentPriority = bot.getCombatVariables().getAttackPriority().indexOf(currentTarget.getId());
+        int newPriority = bot.getCombatVariables().getAttackPriority().indexOf(newTarget.getId());
+
+        if (newPriority < currentPriority) {
+            return newTarget;
         }
+
+        if (Objects.equals(newTarget.getName(), currentTarget.getName())) {
+            if(isCloserTarget(player, newTarget, currentTarget)) return newTarget;
+        }
+
+        return currentTarget;
+    }
+
+
+    private static boolean isCloserTarget(Player player, Monster newTarget, Monster currentTarget) {
+        return Distance.between(player.getServerPosition(), newTarget.getCurrentPos()) <
+                Distance.between(player.getServerPosition(), currentTarget.getNpc().getServerPosition());
+    }
+
+    //Is the monster a priority target
+    private static boolean isPriorityTarget(Bot bot, Monster monster) {
+        if(monster == null) return false;
+        return bot.getCombatVariables().getAttackPriority().contains(monster.getId());
+    }
+
+    //Are we in range of the monster and have LOS of the monster
+    private static boolean isTargetInRange(Monster monster, Player player, Boolean inRange) {
+        Area nTargetArea = monster.getArea().getArea().grow(getWeaponRange(), getWeaponRange());
+        return !inRange || nTargetArea.contains(player);
+    }
+
+    //Do we care about LOS and does the monster have LOS
+    private static boolean isTargetInSight(Monster monster, Boolean inLOS){
+        return !inLOS || monster.isLOS();
+    }
+
+    //Are we using a range weapon
+    public static boolean usingRangeWeapon(){
+        SpriteItem weapon = Equipment.getItemIn(Equipment.Slot.WEAPON);
+        if(weapon == null) return false;
+        if(weapon.getDefinition() == null) return false;
+
+        return ItemsData.getItem(convertName(weapon.getDefinition().getName())).isRangeWeapon();
+    }
+
+    //Are we using a mage weapon
+    public static boolean usingMagicWeapon(){
+        SpriteItem weapon = Equipment.getItemIn(Equipment.Slot.WEAPON);
+        if(weapon == null) return false;
+        if(weapon.getDefinition() == null) return false;
+
+        return ItemsData.getItem(convertName(weapon.getDefinition().getName())).isMagicWeapon();
     }
 
     public static String getAttackPotion(Bot bot) {
@@ -708,7 +772,7 @@ public class CombatUtils {
     }
 
     public static void checkInfernoEvents(Bot bot, Player player) {
-        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
+        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
         if (bot.getSlayerVariables().getBoss() == Bosses.TZKAL_ZUK) {
             if(bot.getCombatVariables().getEventCounter() <= 66) {
                 GameObject nPillar = GameObjects.newQuery().names(GameObjectsData.getGameObject("INFERNO_PILLAR").getFullName()).within(player.getArea().grow(30, 30))
@@ -727,7 +791,9 @@ public class CombatUtils {
                 //First Freeze at start of waves
                 if (bot.getCombatVariables().isWaveStart() || bot.getCombatVariables().isFirstFreeze()) {
                     if (bot.getCombatVariables().isFirstFreeze()) {
-                        if (JAL_NIB_FIRST_FREEZE.setEvent(bot, player, monsters, nPillar)) return;
+                        //TODO
+                        //if (JAL_NIB_FIRST_FREEZE.setEvent(bot, player, monsters, nPillar)) return;
+                        if (JAL_NIB.setEvent(bot, player, monsters, nPillar)) return;
                     } else {
                         bot.getCombatVariables().setCombatEvent(true);
                         bot.getCombatVariables().setWaveStart(false);
@@ -735,7 +801,7 @@ public class CombatUtils {
                     }
                 }
 
-                if (monsters.size() > 0) {
+                if (!monsters.isEmpty()) {
                     log.info("Starting Case: " + checkInfernoStartingCase(bot, player) +
                             ", Bat Spawn: " + bot.getCombatVariables().getBat() +
                             ", Blob Spawn: " + bot.getCombatVariables().getBlob() +
@@ -1176,7 +1242,7 @@ public class CombatUtils {
             //TODO clean this up lol
             if (monsterTicks <= 1) continue;
             if (monsterTicks >= 3) continue;
-            if (!monster.isDangerous()) continue;
+            if (!monster.getMonster().isDangerous()) continue;
 
             int monsterAttackRange = monster.getAttackRange();
             if (monsterAttackRange <= 4) {
@@ -1263,7 +1329,7 @@ public class CombatUtils {
 //    }
 
     public static void checkSlayerEvents(Bot bot, Player player) {
-        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && m.isAlive()).toList());
+        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
         if (monsters.stream().anyMatch(adamant)) {
             log.info("ADAMANT_POISON Event");
             ADAMANT_POISON.setEvent(bot, player);
@@ -1275,7 +1341,7 @@ public class CombatUtils {
     }
 
     public static void checkGrotesqueGuardiansEvents(Bot bot, Player player) {
-        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && m.isAlive()).toList());
+        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
         if(monsters.stream().anyMatch(dawnP1)) {
             P1_POSITION.setEvent(bot, player);
         } else if (monsters.stream().anyMatch(dawnP3)) {
@@ -1295,10 +1361,11 @@ public class CombatUtils {
 
 
     public static void checkVorkathEvents(Bot bot, Player player) {
-        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && m.isAlive()).toList());
+        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
         if (monsters.stream().anyMatch(vorkath) && bot.getCombatVariables().getEventStep() == 1) {
             log.info("VORKATH_FREEZE Event");
-            VORKATH_FREEZE.setEvent(bot, player);
+            //TODO
+            //VORKATH_FREEZE.setEvent(bot, player);
         } else if (monsters.stream().anyMatch(vorkath) && (bot.getCombatVariables().getEventStep() == 2 || bot.getCombatVariables().getEventStep() == 3)) {
             log.info("VORKATH_WALKING Event");
             VORKATH_WALKING.setEvent(bot, player);
@@ -1315,7 +1382,15 @@ public class CombatUtils {
     }
 
     public static void checkCerberusEvents(Bot bot, Player player) {
-        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && m.isAlive()).toList());
+        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
+        if (monsters.stream().anyMatch(cerberus)) {
+            log.info("Checking for CERBERUS_GHOST Event.");
+            CERBERUS_GHOST.setEvent(bot, player);
+        }
+    }
+
+    public static void checkHydraEvents(Bot bot, Player player) {
+        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
         if (monsters.stream().anyMatch(hydraP1)) {
             log.info("Checking for HYDRA_P1 Event.");
             HYDRA_P1.setEvent(bot, player);
@@ -1328,14 +1403,6 @@ public class CombatUtils {
         } else if (monsters.stream().anyMatch(hydraP4)) {
             log.info("Checking for HYDRA_P4 Event.");
             HYDRA_P4.setEvent(bot, player);
-        }
-    }
-
-    public static void checkHydraEvents(Bot bot, Player player) {
-        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null&& m.isAlive()).toList());
-        if (monsters.stream().anyMatch(cerberus)) {
-            log.info("Checking for CERBERUS_GHOST Event.");
-            CERBERUS_GHOST.setEvent(bot, player);
         }
     }
 
@@ -1412,7 +1479,7 @@ public class CombatUtils {
     static final Predicate<Monster> tekton_anvil = m -> m.getId() == 7540 || m.getId() == 7545;
     //7543??
 
-    public static boolean areWeUsingCorrectEquipment(Bot bot, Player player, Npc monster, boolean singleItemEquip) {
+    public static boolean areWeUsingCorrectEquipment(Bot bot, Player player, Monster monster, boolean singleItemEquip) {
         checkStyles(bot, monster.getName(), monster.getId());
         if(!EquipmentUtils.doWeNeedToChangeEquipment(bot, false)) return false;
         return checkEquipment(bot, bot.getCombatVariables().getEquipment()).size() == 0;
@@ -1440,19 +1507,34 @@ public class CombatUtils {
         }
     }
 
-    public static void attackingFlow(Bot bot, Player player, Npc monster) {
-        Npc target = (Npc) player.getTarget();
-        if (target != null && target.getIndex() == monster.getIndex()) return;
+    public static boolean checkIfAlreadyAttacking(Bot bot, Player player, Monster monster){
+        if(player == null) return true;
+        if (monster == null || !monster.getNpc().isValid()) return true;
+
+        log.info("Did we even do this");
+
+        Npc pTarget = (Npc) player.getTarget();
+        return pTarget != null && pTarget.getIndex() == monster.getIndex();
+    }
+
+    public static void attackingFlow(Bot bot, Player player, Monster monster) throws NullPointerException {
         if (bot.getCombatVariables().isPendingAction()) return;
         if (bot.getCombatVariables().isPendingAttack()) return;
+        log.info("attackingFlow about to attack: " + monster);
+        log.info("attackingFlow about to attack npc: " + monster.getNpc());
+        if (checkIfAlreadyAttacking(bot, player, monster)) return;
+
+        log.info("did we get here");
 
         Area mArea = getMonsterArea(monster);
         String mName = monster.getName();
         if (mName == null || mArea == null) return;
-        log.info("Attacking: " + mName);
-        if (MonstersData.getMonster(convertName(mName)).getIgnore()) return;
+        log.info("Attackingflow after the null check: " + mName);
 
-        CombatGauge healthBar = monster.getHealthGauge();
+        //TODO come back to this
+        //if (MonstersData.getMonster(convertName(mName)).getIgnore()) return;
+
+        CombatGauge healthBar = monster.getNpc().getHealthGauge();
         if (healthBar != null && healthBar.getCurrentWidth() == 0) return;
 
 //        if(Magic.getAutocastingSpell() != null){
@@ -1475,9 +1557,9 @@ public class CombatUtils {
         activateCombat(bot, monster);
 
         //If flinching
-        if (bot.getCombatVariables().isFlinching()) walkUnderMonster(bot, player, monster, monster.getArea(), false);
+        if (bot.getCombatVariables().isFlinching()) walkUnderMonster(bot, player, monster.getArea(), false);
         //If attacking
-        if (!bot.getCombatVariables().isFlinching()) attackMonster(bot, player, monster);
+        if (!bot.getCombatVariables().isFlinching()) attackMonster(bot, monster);
 
         //Wait an entire tick to flinch
         if (!Execution.delayUntil(() -> monster.equals(player.getTarget()), 600)) {
@@ -1489,7 +1571,7 @@ public class CombatUtils {
 //            flinchMonster(bot, player, monster);
 
         //If flinching
-        if (bot.getCombatVariables().isFlinching()) walkUnderMonster(bot, player, monster, monster.getArea(), true);
+        if (bot.getCombatVariables().isFlinching()) walkUnderMonster(bot, player, monster.getArea(), true);
     }
 
     public static boolean monsterNotInReach(Bot bot, Monster monster, int monsterAttackRange){
@@ -1538,7 +1620,7 @@ public class CombatUtils {
         return ItemsData.getItem(convertName(weapon.getDefinition().getName())).getAttackSpeed();
     }
 
-    public static void walkUnderMonster(Bot bot, Player player, Npc monster, Area monsterArea, boolean start) {
+    public static void walkUnderMonster(Bot bot, Player player, Area monsterArea, boolean start) {
         if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return;
         if(bot.getCombatVariables().getDIMovement() > 0) return;
         if (!Objects.equals(player.getServerPosition(), monsterArea.getCenter())) {
@@ -1548,44 +1630,20 @@ public class CombatUtils {
         }
     }
 
-    public static void attackMonster(Bot bot, Player player, Npc monster) {
+    public static void attackMonster(Bot bot, Monster monster) {
         if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return;
+
+        if (!monster.getNpc().isVisible()) Camera.turnTo(monster.getNpc());
         //if(bot.getCombatVariables().getDIMovement() == 0) return;
         log.info("Attacking: " + monster);
 
         //TODO fix
         if (Objects.equals(monster.getName(), "Cave Kraken")) {
-            DirectInput.send(MenuAction.forNpc(monster, "Disturb"));
+            DirectInput.send(MenuAction.forNpc(monster.getNpc(), "Disturb"));
             delayWhileIdle(150, 200);
         } else {
-            DirectInput.send(MenuAction.forNpc(monster, "Attack"));
+            DirectInput.send(MenuAction.forNpc(monster.getNpc(), "Attack"));
             //delayUntilTarget(monster, 150, 200);
-            bot.getCombatVariables().setPendingAttack(true);
-        }
-    }
-
-    public static void attackMonsterWithMagic(Bot bot, Player player, Monster monster) {
-        log.info("Attacking: " + monster);
-        SpellsData.Spell spell;
-
-        //TODO fix
-        if (Objects.equals(monster.getName(), "Cave Kraken")) {
-            DirectInput.send(MenuAction.forNpc(monster.getMonster(), "Disturb"));
-            delayWhileIdle(150, 200);
-        } else {
-            if(monster.isMoving() && monster.isFreeze()) {
-                spell = SpellsData.getSpell("ICE_BURST");
-            }else {
-                spell = SpellsData.getSpell("BLOOD_BURST");
-            }
-            if(Skill.MAGIC.getCurrentLevel() < spell.getSkillReq()){
-                String p = getPrayerPotion(bot);
-                BooleanSupplier condition = () -> Skill.MAGIC.getCurrentLevel() < spell.getSkillReq();
-                checkPotion(bot, condition, false, true, p, "Drink");
-            }else{
-                DirectInput.sendSpellCastOn(spell.getSpell(), monster.getMonster());
-            }
-            delayUntilTarget(monster.getMonster(), 150, 200);
             bot.getCombatVariables().setPendingAttack(true);
         }
     }

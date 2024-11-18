@@ -1,5 +1,6 @@
 package com.runemate.dailywoes.aiobot.Combat;
 
+import com.runemate.dailywoes.aiobot.Data.Monster;
 import com.runemate.dailywoes.aiobot.Data.SlayerMonsters;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utils.CombatUtils;
@@ -12,6 +13,9 @@ import com.runemate.game.api.hybrid.region.Npcs;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import java.util.List;
+import java.util.Objects;
+
 @Log4j2
 @AllArgsConstructor
 public class AttackNearest extends LeafTask {
@@ -20,17 +24,14 @@ public class AttackNearest extends LeafTask {
 
     @Override
     public void execute() {
-        Npc cTarget = bot.getCombatVariables().getTarget();
-        if ((cTarget != null) && (cTarget.isValid())) {
-            CombatUtils.attackingFlow(bot, player, cTarget);
-        }
+        Monster monster;
 
-        if(player == null) return;
-        Area attackRadius = player.getArea().grow(10, 10);
-        SlayerMonsters sm = SlayerMonsters.valueOf(bot.getSlayerVariables().getTask().getMonster());
-        cTarget = Npcs.newQuery().names(sm.getFullName(bot.getSlayerVariables().getTask().getLocation())).within(attackRadius).reachable().targeting(null, player).results().nearest();
-        if (cTarget != null) {
-            CombatUtils.attackingFlow(bot, player, cTarget);
+        List<Monster> monsters = CombatUtils.getAvailableMonstersTargetingNobody(bot);
+        monsters = CombatUtils.getNearbySlayerMonsters(bot, monsters);
+        monster = CombatUtils.findNearestMonster(player, monsters);
+
+        if (monster != null) {
+            CombatUtils.attackingFlow(bot, player, monster);
         } else {
             if (SlayerUtils.checkIfWeAreAtDestination(bot)) {
                 SlayerUtils.resetTaskPosition(bot);

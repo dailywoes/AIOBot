@@ -5,17 +5,14 @@ import com.runemate.dailywoes.aiobot.Utils.CombatUtils;
 import com.runemate.game.api.script.framework.tree.BranchTask;
 import com.runemate.game.api.script.framework.tree.TreeTask;
 import com.runemate.game.api.hybrid.entities.Player;
+import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 @Log4j2
+@AllArgsConstructor
 public class IsThereCombatEvent extends BranchTask {
     private final Bot bot;
     private final Player player;
-
-    public IsThereCombatEvent(Bot bot, Player player) {
-        this.player = player;
-        this.bot = bot;
-    }
 
     @Override
     public boolean validate() {
@@ -25,13 +22,13 @@ public class IsThereCombatEvent extends BranchTask {
 
     @Override
     public TreeTask successTask() {
-        log.info("There is a combat event.");
+        log.debug("Combat event detected");
         return new HandleEvent(bot);
     }
 
     @Override
     public TreeTask failureTask() {
-        log.info("There is NO combat event.");
+        log.debug("No combat event detected");
         return new IsThereNewTarget(bot, player);
     }
 }

@@ -7,8 +7,5 @@ public interface OverlayRenderSource {
 
     Collection<RenderTarget> renderables();
 
-    default Collection<Callable<String>> texts() {
-        return List.of();
-    }
-
+    Collection<String> texts();
 }

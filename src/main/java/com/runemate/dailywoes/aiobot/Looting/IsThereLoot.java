@@ -36,6 +36,7 @@ public class IsThereLoot extends BranchTask {
 
     @Override
     public TreeTask failureTask() {
+        log.info("There is no loot on floor.");
         return new IsThereAvoidableAttack(bot, player);
     }
 }

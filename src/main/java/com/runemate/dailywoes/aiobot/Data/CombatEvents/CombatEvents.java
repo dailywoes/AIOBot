@@ -2,7 +2,7 @@ package com.runemate.dailywoes.aiobot.Data.CombatEvents;
 
 import com.runemate.dailywoes.aiobot.Data.SettingsData.AttackStyles.AttackStyles;
 import com.runemate.dailywoes.aiobot.Data.GameData.GameObjectsData;
-import com.runemate.dailywoes.aiobot.Data.GameData.Monster;
+import com.runemate.dailywoes.aiobot.Data.Monster;
 import com.runemate.dailywoes.aiobot.Data.GameData.SpellsData;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utils.CombatUtils;
@@ -90,9 +90,9 @@ public enum CombatEvents {
 
     YT_HURKOT_CLUMPED {
         public boolean setEvent(Bot bot, Player player) {
-            List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
-            List<Monster> healers = new ArrayList<>(monsters.stream().filter((m) -> m != null && m.getMonster() != null && yt_hurKot.test(m)).toList());
-            Npc target = null;
+            List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
+            List<Monster> healers = new ArrayList<>(monsters.stream().filter(yt_hurKot).toList());
+            Monster target = null;
             SpellsData.Spell spell;
 
             if(healers.size() != 0){
@@ -109,7 +109,7 @@ public enum CombatEvents {
                     for(Monster m : healers) {
                         Area mArea = m.getCurrentPos().getArea();
                         if(monsterHasLOS(bot, m, mArea, Players.getLocal().getServerPosition())){
-                            target = m.getMonster();
+                            target = m;
                             break;
                         }
                     }
@@ -229,7 +229,7 @@ public enum CombatEvents {
 
     HYDRA_P3 {
         public boolean setEvent(Bot bot, Player player) {
-            List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
+            List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
             GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("CHEMICAL_VENT_BLUE").getFullName()).results().first();
             if (bot.getCombatVariables().getEventCounter() == 3) {
                 delay(99, 100);
@@ -240,7 +240,7 @@ public enum CombatEvents {
                     setType1Event(bot, player, o.getPosition(), -5, 0, 0, true, null);
                 } else if (bot.getCombatVariables().getEventStep() == 1) {
                     Runnable additional = () -> {
-                        Npc monster = monsters.get(0).getMonster();
+                        Npc monster = monsters.get(0).getNpc();
                         if (monster != null && monster.getServerPosition() != null) {
                             if (monster.getServerPosition().getX() >= o.getPosition().getX()) {
                                 bot.getCombatVariables().setEventStep(2);
@@ -272,7 +272,7 @@ public enum CombatEvents {
 
     CERBERUS_GHOST {
         public boolean setEvent(Bot bot, Player player) {
-            List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
+            List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
             Monster cerberus = null;
 
             for (Monster m : monsters) {
@@ -386,8 +386,8 @@ public enum CombatEvents {
                                         bot.getCombatVariables().getDIAttack() == 0 &&
                                         Skill.CONSTITUTION.getCurrentLevel() >= 50
                                 ){
-                                    DirectInput.send(MenuAction.forNpc(monsters.get(0).getMonster(), "Attack"));
-                                    delayUntilTarget(monsters.get(0).getMonster(), 0, 100);
+                                    DirectInput.send(MenuAction.forNpc(monsters.get(0).getNpc(), "Attack"));
+                                    delayUntilTarget(monsters.get(0).getNpc(), 0, 100);
                                     if(monsters.get(0).getMonster().equals(player.getTarget())){
                                         bot.getCombatVariables().setDIAttack(getWeaponAttackSpeed());
                                     }
@@ -435,28 +435,29 @@ public enum CombatEvents {
         }
     },
 
-    VORKATH_FREEZE {
-        public boolean setEvent(Bot bot, Player player) {
-            if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return false;
-            if (player != null && player.getTarget() != null) {
-                DirectInput.sendMovement(bot.getCombatVariables().getPPos());
-                delay(45, 50);
-            }
-
-            Npc zombified_spawn = Npcs.newQuery().names("Zombified Spawn").results().first();
-
-            prepEventConditions(bot, 2, false);
-            if (zombified_spawn != null) {
-                bot.getCombatVariables().setTarget(null);
-                bot.getCombatVariables().setEventSpell(CRUMBLE_UNDEAD);
-                bot.getCombatVariables().setEventTarget(zombified_spawn);
-            } else {
-                bot.getCombatVariables().setCombatEventToggle(false);
-                bot.getCombatVariables().setCombatEvent(false);
-            }
-            return false;
-        }
-    },
+//    VORKATH_FREEZE {
+//        public boolean setEvent(Bot bot, Player player) {
+//            if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return false;
+//            if (player != null && player.getTarget() != null) {
+//                DirectInput.sendMovement(bot.getCombatVariables().getPPos());
+//                delay(45, 50);
+//            }
+//
+//            Npc zombified_spawn = Npcs.newQuery().names("Zombified Spawn").results().first();
+//            //TODO
+//
+//            prepEventConditions(bot, 2, false);
+//            if (zombified_spawn != null) {
+//                bot.getCombatVariables().setTarget(null);
+//                bot.getCombatVariables().setEventSpell(CRUMBLE_UNDEAD);
+//                bot.getCombatVariables().setEventTarget(zombified_spawn);
+//            } else {
+//                bot.getCombatVariables().setCombatEventToggle(false);
+//                bot.getCombatVariables().setCombatEvent(false);
+//            }
+//            return false;
+//        }
+//    },
 
     VORKATH_FIREBALL {
         public boolean setEvent(Bot bot, Player player) {

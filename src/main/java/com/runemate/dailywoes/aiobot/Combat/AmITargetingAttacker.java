@@ -1,6 +1,7 @@
 package com.runemate.dailywoes.aiobot.Combat;
 
 import com.runemate.dailywoes.Bot;
+import com.runemate.dailywoes.aiobot.Data.Monster;
 import com.runemate.dailywoes.aiobot.Utility.DoNothing;
 import com.runemate.game.api.script.framework.tree.BranchTask;
 import com.runemate.game.api.script.framework.tree.TreeTask;
@@ -14,7 +15,7 @@ import lombok.extern.log4j.Log4j2;
 public class AmITargetingAttacker extends BranchTask {
     private final Bot bot;
     private final Player player;
-    private final Npc monster;
+    private final Monster monster;
 
     @Override
     public boolean validate() {

@@ -105,6 +105,7 @@ public class Overlay {
         private final DateFormat df = new SimpleDateFormat("HH:mm:ss");
         private final RenderCache shapes = new RenderCache();
         private final RenderCacheData labels = new RenderCacheData();
+        private final RenderCacheData legend = new RenderCacheData();
         private final RenderCacheContainer containers = new RenderCacheContainer();
         private final DoubleProperty fpsProperty = new SimpleDoubleProperty(0L);
         private final StringProperty timeProperty = new SimpleStringProperty("-");
@@ -140,34 +141,21 @@ public class Overlay {
                     group.getChildren().add(change.getValueAdded());
                 }
             });
-            final Label fpsLabel = new Label();
-            fpsLabel.setFont(new Font(12));
-            fpsLabel.setTextFill(YELLOWGREEN);
-            fpsLabel.textProperty().bind(fpsProperty.asString("FPS: %.2f"));
-            fpsLabel.setLayoutX(10);
-            fpsLabel.setLayoutY(24);
-            group.getChildren().add(fpsLabel);
-            final Label timeLabel = new Label();
-            timeLabel.setFont(new Font(12));
-            timeLabel.setTextFill(WHITE);
-            timeLabel.textProperty().bind(timeProperty);
-            timeLabel.setLayoutX(10);
-            timeLabel.setLayoutY(40);
-            group.getChildren().add(timeLabel);
-
-            if (bot instanceof OverlayRenderSource) {
-                int y = 56;
-                for (Callable<String> supplier : ((OverlayRenderSource) bot).texts()) {
-                    final Label label = new Label();
-                    label.setFont(new Font(12));
-                    label.setTextFill(WHITE);
-                    textProperties.put(label.textProperty(), supplier);
-                    label.setLayoutX(10);
-                    label.setLayoutY(y);
-                    group.getChildren().add(label);
-                    y += 16;
+            legend.addListener((MapChangeListener<Integer, Label>) change -> {
+                if (change.wasRemoved()) {
+                    group.getChildren().remove(change.getValueRemoved());
                 }
-            }
+                if (change.wasAdded()) {
+                    group.getChildren().add(change.getValueAdded());
+                }
+            });
+//            final Label fpsLabel = new Label();
+//            fpsLabel.setFont(new Font(12));
+//            fpsLabel.setTextFill(YELLOWGREEN);
+//            fpsLabel.textProperty().bind(fpsProperty.asString("FPS: %.2f"));
+//            fpsLabel.setLayoutX(10);
+//            fpsLabel.setLayoutY(24);
+//            group.getChildren().add(fpsLabel);
 
             final Scene scene = new Scene(group, 600, 400, Color.TRANSPARENT);
 
@@ -220,6 +208,17 @@ public class Overlay {
                 cache.clear();
 
                 try {
+                    if (bot instanceof OverlayRenderSource) {
+                        final var texts = ((OverlayRenderSource) bot).texts();
+                        final List<Integer> updatedHashes = new ArrayList<>();
+                        int index = 0;
+                        for (final var text : texts) {
+                            //log.info("Adding text: " + text);
+                            renderText(text, updatedHashes, index);
+                            index++;
+                        }
+                        legend.keySet().retainAll(updatedHashes);
+                    }
                     if (bot instanceof OverlayRenderSource) {
                         final var renderables = ((OverlayRenderSource) bot).renderables();
                         final List<Integer> updatedHashes = new ArrayList<>();
@@ -278,6 +277,20 @@ public class Overlay {
                         throw new RuntimeException(e);
                     }
                 });
+            }
+
+            private void renderText(String text, List<Integer> updatedHashes, int index) throws Exception {
+                final Label label = new Label();
+                final int hash = label.hashCode();
+
+                label.textProperty().set(text);
+                label.setFont(new Font(12));
+                label.setTextFill(YELLOWGREEN);
+                label.setLayoutX(10);
+                label.setLayoutY(16 + index * 16);
+
+                updatedHashes.add(hash);
+                legend.put(hash, label);
             }
 
             private void render(RenderTarget target, List<Integer> updatedHashes) throws Exception {

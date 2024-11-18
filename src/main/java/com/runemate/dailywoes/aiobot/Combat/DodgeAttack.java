@@ -24,13 +24,25 @@ public class DodgeAttack extends LeafTask {
 
     @Override
     public void execute() {
-        Coordinate pPos = bot.getCombatVariables().getPPos();
-        if (!Objects.equals(pPos, bot.getCombatVariables().getEventDestination())) {
-            PathingUtils.generateAndWalkPath(bot, pPos, bot.getCombatVariables().getEventDestination(), false, false);
-            if(bot.getCombatVariables().isDelayedAOE()){
-                delay(1200, 1200);
-                bot.getCombatVariables().setDelayedAOE(false);
-            }
+        handleDodge();
+    }
+
+    private void handleDodge() {
+        Coordinate currentPosition = bot.getCombatVariables().getPPos();
+        Coordinate destination = bot.getCombatVariables().getEventDestination();
+
+        if (currentPosition.equals(destination)) return;
+
+        PathingUtils.generateAndWalkPath(bot, currentPosition, destination, false, false);
+        handleDelayedAOE();
+    }
+
+    private void handleDelayedAOE() {
+        if (!bot.getCombatVariables().isDelayedAOE()) {
+            return;
         }
+
+        delay(1200, 1200);
+        bot.getCombatVariables().setDelayedAOE(false);
     }
 }

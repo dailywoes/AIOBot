@@ -9,6 +9,11 @@ import com.runemate.game.api.hybrid.local.Varbits;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import java.util.Optional;
+
+import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.MULTI_COMBAT_VALUE;
+import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.MULTI_COMBAT_VARBIT;
+
 @Log4j2
 @AllArgsConstructor
 public class IsThereMulti extends BranchTask {
@@ -17,23 +22,20 @@ public class IsThereMulti extends BranchTask {
 
     @Override
     public boolean validate() {
-        Varbit multi = Varbits.load(4605);
-        if (multi != null) {
-            return (multi.getValue() == 1);
-        } else {
-            return false;
-        }
+        return Optional.ofNullable(Varbits.load(MULTI_COMBAT_VARBIT))
+                .map(varbit -> varbit.getValue() == MULTI_COMBAT_VALUE)
+                .orElse(false);
     }
 
     @Override
     public TreeTask successTask() {
-        //log.info("I am in multi.");
+        log.debug("Player is in multi-combat area");
         return new AmIAttacking(bot, player);
     }
 
     @Override
     public TreeTask failureTask() {
-        //log.info("I am not in multi.");
+        log.debug("Player is in single-combat area");
         return new AmITargeted(bot, player);
     }
 }

@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 import static com.runemate.dailywoes.aiobot.Data.SettingsData.Potions.MeleePotions.SUPER_SET;
 import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.getEquipmentByStyle;
@@ -42,8 +43,9 @@ public class BankUtils {
 
     public static Pair<GameObject, Npc> getBankOptions() {
         String action = "Bank";
+        String backupAction = "Use";
         Npc banker = Npcs.newQuery().actions(action).results().nearest();
-        GameObject bank = GameObjects.newQuery().actions(action).results().nearest();
+        GameObject bank = GameObjects.newQuery().names(Pattern.compile("Bank")).actions(action, backupAction).results().nearest();
         return new Pair<>(bank, banker);
     }
 
@@ -145,10 +147,11 @@ public class BankUtils {
         }
     }
 
-    public static void interactBanker(Bot bot, Npc bank, String action) {
+    public static void interactBanker(Bot bot, Npc bank) {
         if (bank != null) {
             if (bank.isVisible()) {
-                bank.interact(action);
+                bank.interact("Bank");
+                Utils.delay(150, 200);
                 delayWhileMoving(450, 600);
             } else {
                 Camera.turnTo(bank);
@@ -161,10 +164,15 @@ public class BankUtils {
 
     }
 
-    public static void interactBank(Bot bot, GameObject bank, String action) {
+    public static void interactBank(Bot bot, GameObject bank) {
         if (bank != null) {
             if (bank.isVisible()) {
-                bank.interact(action);
+                if(bank.getDefinition().getActions().contains("Bank")){
+                    bank.interact("Bank");
+                }else{
+                    bank.interact("Use");
+                }
+                Utils.delay(150, 200);
                 delayWhileMoving(450, 600);
             } else {
                 Camera.turnTo(bank);
@@ -428,7 +436,7 @@ public class BankUtils {
                 } else {
                     withdraw(bot, item.getFullName(), 1);
                     delayWhileNotIdle(600, 600);
-                    eatFood(item.getFullName(), item.getFullName());
+                    eatFood(item.getFullName());
                     delayWhileNotIdle(600, 600);
                 }
             }
@@ -505,9 +513,9 @@ public class BankUtils {
     }
 
     public static boolean checkIfWeHaveItem(Bot bot, ItemsData.Item item, int qty) {
-        if (item.hasVersions()) {
+        if (item.hasVariants()) {
             boolean flag = false;
-            for (String s : item.getVersionNames()) {
+            for (String s : item.getVariantNames()) {
                 log.info("Checking if we have: " + s + ".");
                 if (checkInventory(s)) {
                     flag = true;
@@ -542,10 +550,10 @@ public class BankUtils {
                 log.info("itemName is: " + item.getFullName());
                 try {
                     if (!BankUtils.checkIfItemIsTools(bot, false, item)) {
-                        if (item.hasVersions()) {
+                        if (item.hasVariants()) {
                             boolean exists = false;
                             log.info("Item has versions.");
-                            for (String itemNameVersion : item.getVersionNames()) {
+                            for (String itemNameVersion : item.getVariantNames()) {
                                 log.info("checking if we have: " + itemNameVersion + ".");
                                 if (checkInventory(itemNameVersion)) {
                                     log.info("we do have " + itemNameVersion + ".");

@@ -2,8 +2,8 @@ package com.runemate.dailywoes.aiobot.Data;
 
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Data.GameData.GameObjectsData;
-import com.runemate.dailywoes.aiobot.Data.GameData.Monster;
 import com.runemate.dailywoes.aiobot.Data.SettingsData.AttackStyles.AttackStyles;
+import com.runemate.dailywoes.aiobot.Utils.CombatUtils;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.Npc;
 import com.runemate.game.api.hybrid.entities.Player;
@@ -184,7 +184,7 @@ public enum Bosses {
 
     public String checkKingBlackDragonCase(Bot bot) {
         Player player = Players.getLocal();
-        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
+        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
         if (monsters.isEmpty()) {
             GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("EXIT_KBD").getFullName()).results().first();
             if (player != null && o != null && o.getPosition() != null) {
@@ -250,7 +250,7 @@ public enum Bosses {
 
     public String checkCerberusCase(Bot bot) {
         Player player = Players.getLocal();
-        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
+        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
         if (!monsters.isEmpty()) {
             Coordinate mPos = monsters.get(0).getCurrentPos();
             if (player != null && mPos != null) {
@@ -292,7 +292,7 @@ public enum Bosses {
 
     public String checkHydraCase(Bot bot) {
         Player player = Players.getLocal();
-        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive()).toList());
+        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
         if (!monsters.isEmpty()) {
             Coordinate mPos = monsters.get(0).getCurrentPos();
             if (player != null && mPos != null) {

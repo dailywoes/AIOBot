@@ -1,13 +1,17 @@
 package com.runemate.dailywoes.aiobot.Combat;
 
+import com.runemate.dailywoes.aiobot.Data.Monster;
 import com.runemate.dailywoes.aiobot.Data.SlayerMonsters;
 import com.runemate.dailywoes.Bot;
+import com.runemate.dailywoes.aiobot.Utils.CombatUtils;
 import com.runemate.game.api.script.framework.tree.BranchTask;
 import com.runemate.game.api.script.framework.tree.TreeTask;
 import com.runemate.game.api.hybrid.entities.Player;
 import com.runemate.game.api.hybrid.region.Npcs;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+
+import java.util.List;
 
 @Log4j2
 @AllArgsConstructor
@@ -17,19 +21,37 @@ public class IsThereSuperior extends BranchTask {
 
     @Override
     public boolean validate() {
-        SlayerMonsters sm = SlayerMonsters.lookupMonster();
-        if (sm == null) return false;
-        String superior = sm.getSuperiorName(bot.getSlayerVariables().getTask().getLocation());
-        if (superior == null) return false;
+        String superior;
+        try{
+            SlayerMonsters sm = SlayerMonsters.lookupMonster();
+            superior = sm.getSuperiorName(bot.getSlayerVariables().getTask().getLocation());
+        }catch (NullPointerException e){
+            return false;
+        }
 
-        //log.info("Looking for " + superior);
-        return Npcs.newQuery().names(superior).results().nearest() != null;
+        log.info("Looking for " + superior);
+
+        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
+        monsters.stream().filter(m -> m.getName().equals(superior) &&
+                (m.getNpc().getTarget() == null ||
+                m.getNpc().getTarget() == player)
+        ).findAny().ifPresent(bot.getCombatVariables()::setTarget);
+
+        monsters.stream().filter(m -> m.getName().equals(superior)).findAny().ifPresent(
+                m -> log.info("Found superior: " + m)
+        );
+        return monsters.stream().anyMatch(m ->
+                m.getName().equals(superior) &&
+               (m.getNpc().getTarget() == null ||
+                m.getNpc().getTarget() == player)
+        );
     }
 
     @Override
     public TreeTask successTask() {
-        //log.info("Attacking superior.");
-        return new AttackSuperior(bot, player);
+        log.info("Attacking superior.");
+        log.info("Trying to attack superior by setting target");
+        return new AttackTarget(bot, player);
     }
 
     @Override

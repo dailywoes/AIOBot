@@ -2,7 +2,7 @@ package com.runemate.dailywoes.aiobot.Data.CombatEvents;
 
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Data.GameData.GameObjectsData;
-import com.runemate.dailywoes.aiobot.Data.GameData.Monster;
+import com.runemate.dailywoes.aiobot.Data.Monster;
 import com.runemate.game.api.hybrid.entities.Player;
 import com.runemate.game.api.hybrid.region.Npcs;
 import lombok.extern.log4j.Log4j2;

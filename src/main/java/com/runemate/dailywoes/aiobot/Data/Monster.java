@@ -1,7 +1,7 @@
-package com.runemate.dailywoes.aiobot.Data.GameData;
+package com.runemate.dailywoes.aiobot.Data;
 
 import com.runemate.dailywoes.Bot;
-import com.runemate.dailywoes.aiobot.Data.SettingsData.AttackStyles.AttackStyles;
+import com.runemate.dailywoes.aiobot.Data.GameData.MonstersData;
 import com.runemate.game.api.hybrid.entities.Npc;
 import com.runemate.game.api.hybrid.location.Area;
 import com.runemate.game.api.hybrid.location.Coordinate;
@@ -9,7 +9,6 @@ import com.runemate.game.api.osrs.local.hud.interfaces.Prayer;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.ArrayList;
 import java.util.Objects;
 
 import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.dusk;
@@ -18,39 +17,43 @@ import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.dusk;
 @Setter
 public class Monster {
 
+    //Data
+    private Npc npc;
     private String name;
-    private String fullName;
     private MonstersData.Monster monster;
+
+    //Positioning
+    private Coordinate currentPos;
+    private Coordinate nextPos;
+    private Area area;
+
+    //Int values
+    private int hp;
+    private int id;
+    private int index;
+    private int length;
+
+    //Tick Tracking
+    private int ticks;
+    private int LOSTicks;//
+    private int deathTicks;//
+    private int ignoreTicks;
+    private int lastLOSTicks;//
+
+    //States
+    private int alternate;
 
     private boolean tag;
     private boolean tagged;
     private boolean ignore;
-
+    private boolean delay;//
+    private boolean LOS;//
+    private boolean stuck;
+    private boolean moving;
+    private boolean frozen;
+    private boolean alive;//
     private boolean riskyMelee;
-
-
-    Npc npc;
-    Coordinate currentPos;
-    Coordinate nextPos;
-    Area area;
-    int ticks;
-    int alternate;
-    boolean delay;//
-    boolean LOS;//
-    boolean stuck;
-    boolean frozen;
-    boolean alive;//
-    //boolean ignore;
-    boolean isMoving;
-    int index;
-    int id;
-    int length;//
-    int LOSTicks;//
-    int deathTicks;//
-    int ignoreTicks;
-    int lastLOSTicks;//
-    Prayer prayerOverride;//
-    int hp;
+    private Prayer prayerOverride;//
 
     public void resetAttackTicks(int animationId) {
         if (this.monster.getAttackIds().contains(animationId)) {
@@ -102,10 +105,19 @@ public class Monster {
     }
 
     public boolean getRiskyMelee(Bot bot){
-        if(this.getName().equals("VORKATH") && Objects.equals(bot.getConfig().DRAGON_STYLE, "RANGE")){
-            return true;
-        }else{
-            return this.monster.isDangerous();
-        }
+        return switch(this.getName()){
+            //TODO FIGHTCAVE MELEE
+            case "TOK_XIL"        -> true;
+            case "KET_ZEK"        -> true;
+            case "JAL_AK"         -> false;
+            case "JAL_IMKOT"      -> false;
+            case "JAL_XIL"        -> true;
+            case "JAL_ZEK"        -> true;
+            case "TZTOK_JAD"      -> true;
+            case "JALTOK_JAD"     -> true;
+            case "VORKATH"        -> Objects.equals(bot.getConfig().DRAGON_STYLE, "RANGE");
+            //case SARACHNIS      -> true;
+            default -> false;
+        };
     }
 }

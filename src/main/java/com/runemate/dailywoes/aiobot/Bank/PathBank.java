@@ -9,6 +9,8 @@ import com.runemate.game.api.script.framework.tree.LeafTask;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import java.util.regex.Pattern;
+
 import static com.runemate.dailywoes.aiobot.Utils.PathingUtils.walkToCoordinate;
 
 @AllArgsConstructor
@@ -18,8 +20,7 @@ public class PathBank extends LeafTask {
 
     @Override
     public void execute() {
-        String action = "Bank";
-        GameObject bank = GameObjects.newQuery().actions(action).results().nearest();
+        GameObject bank = GameObjects.newQuery().names(Pattern.compile("Bank")).actions("Bank", "Use").results().nearest();
         if (bank != null && bank.getPosition() != null && !bank.isVisible()) {
             Coordinate bankTile = Banks.getLoaded().nearest().getPosition();
             if(bankTile != null) walkToCoordinate(bot, bankTile);

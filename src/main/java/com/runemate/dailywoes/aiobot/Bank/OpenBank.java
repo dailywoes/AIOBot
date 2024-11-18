@@ -20,12 +20,11 @@ public class OpenBank extends LeafTask {
 
     @Override
     public void execute() {
-        String action = "Bank";
         Pair<GameObject, Npc> bankOptions = BankUtils.getBankOptions();
         if (bankOptions.getLeft() != null) {
-            interactBank(bot, bankOptions.getLeft(), action);
+            interactBank(bot, bankOptions.getLeft());
         } else if (bankOptions.getRight() != null) {
-            interactBanker(bot, bankOptions.getRight(), action);
+            interactBanker(bot, bankOptions.getRight());
         }
         //TODO Error catch
     }

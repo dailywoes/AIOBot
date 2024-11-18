@@ -35,6 +35,7 @@ import com.runemate.game.api.hybrid.region.Players;
 import com.runemate.game.api.osrs.local.hud.interfaces.OSRSWorldSelect;
 import com.runemate.game.api.osrs.local.hud.interfaces.Prayer;
 import com.runemate.game.api.script.Execution;
+import jakarta.validation.constraints.Null;
 import lombok.extern.log4j.Log4j2;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -301,7 +302,7 @@ public class Utils {
         }
     }
 
-    public static void activateCombat(Bot bot, Npc monster) {
+    public static void activateCombat(Bot bot, Monster monster) {
         activateLog(bot, true, "Turning", "combat");
         bot.getCombatVariables().setTarget(monster);
         bot.getCombatVariables().setCombat(true);
@@ -489,14 +490,18 @@ public class Utils {
         }
     }
 
-    public static void eatFood(String p, String var1) {
+    public static void eatFood(String p) {
         if (Inventory.contains(p)) {
-            log.info("Eating " + var1);
+            log.info("Eating " + p);
             SpriteItem food = Inventory.getItems(p).first();
-            if (food != null) {
-                food.click();
-                //DirectInput.send(MenuAction.forSpriteItem(food, "Eat"));
-                Execution.delay(20, 40);
+            if (food != null && food.getDefinition() != null) {
+                Utils.delay(200, 300);
+                if(food.getDefinition().getInventoryActions().contains("Eat")){
+                    DirectInput.send(MenuAction.forSpriteItem(food, "Eat"));
+                }else{
+
+                }
+                Utils.delay(200, 300);
             }
         }
     }
@@ -524,16 +529,16 @@ public class Utils {
 
     public static boolean checkPotion(Bot bot, BooleanSupplier condition, boolean required, boolean necessary, String p, String action) {
         if (p.isEmpty()) return false;
-        log.info("Checking if we have " + p + ".");
         String name = ItemsData.getItem(p).getFullName();
         if(name.contains("Divine") && Skill.CONSTITUTION.getCurrentLevel() + 30 <= Skill.CONSTITUTION.getBaseLevel()) return false;
+        log.info("Checking if we have {}.", name);
         if (bot.getBankVariables().getPotions().contains(p)) {
             if (condition.getAsBoolean()) {
                 if (!havePotion(name) && required) {
-                    log.info("Run out of " + name + ", banking immediately.");
+                    log.info("Run out of {}, banking immediately.", name);
                     bankTask(bot);
                 } if (!havePotion(name) && necessary) {
-                    log.info("Run out of " + name + ", banking on next kill.");
+                    log.info("Run out of {}, banking on next kill.", name);
                     bot.getCombatVariables().setBankSupplies(true);
                 } else {
                     log.info("Drinking " + name + ".");
@@ -760,8 +765,13 @@ public class Utils {
                     GrandExchange.Item geItem = null;
                     //TODO Special case for coins
                     //TODO Special case list that are weird, 13474 (big bones?), 995 (coins?),
-                    if(item.getId() == 13474) log.info("Weird item: " + item.getDefinition().getName());
-                    if(item.getId() != 995 && item.getId() != 13474) geItem = GrandExchange.lookup(item.getId());
+                    if(item.getId() == 13501) log.info("Weird item: " + item.getDefinition().getName());
+                    try{
+                        if(item.getId() != 995 && item.getId() != 13474) geItem = GrandExchange.lookup(item.getId());
+                    }catch(Exception e){
+                        log.info("Weird item: " + item.getDefinition().getName());
+                        return 0;
+                    }
                     if (geItem == null) {
                         return Integer.MAX_VALUE; //this is for untradables you can instead grab the itemdefinition and use alch price
                     }
@@ -775,24 +785,25 @@ public class Utils {
         return false;
     }
 
-    public static boolean isItemWorthPickingUp(Bot bot, GroundItem item) {
-        ItemDefinition iDef = item.getDefinition();
+    public static boolean isItemWorthPickingUp(Bot bot, GroundItem groundItem) {
+        ItemDefinition iDef = groundItem.getDefinition();
         if (iDef == null) return false;
-        if (!ItemsData.getItem(convertName(iDef.getName())).isIgnore()) {
-            if (!ItemsData.getItem(convertName(iDef.getName())).isValue() && iDef.isNoted()) {
-                bot.getCombatVariables().setLoot(item);
-                return true;
-            } else if (!ItemsData.getItem(convertName(iDef.getName())).isValue() && (ItemsData.getItem(convertName(iDef.getName())).isRune() || ItemsData.getItem(convertName(iDef.getName())).isAmmunition())) {
-                bot.getCombatVariables().setLoot(item);
-                return true;
-            } else if (!ItemsData.getItem(convertName(iDef.getName())).isValue() && ItemsData.getItem(convertName(iDef.getName())).isAlchable()) {
-                bot.getCombatVariables().setLoot(item);
-                return true;
-            } else if (ItemsData.getItem(convertName(iDef.getName())).isValue()) {
-                bot.getCombatVariables().setLoot(item);
-                return true;
-            }
-        }
+        try{
+            ItemsData.Item item = ItemsData.getItem(convertName(iDef.getName()));
+
+            if (item.isIgnore())    return false;
+            if (item.isValue())     return ItemIsWorthPickingUp(bot, groundItem);
+            if (item.isRune())      return ItemIsWorthPickingUp(bot, groundItem);
+            if (iDef.isNoted())     return ItemIsWorthPickingUp(bot, groundItem);
+            if (item.isAlchable())  return ItemIsWorthPickingUp(bot, groundItem);
+            if (item.isAmmunition())return ItemIsWorthPickingUp(bot, groundItem);
+
+        }catch (NullPointerException ignored) {}
         return false;
+    }
+
+    public static boolean ItemIsWorthPickingUp(Bot bot, GroundItem item) {
+        bot.getCombatVariables().setLoot(item);
+        return true;
     }
 }
