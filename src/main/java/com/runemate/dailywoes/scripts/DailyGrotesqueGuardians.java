@@ -3,11 +3,14 @@ package com.runemate.dailywoes.scripts;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Data.*;
 import com.runemate.dailywoes.aiobot.Data.Variables.*;
+import com.runemate.dailywoes.aiobot.Utils.RenderTarget;
 import com.runemate.game.api.script.framework.listeners.events.MenuInteractionEvent;
 import com.runemate.game.api.script.framework.tree.TreeTask;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.log4j.Log4j2;
+
+import java.util.Collection;
 
 @Getter
 @Setter
@@ -40,6 +43,7 @@ public class DailyGrotesqueGuardians extends Bot {
         this.getEventDispatcher().addListener(getCombatListener());
         this.getEventDispatcher().addListener(getCannonListener());
         this.getEventDispatcher().addListener(getThrallListener());
+        this.getEventDispatcher().addListener(getDebugListener());
         this.getEventDispatcher().addListener(getStuckListener());
         this.getEventDispatcher().addListener(getRunListener());
     }
@@ -53,6 +57,7 @@ public class DailyGrotesqueGuardians extends Bot {
         this.getEventDispatcher().removeListener(getCannonListener());
         this.getEventDispatcher().removeListener(getThrallListener());
         this.getEventDispatcher().removeListener(getStuckListener());
+        this.getEventDispatcher().removeListener(getDebugListener());
         this.getEventDispatcher().removeListener(getRunListener());
     }
 
@@ -231,5 +236,15 @@ public class DailyGrotesqueGuardians extends Bot {
     @Override
     public void onInteraction(MenuInteractionEvent event) {
 
+    }
+
+    @Override
+    public Collection<RenderTarget> renderables() {
+        return super.renderables();
+    }
+
+    @Override
+    public Collection<String> texts() {
+        return super.texts();
     }
 }

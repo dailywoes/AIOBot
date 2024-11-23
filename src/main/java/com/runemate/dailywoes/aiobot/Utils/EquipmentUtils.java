@@ -15,10 +15,8 @@ import com.runemate.game.api.hybrid.local.hud.interfaces.Inventory;
 import com.runemate.game.api.hybrid.local.hud.interfaces.SpriteItem;
 import lombok.extern.log4j.Log4j2;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
+import java.util.stream.Stream;
 
 import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.getEquipmentByStyle;
 import static com.runemate.dailywoes.aiobot.Utils.SlayerUtils.bankTask;
@@ -42,203 +40,252 @@ public class EquipmentUtils {
     }
 
     public static boolean doWeNeedToChangeEquipment(Bot bot, boolean singleItemEquip) {
-        ArrayList<Integer> indexes = checkEquipment(bot, bot.getCombatVariables().getEquipment());
-        //log.info("Indexes to change are: " + indexes);
-        if (indexes.size() != 0) {
-            for (int index : indexes) {
-                if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return false;
-                //if (index != 0) delay(50, 50);
-                //log.info("equipment is: " + bot.getCombatVariables().getEquipment());
-                String item = bot.getCombatVariables().getEquipment().get(index);
-                try {
-                    if (ItemsData.getItem(item).hasVariants()) {
-                        log.info("Item " + item + " has versions");
-                        for (String i : ItemsData.getItem(item).getVariantNames()) {
-                            if (checkInventory(i)) {
-                                if(!equipItem(bot, i, true)){
-                                    return false;
-                                }
-                                //equipItem(bot, i, DI);
-                                break;
-                            }
-                        }
-                    } else {
-                        if (!equipItem(bot, ItemsData.getItem(item).getFullName(), true)) {
-                        //if (!equipItem(bot, Items.valueOf(item).getFullName(), DI)) {
-                            return false;
-                        }
-                    }
-                } catch (IllegalArgumentException e) {
-                    log.info("case 3");
-                    logItemException(bot, e);
-                }
-                if(singleItemEquip) return true;
-            }
+        ArrayList<Integer> itemIndexesToChange = getMissingEquipment(bot, bot.getCombatVariables().getEquipment());
+        if (itemIndexesToChange.isEmpty()) return true;
+
+        return handleEquipmentChanges(bot, itemIndexesToChange, singleItemEquip);
+    }
+
+    private static boolean handleEquipmentChanges(Bot bot, ArrayList<Integer> indexes, boolean singleItemEquip) {
+        for (int index : indexes) {
+            if (bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return false;
+            String itemToEquip = bot.getCombatVariables().getEquipment().get(index);
+
+            if (!equipItemOrVariant(bot, itemToEquip)) return false;
+            if (singleItemEquip) return true;
         }
         return true;
+    }
+
+    private static boolean isEquipmentMissing(String itemName) {
+        ItemsData.Item item = ItemsData.getItem(itemName);
+        log.info("Checking if we have item: {}", itemName);
+
+        if (item.hasVariants()) {
+            log.info("Item has variants");
+            return !hasAnyVariantEquipped(item);
+        }
+
+        return !Equipment.contains(item.getFullName());
+    }
+
+    public static boolean equipItemOrVariant(Bot bot, String itemName) {
+        ItemsData.Item item = ItemsData.getItem(itemName);
+        log.info("Attempting to equip item: {}", itemName);
+
+        if (item.hasVariants()) {
+            log.info("Item has variants");
+            return equipFirstAvailableVariant(bot, item);
+        }
+
+        return equipItem(bot, item.getFullName(), true);
+    }
+
+
+    private static boolean equipFirstAvailableVariant(Bot bot, ItemsData.Item item) {
+        log.info("Item {} has versions", item);
+
+        for (String variant : item.getVariantNames()) {
+            if (Inventory.contains(variant)) return equipItem(bot, variant, true);
+        }
+
+        log.info("Couldn't find a variant for {}", item);
+        return false;
     }
 
     public static boolean checkForIllegalEquipmentItems(Bot bot) throws NullPointerException {
-        boolean[] es = bot.equipSettings();
-        for(int x = 0; x < es.length; x++){
-            if(x == 0 && es[0]) return checkIllegalEquipment(bot, new ArrayList<>(List.of(bot.getConfig().getMELEE_EQUIPMENT())));
-            if(x == 1 && es[1]) return checkIllegalEquipment(bot, new ArrayList<>(List.of(bot.getConfig().getRANGE_EQUIPMENT())));
-            if(x == 2 && es[2]) return checkIllegalEquipment(bot, new ArrayList<>(List.of(bot.getConfig().getMAGIC_EQUIPMENT())));
+        boolean[] equipmentSettings = bot.equipSettings();
+        Map<Integer, ArrayList<String>> equipmentConfigs = createEquipmentConfigMap(bot);
 
-            if(x == 3 && es[3]) return checkIllegalEquipment(bot, new ArrayList<>(List.of(bot.getConfig().getKALPHITE_EQUIPMENT())));
-            if(x == 4 && es[4]) return checkIllegalEquipment(bot, new ArrayList<>(List.of(bot.getConfig().getKALPHITE_QUEEN_P1_EQUIPMENT())));
-            if(x == 5 && es[5]) return checkIllegalEquipment(bot, new ArrayList<>(List.of(bot.getConfig().getKALPHITE_QUEEN_P2_EQUIPMENT())));
+        for (int index = 0; index < equipmentSettings.length; index++) {
+            if (!equipmentSettings[index]) {
+                continue;
+            }
 
-            if(x == 6 && es[6]) return checkIllegalEquipment(bot, new ArrayList<>(List.of(bot.getConfig().getDRAGON_EQUIPMENT())));
-
-            if(x == 7 && es[7]) return checkIllegalEquipment(bot, new ArrayList<>(List.of(bot.getConfig().getDAGANNOTH_SUPREME_EQUIPMENT())));
-            if(x == 8 && es[8]) return checkIllegalEquipment(bot, new ArrayList<>(List.of(bot.getConfig().getDAGANNOTH_PRIME_EQUIPMENT())));
-            if(x == 9 && es[9]) return checkIllegalEquipment(bot, new ArrayList<>(List.of(bot.getConfig().getDAGANNOTH_REX_EQUIPMENT())));
-
-            if(x == 10 && es[10]) return checkIllegalEquipment(bot, new ArrayList<>(List.of(bot.getConfig().getDUSK_EQUIPMENT())));
-            if(x == 11 && es[11]) return checkIllegalEquipment(bot, new ArrayList<>(List.of(bot.getConfig().getDAWN_EQUIPMENT())));
-
-            if(x == 12 && es[12]) return checkIllegalEquipment(bot, new ArrayList<>(List.of(bot.getConfig().getVORKATH_EQUIPMENT())));
-            if(x == 13 && es[13]) return checkIllegalEquipment(bot, new ArrayList<>(List.of(bot.getConfig().getKRAKEN_EQUIPMENT())));
-            if(x == 14 && es[14]) return checkIllegalEquipment(bot, new ArrayList<>(List.of(bot.getConfig().getCERBERUS_EQUIPMENT())));
-            if(x == 15 && es[15]) return checkIllegalEquipment(bot, new ArrayList<>(List.of(bot.getConfig().getTHERMY_EQUIPMENT())));
-            if(x == 16 && es[16]) return checkIllegalEquipment(bot, new ArrayList<>(List.of(bot.getConfig().getHYDRA_EQUIPMENT())));
-
-            if(x == 17 && es[17]) return checkIllegalEquipment(bot, new ArrayList<>(List.of(bot.getConfig().getFIGHT_CAVES_EQUIPMENT())));
-
-            if(x == 18 && es[18]) return checkIllegalEquipment(bot, new ArrayList<>(List.of(bot.getConfig().getINFERNO_EQUIPMENT())));
-            if(x == 19 && es[19]) return checkIllegalEquipment(bot, new ArrayList<>(List.of(bot.getConfig().getNIBBLER_FREEZE_EQUIPMENT())));
-            if(x == 21 && es[21]) return checkIllegalEquipment(bot, new ArrayList<>(List.of(bot.getConfig().getTEKTON_EQUIPMENT())));
+            ArrayList<String> equipment = equipmentConfigs.get(index);
+            if (equipment != null && !checkIllegalEquipment(bot, equipment)) {
+                return false;
+            }
         }
+
         return true;
     }
 
+    private static Map<Integer, ArrayList<String>> createEquipmentConfigMap(Bot bot) {
+        Map<Integer, ArrayList<String>> configs = new HashMap<>();
+
+        configs.put(0, new ArrayList<>(List.of(bot.getConfig().getMELEE_EQUIPMENT())));
+        configs.put(1, new ArrayList<>(List.of(bot.getConfig().getRANGE_EQUIPMENT())));
+        configs.put(2, new ArrayList<>(List.of(bot.getConfig().getMAGIC_EQUIPMENT())));
+
+        configs.put(3, new ArrayList<>(List.of(bot.getConfig().getKALPHITE_EQUIPMENT())));
+        configs.put(4, new ArrayList<>(List.of(bot.getConfig().getKALPHITE_QUEEN_P1_EQUIPMENT())));
+        configs.put(5, new ArrayList<>(List.of(bot.getConfig().getKALPHITE_QUEEN_P2_EQUIPMENT())));
+
+        configs.put(6, new ArrayList<>(List.of(bot.getConfig().getDRAGON_EQUIPMENT())));
+
+        configs.put(7, new ArrayList<>(List.of(bot.getConfig().getDAGANNOTH_SUPREME_EQUIPMENT())));
+        configs.put(8, new ArrayList<>(List.of(bot.getConfig().getDAGANNOTH_PRIME_EQUIPMENT())));
+        configs.put(9, new ArrayList<>(List.of(bot.getConfig().getDAGANNOTH_REX_EQUIPMENT())));
+
+        configs.put(10, new ArrayList<>(List.of(bot.getConfig().getDUSK_EQUIPMENT())));
+        configs.put(11, new ArrayList<>(List.of(bot.getConfig().getDAWN_EQUIPMENT())));
+
+        configs.put(12, new ArrayList<>(List.of(bot.getConfig().getVORKATH_EQUIPMENT())));
+        configs.put(13, new ArrayList<>(List.of(bot.getConfig().getKRAKEN_EQUIPMENT())));
+        configs.put(14, new ArrayList<>(List.of(bot.getConfig().getCERBERUS_EQUIPMENT())));
+        configs.put(15, new ArrayList<>(List.of(bot.getConfig().getTHERMY_EQUIPMENT())));
+        configs.put(16, new ArrayList<>(List.of(bot.getConfig().getHYDRA_EQUIPMENT())));
+
+        configs.put(17, new ArrayList<>(List.of(bot.getConfig().getFIGHT_CAVES_EQUIPMENT())));
+
+        configs.put(18, new ArrayList<>(List.of(bot.getConfig().getINFERNO_EQUIPMENT())));
+        configs.put(19, new ArrayList<>(List.of(bot.getConfig().getNIBBLER_FREEZE_EQUIPMENT())));
+        configs.put(21, new ArrayList<>(List.of(bot.getConfig().getTEKTON_EQUIPMENT())));
+
+        return configs;
+    }
+
     public static boolean checkIllegalEquipment(Bot bot, ArrayList<String> equipment) {
-        //log.info("Check equipment items: " + equipment);
-        ArrayList<Integer> indexes = new ArrayList<>();
-        for (String i : equipment) {
+        for (String itemName : equipment) {
+            if (itemName.isEmpty()) continue;
+
             try {
-                if (!i.equals("")) {
-                    if (ItemsData.getItem(i).hasVariants()) {
-                        boolean flag = false;
-                        for (String s : ItemsData.getItem(i).getVariantNames()) {
-                            if (Equipment.contains(s)) {
-                                flag = true;
-                                break;
-                            }
-                        }
-                        if (!flag) {
-                            //log.info("equipment missing is: " + i);
-                            indexes.add(equipment.indexOf(i));
-                        }
-                    } else {
-                        if (!Equipment.contains(ItemsData.getItem(i).getFullName())) {
-                            //log.info("equipment missing is: " + i);
-                            indexes.add(equipment.indexOf(i));
-                        }
-                    }
-                }
+                if (isItemIllegal(itemName)) return false;
             } catch (IllegalArgumentException e) {
-                String[] invalidItemTrace = String.valueOf(e).split("\\.");
-                log.info("Illegal item not supported: " + invalidItemTrace[invalidItemTrace.length - 1] + ", try using something different.");
-                ClientUI.showAlert(ClientUI.AlertLevel.WARN, "Error: Illegal item not supported: " + invalidItemTrace[invalidItemTrace.length - 1] + ", try using something different.");
-                bot.getSlayerVariables().setState(SlayerStates.SLAYING_SETUP);
-                Objects.requireNonNull(Environment.getBot()).pause();
+                handleIllegalItem(bot, e);
                 return false;
             }
         }
         return true;
     }
 
-    public static ArrayList<Integer> checkEquipment(Bot bot, ArrayList<String> equipment) {
-        log.info("Check equipment items: " + equipment);
-        ArrayList<Integer> indexes = new ArrayList<>();
-        for (String i : equipment) {
-            try {
-                if (!i.isEmpty()) {
-                    log.info("Item is: " + i);
-                    if (ItemsData.getItem(i).hasVariants()) {
-                        boolean flag = false;
-                        for (String s : ItemsData.getItem(i).getVariantNames()) {
-                            log.info("Item is: " + s);
-                            if (Equipment.contains(s)) {
-                                flag = true;
-                                break;
-                            }
-                        }
-                        if (!flag) {
-                            //log.info("equipment missing is: " + i);
-                            indexes.add(equipment.indexOf(i));
-                        }
-                    } else {
-                        if (!Equipment.contains(ItemsData.getItem(i).getFullName())) {
-                            //log.info("equipment missing is: " + i);
-                            indexes.add(equipment.indexOf(i));
-                        }
-                    }
-                }
-            } catch (IllegalArgumentException e) {
-                log.info("case 2");
-                logItemException(bot, e);
-            }
-        }
-        return indexes;
+
+    private static boolean hasAnyVariantEquipped(ItemsData.Item item) {
+        return Stream.of(item.getVariantNames()).anyMatch(Equipment::contains);
     }
 
-    public static boolean equipItem(Bot bot, String i, boolean DI) {
-        if(Equipment.contains(i)) return true;
-        //log.info("Attempting to find: " + i);
-        SpriteItem item = Inventory.newQuery().names(i).results().first();
-        if (item != null) {
-            if (!Bank.isOpen()) {
-                //log.info("Attempting to equip: " + i);
-                ItemDefinition iDef = item.getDefinition();
-                if (iDef != null) {
-                    if(iDef.getEquipmentSlot() == Equipment.Slot.WEAPON){
-                        SpriteItem worn = Equipment.getItemIn(iDef.getEquipmentSlot());
-                        if (worn != null && worn.getDefinition() != null && !worn.getDefinition().isTwoHanded()) {
-                            if (iDef.isTwoHanded() && Inventory.isFull()) {
-                                String p = ItemsData.getItem(bot.getBankVariables().getHealing()).getFullName();
-                                dropFood(bot, p, p);
-                            }
-                        }
-                    }
-                }
+    private static boolean hasAnyVariantInInventory(ItemsData.Item item) {
+        return Stream.of(item.getVariantNames()).anyMatch(Inventory::contains);
+    }
+
+    private static String getAnyVariantInInventory(ItemsData.Item item) {
+        return Stream.of(item.getVariantNames()).filter(Inventory::contains).findFirst().orElse(null);
+    }
+
+    private static void handleIllegalItem(Bot bot, IllegalArgumentException e) {
+        String[] invalidItemTrace = String.valueOf(e).split("\\.");
+        String invalidItem = invalidItemTrace[invalidItemTrace.length - 1];
+        String errorMessage = "Illegal item not supported: " + invalidItem + ", try using something different.";
+
+        log.info(errorMessage);
+        ClientUI.showAlert(ClientUI.AlertLevel.WARN, "Error: " + errorMessage);
+        bot.getSlayerVariables().setState(SlayerStates.SLAYING_SETUP);
+        Objects.requireNonNull(Environment.getBot()).pause();
+    }
+
+    public static boolean checkIfWeHaveEquipment(Bot bot, ArrayList<String> equipment) {
+        log.info("Check equipment items: " + equipment);
+        if (equipment.isEmpty()) return true;
+
+        for (String itemName : equipment) {
+            if (itemName.isEmpty()) continue;
+
+            if (isEquipmentMissing(itemName)) {
+                return false;
             }
-            for(int x = 0; x < 5; x++){
-                if(Inventory.contains(i)){
-                    if(DI){
-                        if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return false;
-                        bot.getCombatVariables().setDICounter(bot.getCombatVariables().getDIEquipment() + 1);
-                        bot.getCombatVariables().setDICounter(bot.getCombatVariables().getDICounter() + 1);
-                        DirectInput.send(MenuAction.forSpriteItem(item, Inventory.EQUIP_ACTIONS));
-                    }else{
-                        item.click();
-                    }
-                }
-                delayWhileInInventory(25, 150, i);
-            }
-            return true;
-        } else {
-            if(convertName(i).equals("DRAMEN_STAFF")){
-                bankTask(bot);
-            }else if(convertName(i).equals("LUNAR_STAFF")){
-                bankTask(bot);
-            }
-            return false;
         }
+
+        return true;
+    }
+
+    public static ArrayList<Integer> getMissingEquipment(Bot bot, ArrayList<String> equipment) {
+        log.info("Check equipment items: " + equipment);
+        ArrayList<Integer> missingIndexes = new ArrayList<>();
+        if (equipment.isEmpty()) return missingIndexes;
+
+        for (String itemName : equipment) {
+            if (itemName.isEmpty()) continue;
+
+            if (isEquipmentMissing(itemName)) {
+                missingIndexes.add(equipment.indexOf(itemName));
+            }
+        }
+
+        return missingIndexes;
+    }
+
+    private static boolean isItemIllegal(String itemName) {
+        ItemsData.Item item = ItemsData.getItem(itemName);
+        return item == null;
+    }
+
+    public static boolean equipItem(Bot bot, String itemName, boolean useDI) {
+        if (Equipment.contains(itemName)) return true;
+
+
+        SpriteItem item = Inventory.newQuery().names(itemName).results().first();
+        if (item == null) return handleMissingItem(bot, itemName);
+
+        if (!Bank.isOpen()) handleTwoHandedWeapon(bot, item);
+
+        return attemptEquip(bot, item, itemName, useDI);
+    }
+
+    private static boolean handleMissingItem(Bot bot, String itemName) {
+        if (convertName(itemName).equals("DRAMEN_STAFF") ||
+                convertName(itemName).equals("LUNAR_STAFF")) {
+            bankTask(bot);
+        }
+        return false;
+    }
+
+    private static void handleTwoHandedWeapon(Bot bot, SpriteItem item) {
+        ItemDefinition itemDef = item.getDefinition();
+        if (itemDef == null || itemDef.getEquipmentSlot() != Equipment.Slot.WEAPON) {
+            return;
+        }
+
+        SpriteItem currentWeapon = Equipment.getItemIn(itemDef.getEquipmentSlot());
+        if (currentWeapon == null || currentWeapon.getDefinition() == null ||
+                currentWeapon.getDefinition().isTwoHanded()) {
+            return;
+        }
+
+        if (itemDef.isTwoHanded() && Inventory.isFull()) {
+            String foodName = ItemsData.getItem(bot.getBankVariables().getHealing()).getFullName();
+            dropFood(bot, foodName, foodName);
+        }
+    }
+
+    private static boolean attemptEquip(Bot bot, SpriteItem item, String itemName, boolean useDI) {
+        for (int attempt = 0; attempt < 5; attempt++) {
+            if (!Inventory.contains(itemName)) continue;
+
+            if (useDI) {
+                if (bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) {
+                    return false;
+                }
+                bot.getCombatVariables().setDICounter(bot.getCombatVariables().getDIEquipment() + 1);
+                bot.getCombatVariables().setDICounter(bot.getCombatVariables().getDICounter() + 1);
+                DirectInput.send(MenuAction.forSpriteItem(item, Inventory.EQUIP_ACTIONS));
+            } else {
+                item.click();
+            }
+
+            if(Bank.isOpen()) delayWhileInInventory(150, 300, itemName);
+            else delayWhileInInventory(25, 150, itemName);
+        }
+        return true;
     }
 
     public static boolean itemOrEquipment(String i) {
-        if (Objects.equals(i, "Rock hammer")) {
-            return false;
-        }
+        if (Objects.equals(i, "Rock hammer")) return false;
+
         ItemDefinition item = ItemDefinition.get(getItemID(i));
-        if (item != null) {
-            return item.isEquipable();
-        } else {
-            return false;
-        }
+        if (item != null) return item.isEquipable();
+
+        return false;
     }
 
     public static String[] getEquipment(List<SpriteItem> equipmentLoadout) {
@@ -258,6 +305,10 @@ public class EquipmentUtils {
         return equipment;
     }
 
+
+
+
+
     public static int[] getEquipmentIDs(List<SpriteItem> equipmentLoadout) {
         int count = 0;
         int[] equipmentIDs = new int[11];
@@ -272,34 +323,30 @@ public class EquipmentUtils {
     }
 
     public static void replaceEquipment(Bot bot) {
+        String replacementItem = bot.getSlayerVariables().getTask().getItem();
         String[] equipment = getEquipmentByStyle(bot).clone();
-        String item = bot.getSlayerVariables().getTask().getItem();
+
+        if (Arrays.asList(equipment).contains(replacementItem)) return;
         try {
-            if (!Arrays.asList(equipment).contains(item)) {
-                ItemDefinition itemDef = ItemDefinition.get(getItemID(ItemsData.getItem(item).getFullName()));
-                //log.info("Equipment is: " + Arrays.toString(equipment));
-                if (itemDef != null) {
-                    for (String i : equipment) {
-                        ItemDefinition iDef = ItemDefinition.get(getItemID(ItemsData.getItem(i).getFullName()));
-                        if (iDef != null) {
-                            if (itemDef.getEquipmentSlot() == iDef.getEquipmentSlot()) {
-                                String current = convertName(iDef.getName());
-                                log.info("Current is: " + current);
-                                String replacement = convertName(itemDef.getName());
-                                log.info("Replacement is: " + replacement);
-                                int index = Arrays.asList(equipment).indexOf(current);
-                                log.info("Index is: " + index);
-                                if (index != -1) {
-                                    equipment[index] = replacement;
-                                }
-                                log.info("Equipment is now: " + Arrays.toString(equipment));
-                                break;
-                            }
-                        }
-                    }
+            ItemDefinition replacementItemDef = ItemDefinition.get(getItemID(ItemsData.getItem(replacementItem).getFullName()));
+            if (replacementItemDef == null) return;
+
+            for (String equipmentItem : equipment) {
+                ItemDefinition equipmentItemDef = ItemDefinition.get(getItemID(ItemsData.getItem(equipmentItem).getFullName()));
+                if (equipmentItemDef == null) return;
+
+                if (replacementItemDef.getEquipmentSlot() == equipmentItemDef.getEquipmentSlot()) {
+                    String replacement = convertName(replacementItemDef.getName());
+                    String current = convertName(equipmentItemDef.getName());
+                    log.info("Replacement is: {}", replacement);
+                    log.info("Current is: {}", current);
+
+                    int index = Arrays.asList(equipment).indexOf(current);
+                    if (index != -1) equipment[index] = replacement;
+
+                    log.info("Equipment is now: {}", Arrays.toString(equipment));
+                    break;
                 }
-            } else {
-                log.info("Equipment doesn't need replacing");
             }
         } catch (IllegalArgumentException e) {
             log.info("Case 1");
@@ -310,22 +357,38 @@ public class EquipmentUtils {
     }
 
     public static boolean isAxeInInventory() {
-        if ((Skill.WOODCUTTING.getBaseLevel() >= 71) && (Inventory.contains("Crystal axe"))) {
-            return true;
-        } else if ((Skill.WOODCUTTING.getBaseLevel() >= 61) && (Inventory.contains("Dragon axe"))) {
-            return true;
-        } else if ((Skill.WOODCUTTING.getBaseLevel() >= 41) && (Inventory.contains("Rune axe"))) {
-            return true;
-        } else if ((Skill.WOODCUTTING.getBaseLevel() >= 31) && (Inventory.contains("Adamant axe"))) {
-            return true;
-        } else if ((Skill.WOODCUTTING.getBaseLevel() >= 21) && (Inventory.contains("Mithril axe"))) {
-            return true;
-        } else if ((Skill.WOODCUTTING.getBaseLevel() >= 11) && (Inventory.contains("Black axe"))) {
-            return true;
-        } else if ((Skill.WOODCUTTING.getBaseLevel() >= 6) && (Inventory.contains("Steel axe"))) {
-            return true;
-        } else if ((Skill.WOODCUTTING.getBaseLevel() >= 1) && (Inventory.contains("Iron axe"))) {
-            return true;
-        } else return (Skill.WOODCUTTING.getBaseLevel() >= 1) && (Inventory.contains("Bronze axe"));
+        int woodcuttingLevel = Skill.WOODCUTTING.getBaseLevel();
+
+        return checkAxeTier(woodcuttingLevel);
+    }
+
+    public static boolean isPickaxeInInventory() {
+        int miningLevel = Skill.MINING.getBaseLevel();
+
+        return checkPickaxeTier(miningLevel);
+    }
+
+    private static boolean checkAxeTier(int level) {
+        if (level >= 71 && Inventory.contains("Crystal axe")) return true;
+        if (level >= 61 && Inventory.contains("Dragon axe")) return true;
+        if (level >= 41 && Inventory.contains("Rune axe")) return true;
+        if (level >= 31 && Inventory.contains("Adamant axe")) return true;
+        if (level >= 21 && Inventory.contains("Mithril axe")) return true;
+        if (level >= 11 && Inventory.contains("Black axe")) return true;
+        if (level >= 6  && Inventory.contains("Steel axe")) return true;
+        if (level >= 1  && Inventory.contains("Iron axe")) return true;
+        return level >= 1 && Inventory.contains("Bronze axe");
+    }
+
+    private static boolean checkPickaxeTier(int level) {
+        if (level >= 71 && Inventory.contains("Crystal pickaxe")) return true;
+        if (level >= 61 && Inventory.contains("Dragon pickaxe")) return true;
+        if (level >= 41 && Inventory.contains("Rune pickaxe")) return true;
+        if (level >= 31 && Inventory.contains("Adamant pickaxe")) return true;
+        if (level >= 21 && Inventory.contains("Mithril pickaxe")) return true;
+        if (level >= 11 && Inventory.contains("Black pickaxe")) return true;
+        if (level >= 6  && Inventory.contains("Steel pickaxe")) return true;
+        if (level >= 1  && Inventory.contains("Iron pickaxe")) return true;
+        return level >= 1 && Inventory.contains("Bronze pickaxe");
     }
 }

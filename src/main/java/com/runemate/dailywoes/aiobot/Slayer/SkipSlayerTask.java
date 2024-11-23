@@ -64,7 +64,8 @@ public class SkipSlayerTask extends LeafTask {
         }
         log.info("Unable to find " + npcName);
         retry(bot, "Unable to find " + npcName);
-        SlayerUtils.completeTask(bot);
+        SlayerUtils.bankTask(bot);
+        //SlayerUtils.completeTask(bot);
         delayWhileNotIdle(450, 500);
     }
 }

@@ -28,6 +28,7 @@ public class AttackNearest extends LeafTask {
 
         List<Monster> monsters = CombatUtils.getAvailableMonstersTargetingNobody(bot);
         monsters = CombatUtils.getNearbySlayerMonsters(bot, monsters);
+        monsters = CombatUtils.getReachableMonsters(bot, monsters);
         monster = CombatUtils.findNearestMonster(player, monsters);
 
         if (monster != null) {

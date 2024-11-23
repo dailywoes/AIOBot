@@ -11,8 +11,8 @@ import com.runemate.game.api.script.framework.listeners.events.EngineEvent;
 import lombok.extern.log4j.Log4j2;
 
 import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.getEnergyPotion;
-import static com.runemate.dailywoes.aiobot.Utils.Utils.drinkPotion;
-import static com.runemate.dailywoes.aiobot.Utils.Utils.havePotion;
+import static com.runemate.dailywoes.aiobot.Utils.ItemUtils.drinkPotion;
+import static com.runemate.dailywoes.aiobot.Utils.ItemUtils.havePotion;
 
 @Log4j2
 public class RunListener implements EngineListener {

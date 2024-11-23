@@ -1,6 +1,9 @@
 package com.runemate.dailywoes.aiobot.Listeners;
 
 import com.runemate.dailywoes.Bot;
+import com.runemate.dailywoes.aiobot.Data.GameData.MonstersData;
+import com.runemate.dailywoes.aiobot.Data.Monster;
+import com.runemate.dailywoes.aiobot.Utils.CombatUtils;
 import com.runemate.game.api.hybrid.Environment;
 import com.runemate.game.api.hybrid.entities.Player;
 import com.runemate.game.api.hybrid.location.Area;
@@ -12,6 +15,8 @@ import com.runemate.game.api.script.framework.listeners.EngineListener;
 import com.runemate.game.api.script.framework.listeners.events.EngineEvent;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.*;
 
@@ -41,7 +46,25 @@ public class DangerListener implements EngineListener {
                         }
                     }
                     if (dangerRadius != null) {
-                        //TODO redo this
+                        Monster monster;
+
+                        List<Monster> monsters = CombatUtils.getAvailableMonstersTargetingNobody(bot);
+                        monster = CombatUtils.findNearestMonster(player, monsters);
+
+                        if (dangerRadius.contains(monster.getCurrentPos())) {
+                            setPrayers(new ArrayList<>(Collections.singleton(monster.getMonster().getPrayerStyle(bot, 0))));
+                            return;
+                        }
+
+//                        for(Monster moonster : monsters) {
+//                            if (moonster.getMonster().isAggressive()) {
+//                                if (dangerRadius.contains(moonster.getCurrentPos())) {
+//                                    setPrayers(new ArrayList<>(Collections.singleton(moonster.getMonster().getPrayerStyle(bot, 0))));
+//                                    return;
+//                                }
+//                            }
+//                        }
+//                        //TODO redo this
 //                        for (MonstersData monster : MonstersData.values()) {
 //                            int[] levels = IntStream.range((player.getCombatLevel() / 2), 500).toArray();
 //                            if (Npcs.newQuery().names(Pattern.compile(monster.getFullName())).within(dangerRadius).levels(levels).results().size() != 0) {

@@ -31,13 +31,13 @@ public class IsThereMonsters extends BranchTask {
 
     @Override
     public TreeTask successTask() {
-        //log.info("There are monsters.");
+        log.info("There are monsters.");
         return new IsThereAvoidableAttack(bot, player);
     }
 
     @Override
     public TreeTask failureTask() {
-        //log.info("There are no monsters.");
+        log.info("There are no monsters.");
         if (bot.getCombatVariables().isPrefight()) {
             log.info("Checking if there's loot before starting fight.");
             return new IsThereBossLoot(bot, player);

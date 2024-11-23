@@ -32,6 +32,7 @@ public class CanWeAlchAnything extends BranchTask {
             ItemDefinition iDef = i.getDefinition();
             if (iDef != null) {
                 if (ItemsData.getItem(convertName(iDef.getName())).isAlchable()) {
+                    log.info("We can alch " + iDef.getName());
                     if (Objects.equals(bot.getSlayerVariables().getTask().getSpell(), "HIGH_ALCHEMY")) {
                         if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD - 1) return false;
                         DirectInput.send(getAlchSpell());

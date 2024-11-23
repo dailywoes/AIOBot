@@ -7,17 +7,20 @@ import com.runemate.game.api.hybrid.Scene;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.GroundItem;
 import com.runemate.game.api.hybrid.entities.Npc;
+import com.runemate.game.api.hybrid.entities.Projectile;
 import com.runemate.game.api.hybrid.local.Spell;
 import com.runemate.game.api.hybrid.location.Area;
 import com.runemate.game.api.hybrid.location.Coordinate;
 import com.runemate.game.api.hybrid.region.Players;
 import com.runemate.game.api.hybrid.util.collections.Pair;
+import com.runemate.game.api.script.framework.listeners.events.ProjectileLaunchEvent;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.log4j.Log4j2;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Stack;
 
 @Getter
 @Setter
@@ -93,7 +96,7 @@ public class CombatVariables {
     private int brewCount = 0;
     private boolean restore = false;
 
-    private AttackStyles style = AttackStyles.MELEE;
+    private AttackStyles style;
 
     private Monster offTickingMonster;
     private Coordinate offTickingDestination;
@@ -145,7 +148,10 @@ public class CombatVariables {
     private int eventStep = 0;
     private int areaAttackId = 0;
     private int spotType = 0;
+
+    private ArrayList<Projectile> dangerousProjectiles = new ArrayList<>();
     private int projectileType = 0;
+
     private Area projectilePrefArea = null;
     private int gameObjectType = 0;
     private int attackAngle = 0;
@@ -158,25 +164,25 @@ public class CombatVariables {
     private GroundItem loot;
     //todo event object for dusk/dawn
 
-    Coordinate nNTile;
-    Coordinate n2Tile;
-    Coordinate n3Tile;
-    Coordinate nWTile;
-    Coordinate NWBatTile;
-    Coordinate SEBatTile;
-    Coordinate nibTile;
-    Coordinate e1Tile;
-    Coordinate e2Tile;
-    Coordinate e3Tile;
-    Coordinate w1Tile;
-    Coordinate w2Tile;
-    Coordinate w3Tile;
-    Coordinate n52Tile;
-    Coordinate e62Tile;
-    Coordinate e72Tile;
-    Coordinate e82Tile;
-    Coordinate w62Tile;
-    Coordinate c33Tile;
+    private Coordinate nNTile;
+    private Coordinate n2Tile;
+    private Coordinate n3Tile;
+    private Coordinate nWTile;
+    private Coordinate NWBatTile;
+    private Coordinate SEBatTile;
+    private Coordinate nibTile;
+    private Coordinate e1Tile;
+    private Coordinate e2Tile;
+    private Coordinate e3Tile;
+    private Coordinate w1Tile;
+    private Coordinate w2Tile;
+    private Coordinate w3Tile;
+    private Coordinate n52Tile;
+    private Coordinate e62Tile;
+    private Coordinate e72Tile;
+    private Coordinate e82Tile;
+    private Coordinate w62Tile;
+    private Coordinate c33Tile;
 
 
     int nnCount;
@@ -192,9 +198,6 @@ public class CombatVariables {
     int posCount;
     int posCountRange;
     int c33CountRange;
-
-
-
 
     public void setIdle(Boolean idle) {
         if (isIdle() && !idle) {

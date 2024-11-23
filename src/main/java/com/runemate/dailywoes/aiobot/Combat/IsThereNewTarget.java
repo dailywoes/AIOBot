@@ -53,6 +53,6 @@ public class IsThereNewTarget extends BranchTask {
     @Override
     public TreeTask failureTask() {
         log.info("No new target.");
-        return new IsThereSuperior(bot, player);
+        return new AmIAttacking(bot, player);
     }
 }

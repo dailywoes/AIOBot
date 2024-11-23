@@ -43,7 +43,7 @@ public class SlayerTask {
         }else{
             this.spell = taskParameters[6];
         }
-        this.skip =
+        this.skip = taskParameters[7];
         this.destination = taskParameters[8];
         this.obstacles = Arrays.copyOfRange(taskParameters, 9, taskParameters.length);
     }

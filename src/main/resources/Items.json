@@ -6355,8 +6355,8 @@
     "specialAttack": false,
     "specialEnergy": -1
   },
-  "MT_BATTLESTAFF": {
-    "fullName": "Mt battlestaff",
+  "MIST_BATTLESTAFF": {
+    "fullName": "Mist battlestaff",
     "variants": false,
     "value": true,
     "alchable": false,
@@ -8851,6 +8851,7 @@
     "ignore": false,
     "food": false,
     "variantNames": [
+      "Slayer ring (eternal)",
       "Slayer ring (8)",
       "Slayer ring (7)",
       "Slayer ring (6)",
@@ -8858,20 +8859,8 @@
       "Slayer ring (4)",
       "Slayer ring (3)",
       "Slayer ring (2)",
-      "Slayer ring (1)",
-      "Slayer ring (eternal)"
+      "Slayer ring (1)"
     ],
-    "ammunition": false,
-    "weapon": false,
-    "rune": false
-  },
-  "SLAYER_RING_ETERNAL": {
-    "fullName": "Slayer ring (eternal)",
-    "variants": false,
-    "value": true,
-    "alchable": false,
-    "ignore": false,
-    "food": false,
     "ammunition": false,
     "weapon": false,
     "rune": false
@@ -10408,6 +10397,17 @@
     "weapon": false,
     "rune": false
   },
+  "MITH_GRAPPLE": {
+    "fullName": "Mith grapple",
+    "variants": false,
+    "value": true,
+    "alchable": false,
+    "ignore": false,
+    "food": false,
+    "ammunition": true,
+    "weapon": false,
+    "rune": false
+  },
   "BROAD_BOLTS": {
     "fullName": "Broad bolts",
     "variants": false,
@@ -10701,7 +10701,7 @@
   },
   "MIXED_HIDE_TOP": {
     "fullName": "Mixed hide top",
-    "variants": true,
+    "variants": false,
     "value": true,
     "alchable": false,
     "ignore": false,
@@ -10712,7 +10712,7 @@
   },
   "MIXED_HIDE_LEGS": {
     "fullName": "Mixed hide legs",
-    "variants": true,
+    "variants": false,
     "value": true,
     "alchable": false,
     "ignore": false,
@@ -10723,7 +10723,7 @@
   },
   "MIXED_HIDE_BOOTS": {
     "fullName": "Mixed hide boots",
-    "variants": true,
+    "variants": false,
     "value": true,
     "alchable": false,
     "ignore": false,
@@ -10734,7 +10734,7 @@
   },
   "MIXED_HIDE_CAPE": {
     "fullName": "Mixed hide cape",
-    "variants": true,
+    "variants": false,
     "value": true,
     "alchable": false,
     "ignore": false,
@@ -11327,6 +11327,38 @@
   },
   "FIRE_BATTLESTAFF": {
     "fullName": "Fire battlestaff",
+    "variants": false,
+    "value": true,
+    "alchable": false,
+    "ignore": false,
+    "food": false,
+    "meleeWeapon": false,
+    "rangeWeapon": false,
+    "magicWeapon": true,
+    "ammunition": false,
+    "weapon": true,
+    "rune": false,
+    "specialAttack": false,
+    "specialEnergy": -1
+  },
+  "LAVA_BATTLESTAFF": {
+    "fullName": "Lava battlestaff",
+    "variants": false,
+    "value": true,
+    "alchable": false,
+    "ignore": false,
+    "food": false,
+    "meleeWeapon": false,
+    "rangeWeapon": false,
+    "magicWeapon": true,
+    "ammunition": false,
+    "weapon": true,
+    "rune": false,
+    "specialAttack": false,
+    "specialEnergy": -1
+  },
+  "LAVA_BATTLESTAFF_OR": {
+    "fullName": "Lava battlestaff (or)",
     "variants": false,
     "value": true,
     "alchable": false,

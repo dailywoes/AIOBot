@@ -38,31 +38,18 @@ public class WithdrawItems extends LeafTask {
         }
         else if (item.getFullName().contains("(") || item.getFullName().contains(")")) {
             if (item.hasVariants()) {
-                withdrawItemWithVersions(item);
+                BankUtils.withdrawItemWithVersions(bot, item, qty);
             } else {
                 log.info("case 1");
                 BankUtils.outOfItem(bot, item.getFullName());
             }
         }
         else if (item.hasVariants()) {
-            withdrawItemWithVersions(item);
+            BankUtils.withdrawItemWithVersions(bot, item, qty);
         } else {
             log.info("case 2");
             BankUtils.outOfItem(bot, item.getFullName());
         }
         Execution.delay(50, 150);
-    }
-
-    public void withdrawItemWithVersions(ItemsData.Item item){
-        boolean exists = false;
-        for (String i : item.getVariantNames()) {
-            log.info("Looking for: " + i);
-            if (Bank.contains(i)) {
-                if(BankUtils.withdraw(bot, i, qty)) return;
-            }
-        }
-        if (!exists) {
-            BankUtils.outOfItem(bot, item.getFullName());
-        }
     }
 }

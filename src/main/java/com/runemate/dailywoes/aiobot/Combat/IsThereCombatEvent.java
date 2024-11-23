@@ -29,6 +29,6 @@ public class IsThereCombatEvent extends BranchTask {
     @Override
     public TreeTask failureTask() {
         log.debug("No combat event detected");
-        return new IsThereNewTarget(bot, player);
+        return new IsThereSuperior(bot, player);
     }
 }

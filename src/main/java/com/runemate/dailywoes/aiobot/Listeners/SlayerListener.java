@@ -26,7 +26,8 @@ public class SlayerListener implements EngineListener {
                 if (SlayerUtils.checkTask(bot)) {
                     //Delay to check for last round of loot.
                     delay(2000, 4000);
-                    SlayerUtils.completeTask(bot);
+                    SlayerUtils.bankTask(bot);
+                    //SlayerUtils.completeTask(bot);
                 }
             }
         }

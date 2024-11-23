@@ -134,7 +134,7 @@
     "flinchId" : null,
     "deathId" : null,
     "prayerStyle" : "PROTECT_FROM_MELEE",
-    "weakness" : null,
+    "weakness" : "DRAGON",
     "attackRange" : 1,
     "trample" : false,
     "freeze" : false
@@ -148,7 +148,7 @@
     "flinchId" : null,
     "deathId" : null,
     "prayerStyle" : "PROTECT_FROM_MELEE",
-    "weakness" : null,
+    "weakness" : "DRAGON",
     "attackRange" : 1,
     "trample" : false,
     "freeze" : false
@@ -162,7 +162,7 @@
     "flinchId" : null,
     "deathId" : null,
     "prayerStyle" : "PROTECT_FROM_MELEE",
-    "weakness" : null,
+    "weakness" : "DRAGON",
     "attackRange" : 1,
     "trample" : false,
     "freeze" : false
@@ -176,7 +176,7 @@
     "flinchId" : null,
     "deathId" : null,
     "prayerStyle" : "PROTECT_FROM_MELEE",
-    "weakness" : null,
+    "weakness" : "DRAGON",
     "attackRange" : 1,
     "trample" : false,
     "freeze" : false
@@ -190,7 +190,7 @@
     "flinchId" : null,
     "deathId" : null,
     "prayerStyle" : "PROTECT_FROM_MAGIC",
-    "weakness" : null,
+    "weakness" : "DRAGON",
     "attackRange" : 16,
     "trample" : false,
     "freeze" : false
@@ -204,7 +204,7 @@
     "flinchId" : null,
     "deathId" : null,
     "prayerStyle" : "PROTECT_FROM_MAGIC",
-    "weakness" : null,
+    "weakness" : "DRAGON",
     "attackRange" : 16,
     "trample" : false,
     "freeze" : false
@@ -218,7 +218,7 @@
     "flinchId" : null,
     "deathId" : null,
     "prayerStyle" : "PROTECT_FROM_MAGIC",
-    "weakness" : null,
+    "weakness" : "DRAGON",
     "attackRange" : 16,
     "trample" : false,
     "freeze" : false
@@ -232,7 +232,7 @@
     "flinchId" : null,
     "deathId" : null,
     "prayerStyle" : "PROTECT_FROM_MAGIC",
-    "weakness" : null,
+    "weakness" : "DRAGON",
     "attackRange" : 16,
     "trample" : false,
     "freeze" : false
@@ -246,7 +246,7 @@
     "flinchId" : null,
     "deathId" : null,
     "prayerStyle" : "PROTECT_FROM_MAGIC",
-    "weakness" : null,
+    "weakness" : "DRAGON",
     "attackRange" : 16,
     "trample" : false,
     "freeze" : false
@@ -260,7 +260,7 @@
     "flinchId" : null,
     "deathId" : null,
     "prayerStyle" : "PROTECT_FROM_MAGIC",
-    "weakness" : null,
+    "weakness" : "DRAGON",
     "attackRange" : 16,
     "trample" : false,
     "freeze" : false
@@ -274,7 +274,7 @@
     "flinchId" : null,
     "deathId" : null,
     "prayerStyle" : "PROTECT_FROM_MAGIC",
-    "weakness" : null,
+    "weakness" : "DRAGON",
     "attackRange" : 16,
     "trample" : false,
     "freeze" : false
@@ -288,7 +288,7 @@
     "flinchId" : null,
     "deathId" : null,
     "prayerStyle" : "PROTECT_FROM_MAGIC",
-    "weakness" : null,
+    "weakness" : "DRAGON",
     "attackRange" : 16,
     "trample" : false,
     "freeze" : false
@@ -722,7 +722,7 @@
     "flinchId" : null,
     "deathId" : null,
     "prayerStyle" : "PROTECT_FROM_MAGIC",
-    "weakness" : null,
+    "weakness" : "DRAGON",
     "attackRange" : 16,
     "trample" : false,
     "freeze" : false
@@ -736,7 +736,7 @@
     "flinchId" : null,
     "deathId" : null,
     "prayerStyle" : "PROTECT_FROM_MAGIC",
-    "weakness" : null,
+    "weakness" : "DRAGON",
     "attackRange" : 16,
     "trample" : false,
     "freeze" : false
@@ -750,7 +750,7 @@
     "flinchId" : null,
     "deathId" : null,
     "prayerStyle" : "PROTECT_FROM_MAGIC",
-    "weakness" : null,
+    "weakness" : "DRAGON",
     "attackRange" : 16,
     "trample" : false,
     "freeze" : false
@@ -932,7 +932,7 @@
     "flinchId" : null,
     "deathId" : null,
     "prayerStyle" : null,
-    "weakness" : null,
+    "weakness" : "DRAGON",
     "attackRange" : 16,
     "trample" : false,
     "freeze" : false

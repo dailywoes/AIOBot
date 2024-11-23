@@ -12,11 +12,11 @@ public class BankVariables {
 
     private ArrayList<Integer> additionalItemsQtys  = new ArrayList<>();
     private ArrayList<String> additionalItems       = new ArrayList<>();
-    private ArrayList<Integer> potionQtys;
-    private ArrayList<String> potions;
+    private ArrayList<Integer> potionQtys           = new ArrayList<>();
+    private ArrayList<String> potions               = new ArrayList<>();
     private ArrayList<Integer> spellRunesQtys    = new ArrayList<>();
     private ArrayList<String> spellRunes        = new ArrayList<>();
-    private ArrayList<String> equipment;
+    private ArrayList<String> equipment         = new ArrayList<>();
 
     private boolean antipoison;
     private boolean antifire;

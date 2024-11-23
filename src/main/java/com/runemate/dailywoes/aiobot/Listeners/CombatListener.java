@@ -38,6 +38,7 @@ import lombok.extern.log4j.Log4j2;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
@@ -45,6 +46,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.*;
+import static com.runemate.dailywoes.aiobot.Utils.ItemUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.PathingUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.SlayerUtils.bankTask;
 import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
@@ -54,7 +56,7 @@ import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
 @Log4j2
 public class CombatListener implements EngineListener, PlayerListener, NpcListener, GameObjectListener, ChatboxListener, SpotAnimationListener, ProjectileListener, SkillListener {
     private final Bot bot;
-    private boolean isActive = false;
+    private boolean isActive = true;
 
     public CombatListener(Bot bot) {
         this.bot = bot;
@@ -86,41 +88,20 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
         //log.info("PROJECTILE ANIMATION:" + event + " going towards " + event.getProjectile().getTarget());
         try{
             if (event.getProjectile().getDefinition() != null) {
-//            if(     event.getProjectile().getDefinition().getId() == 1441 ||
-//                    event.getProjectile().getDefinition().getId() == 1437){
-//                log.info("Dawn Energy Sphere Attack.");
-//            } else
-                if (event.getProjectile().getDefinition().getId() == 395) {
-                    log.info("Vorkath zombie event started.");
+                int projectileType = getProjectileType(event.getProjectile().getDefinition().getId());
+                if(projectileType == 0) return;
+
+                //Dodgeable Projectile on player
+                if(projectileType == 1 || projectileType == 2) {
+                    bot.getCombatVariables().getDangerousProjectiles().add(event.getProjectile());
+                }
+
+                //Idle event
+                if(projectileType == 3) {
                     DirectInput.sendMovement(bot.getCombatVariables().getPPos());
                     bot.getCombatVariables().setPendingAction(true);
-                    bot.getCombatVariables().setTarget(null);
                     bot.getCombatVariables().setEventStep(1);
-                }
-                if (event.getProjectile().getDefinition().getId() == 1481) {
-                    log.info("Vorkath Fireball Attack.");
-                    bot.getCombatVariables().setEventStep(0);
-                    bot.getCombatVariables().setProjectileType(1);
-                } else if (event.getProjectile().getDefinition().getId() == 660) {
-                    log.info("Tekton Fireball Attack.");
-                    // bot.getCombatVariables().setEventStep(4);
-                    bot.getCombatVariables().setProjectileType(1);
-                } else if (event.getProjectile().getDefinition().getId() == 1486) {
-                    //TODO something like this for the marble attack? if I can
-                    if (bot.getCombatVariables().getPPos().getArea().grow(3, 3).contains(event.getProjectile().getPosition())) {
-                        log.info("Adamant Dragon Poison Attack.");
-                        bot.getCombatVariables().setProjectileType(5);
-                    } else {
-                        bot.getCombatVariables().setProjectileType(0);
-                    }
-                } else {
-                    bot.getCombatVariables().setProjectileType(0);
-                }
-
-                if (bot.getCombatVariables().getProjectileType() == 1) {
-                    type1Proj(bot.getCombatVariables().getPPos(), true);
-                } else if (bot.getCombatVariables().getProjectileType() == 5) {
-
+                    bot.getCombatVariables().setTarget(null);
                 }
             }
         }catch(Exception e){
@@ -128,13 +109,13 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
         }
     }
 
-    public void type1Proj(Coordinate pPos, boolean add) {
-        List<Coordinate> surrCoords = pPos.getArea().grow(1, 1).getCoordinates();
-        for (Coordinate c : surrCoords) {
-            addOrRemoveCollisionFlags(c, 27, add);
-        }
-        if(add){
-            walkToNearestSafeCoordinate(bot, pPos.getArea().grow(1, 1));
+    public int getProjectileType(int id){
+        switch(id){
+            case 395 -> {return 3;}//Vorkath Zombie
+            case 660 -> {return 1;}//Tekton Fireball
+            case 1481 -> {return 1;}//Vorkath Fireball
+            case 1486 -> {return 2;}//Adamant Dragon Poison
+            default -> {return 0;}
         }
     }
 
@@ -731,6 +712,17 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
         }
     }
 
+    public void checkNearbyDangerousMonsters(Player player){
+        Monster monster;
+        Area dangerRadius = player.getArea().grow(bot.getConfig().DANGER_RADIUS, bot.getConfig().DANGER_RADIUS);
+        List<Monster> monsters = CombatUtils.getAvailableMonstersTargetingNobody(bot);
+        monster = CombatUtils.findNearestMonster(player, monsters);
+
+        if (dangerRadius.contains(monster.getCurrentPos())) {
+            prayerTarget = monster.getNpc();
+        }
+    }
+
     public void onEngineEvent(EngineEvent event) {
         if (event.getType() != EngineEvent.Type.SERVER_TICK) return;
         AbstractBot abstractBot = Environment.getBot();
@@ -738,6 +730,7 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
         if (abstractBot != null && !abstractBot.isPaused()) {
             if (isActive) {
                 if (player != null) {
+
                     activatePrayers();
                     checkForTrialVersion();
                     incrementCooldownsAndDITicks();
@@ -764,7 +757,13 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
                             //checkForSameTickDangers();
                             //checkForLOS(false, false, null, true);
                         }
+
                         checkPrayerPriority(false, false, null);
+                        if(prayerTarget == null){
+                            log.info("No prayer target attacking, checking if theres a nearby dangerous monster");
+                            checkNearbyDangerousMonsters(player);
+                        }
+
                         if(!bot.getMetadata().getVariantName().contains("Prayer Helper")){
                             checkForSpecialAttack();
                         }
@@ -1294,7 +1293,7 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
 
     public void updateLocalTiles() {
         updateSpotTilesAndGameObjects();
-        checkForExpiredProjectiles();
+        UpdateProjectiles();
     }
 
     //Increments the attack cycle ticks of all monsters
@@ -1509,17 +1508,55 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
     }
 
     //Check for projectiles that have expired
-    public void checkForExpiredProjectiles() {
+    public void UpdateProjectiles() {
+        clearOldProjectiles();
+        removeOldCollisionFlags(27);
+        addProjectileCollisionFlags();
+    }
+
+    public void removeOldCollisionFlags(int flag){
         int[][] collisionFlags = bot.getCombatVariables().getCollisionFlags();
         Coordinate sceneBase = bot.getCombatVariables().getSceneBase();
-        if (bot.getCombatVariables().getEventStep() != 0) {
-            for (int x = 0; x < 104; x++) {
-                for (int y = 0; y < 104; y++) {
-                    Coordinate pos = new Coordinate(sceneBase.getX() + x, sceneBase.getY() + y, sceneBase.getPlane());
-                    if (((collisionFlags[x][y] >> 27) & 1) == 1) {
-                        type1Proj(pos, false);
-                    }
+        for (int x = 0; x < 104; x++) {
+            for (int y = 0; y < 104; y++) {
+                Coordinate pos = new Coordinate(sceneBase.getX() + x, sceneBase.getY() + y, sceneBase.getPlane());
+                if (((collisionFlags[x][y] >> 27) & 1) == 1) {
+                        addOrRemoveCollisionFlags(pos, 27, false);
                 }
+            }
+        }
+    }
+
+    public void addProjectileCollisionFlags() {
+        ArrayList<Projectile> dangerousProjectiles = new ArrayList<>(bot.getCombatVariables().getDangerousProjectiles());
+        for(Projectile p : dangerousProjectiles){
+            int projectileId = getProjectileType(p.getDefinition().getId());
+            Coordinate projectilePosition = p.getPosition();
+            int radius = 1;
+
+            if(projectileId == 1) radius = 2;
+            if(projectileId == 2) radius = 3;
+
+
+            CombatPathing path = new CombatPathing(bot);
+            Coordinate futureProjectilePosition = path.generatePath(
+                            projectilePosition,
+                            Players.getLocal().getPosition(), false, true
+            ).get(0);
+
+            futureProjectilePosition.getArea().grow(radius - 1, radius - 1)
+                    .getCoordinates()
+                    .forEach(c -> addOrRemoveCollisionFlags(c, 27, true));
+        }
+    }
+
+
+
+    public void clearOldProjectiles() {
+        ArrayList<Projectile> dangerousProjectiles = new ArrayList<>(bot.getCombatVariables().getDangerousProjectiles());
+        for(Projectile p : dangerousProjectiles){
+            if(!p.isValid()){
+                bot.getCombatVariables().getDangerousProjectiles().remove(dangerousProjectiles.indexOf(p));
             }
         }
     }

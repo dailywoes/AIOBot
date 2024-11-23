@@ -1250,31 +1250,7 @@
     "ANTI_FIRE",
     "",
     "HIGH_LEVEL_ALCHEMY",
-    "Y",
-    "BARRIER_ADAMANT",
-    "3273, 3428, 0",
-    "3286, 3439, 0",
-    "3287, 3460, 0",
-    "3287, 3462, 0",
-    "3293, 3462, 0",
-    "3300, 3462, 0",
-    "3307, 3462, 0",
-    "GATE_VARROCK_EAST",
-    "BARGE_GUARD",
-    "3663, 3849, 0",
-    "JARDRIC",
-    "3581, 3988, 0",
-    "3572, 3997, 0",
-    "3561, 4003, 0",
-    "LITHKREN_STAIRS_1",
-    "LITHKREN_TRAPDOOR",
-    "LITHKREN_STAIRS_2",
-    "3549, 10458, 0",
-    "3549, 10468, 0",
-    "LITHKREN_VAULT_STAIRS",
-    "3549, 10481, 0",
-    "LITHKREN_VAULT_DOORS",
-    "1565, 5072, 0",
+    "N",
     "BARRIER_ADAMANT"
   ],
   "00109": [
@@ -1286,30 +1262,6 @@
     "",
     "HIGH_LEVEL_ALCHEMY",
     "Y",
-    "BARRIER_RUNE",
-    "3273, 3428, 0",
-    "3286, 3439, 0",
-    "3287, 3460, 0",
-    "3287, 3462, 0",
-    "3293, 3462, 0",
-    "3300, 3462, 0",
-    "3307, 3462, 0",
-    "GATE_VARROCK_EAST",
-    "BARGE_GUARD",
-    "3663, 3849, 0",
-    "JARDRIC",
-    "3581, 3988, 0",
-    "3572, 3997, 0",
-    "3561, 4003, 0",
-    "LITHKREN_STAIRS_1",
-    "LITHKREN_TRAPDOOR",
-    "LITHKREN_STAIRS_2",
-    "3549, 10458, 0",
-    "3549, 10468, 0",
-    "LITHKREN_VAULT_STAIRS",
-    "3549, 10481, 0",
-    "LITHKREN_VAULT_DOORS",
-    "1584, 5076, 0",
     "BARRIER_RUNE"
   ],
   "00110": [
@@ -1333,12 +1285,9 @@
     "",
     "HIGH_LEVEL_ALCHEMY",
     "N",
+    "1270, 10170, 0",
     "1287, 10196, 0",
-    "1317, 3762, 0",
-    "MOUNT_KARUULM_ROCKS_1",
-    "MOUNT_KARUULM_ROCKS_2",
-    "ELEVATOR_KARUULM",
-    "ROCK_KARUULM_BOTTOM_WEST"
+    "KARUULM_WYRMS_GAP"
   ],
   "00112": [
     "FAIRY",
@@ -1349,15 +1298,7 @@
     "",
     "HIGH_LEVEL_ALCHEMY",
     "N",
-    "1348, 10239, 1",
-    "1317, 3762, 0",
-    "MOUNT_KARUULM_ROCKS_1",
-    "MOUNT_KARUULM_ROCKS_2",
-    "ELEVATOR_KARUULM",
-    "ROCK_KARUULM_BOTTOM_EAST",
-    "1329, 10205, 0",
-    "STEPS_KARUULM_BOTTOM",
-    "TUNNEL_KARUULM_MIDDLE"
+    "1348, 10239, 1"
   ],
   "00113": [
     "FAIRY",
@@ -1368,9 +1309,7 @@
     "",
     "HIGH_LEVEL_ALCHEMY",
     "N",
-    "ROCK_KARUULM_BOTTOM_NORTH",
-    "MOUNT_KARUULM_ROCKS_2",
-    "ELEVATOR_KARUULM"
+    "ROCK_KARUULM_BOTTOM_NORTH"
   ],
   "00114": [
     "DEFAULT",
@@ -1777,15 +1716,7 @@
     "",
     "HIGH_LEVEL_ALCHEMY",
     "N",
-    "1293, 10208, 2",
-    "1317, 3762, 0",
-    "MOUNT_KARUULM_ROCKS_1",
-    "MOUNT_KARUULM_ROCKS_2",
-    "ELEVATOR_KARUULM",
-    "ROCK_KARUULM_BOTTOM_EAST",
-    "1329, 10205, 0",
-    "STEPS_KARUULM_BOTTOM",
-    "STEPS_KARUULM_MID"
+    "1293, 10208, 2"
   ],
   "03029": [
     "FAIRY",
@@ -1796,14 +1727,7 @@
     "",
     "HIGH_LEVEL_ALCHEMY",
     "N",
-    "1293, 10206, 1",
-    "1317, 3762, 0",
-    "MOUNT_KARUULM_ROCKS_1",
-    "MOUNT_KARUULM_ROCKS_2",
-    "ELEVATOR_KARUULM",
-    "ROCK_KARUULM_BOTTOM_EAST",
-    "1329, 10205, 0",
-    "STEPS_KARUULM_BOTTOM"
+    "1293, 10206, 1"
   ],
   "03031": [
     "FAIRY",
@@ -1814,15 +1738,7 @@
     "",
     "HIGH_LEVEL_ALCHEMY",
     "N",
-    "1330, 10207, 2",
-    "1317, 3762, 0",
-    "MOUNT_KARUULM_ROCKS_1",
-    "MOUNT_KARUULM_ROCKS_2",
-    "ELEVATOR_KARUULM",
-    "ROCK_KARUULM_BOTTOM_EAST",
-    "1329, 10205, 0",
-    "STEPS_KARUULM_BOTTOM",
-    "STEPS_KARUULM_MID"
+    "1330, 10207, 2"
   ],
   "03111": [
     "FAIRY",
@@ -1833,12 +1749,9 @@
     "",
     "HIGH_LEVEL_ALCHEMY",
     "N",
+    "1270, 10170, 0",
     "1287, 10196, 0",
-    "1317, 3762, 0",
-    "MOUNT_KARUULM_ROCKS_1",
-    "MOUNT_KARUULM_ROCKS_2",
-    "ELEVATOR_KARUULM",
-    "ROCK_KARUULM_BOTTOM_WEST"
+    "KARUULM_WYRMS_GAP"
   ],
   "03112": [
     "FAIRY",
@@ -1849,15 +1762,7 @@
     "",
     "HIGH_LEVEL_ALCHEMY",
     "N",
-    "1348, 10239, 1",
-    "1317, 3762, 0",
-    "MOUNT_KARUULM_ROCKS_1",
-    "MOUNT_KARUULM_ROCKS_2",
-    "ELEVATOR_KARUULM",
-    "ROCK_KARUULM_BOTTOM_EAST",
-    "1329, 10205, 0",
-    "STEPS_KARUULM_BOTTOM",
-    "TUNNEL_KARUULM_MIDDLE"
+    "1348, 10239, 1"
   ],
   "03113": [
     "FAIRY",
@@ -1868,9 +1773,7 @@
     "",
     "HIGH_LEVEL_ALCHEMY",
     "N",
-    "ROCK_KARUULM_BOTTOM_NORTH",
-    "MOUNT_KARUULM_ROCKS_2",
-    "ELEVATOR_KARUULM"
+    "ROCK_KARUULM_BOTTOM_NORTH"
   ],
   "03116": [
     "FAIRY",
@@ -1881,14 +1784,7 @@
     "",
     "HIGH_LEVEL_ALCHEMY",
     "N",
-    "1331, 10194, 1",
-    "1317, 3762, 0",
-    "MOUNT_KARUULM_ROCKS_1",
-    "MOUNT_KARUULM_ROCKS_2",
-    "ELEVATOR_KARUULM",
-    "ROCK_KARUULM_BOTTOM_EAST",
-    "1329, 10205, 0",
-    "STEPS_KARUULM_BOTTOM"
+    "1331, 10194, 1"
   ],
   "04029": [
     "FAIRY",
@@ -2129,9 +2025,7 @@
     "",
     "HIGH_LEVEL_ALCHEMY",
     "N",
-    "3420, 3547, 1",
-    "CHAIN_SLAYER_TOWER_GROUND",
-    "STEPS_SLAYER_TOWER_MID"
+    "3420, 3547, 1"
   ],
   "09042": [
     "SLAYER_RING_OR_FAIRY",
@@ -2142,8 +2036,7 @@
     "",
     "HIGH_LEVEL_ALCHEMY",
     "N",
-    "3437, 9957, 3",
-    "LADDER_SLAYER_TOWER_GROUND"
+    "3437, 9957, 3"
   ],
   "09048": [
     "SLAYER_RING_OR_FAIRY",
@@ -2154,8 +2047,7 @@
     "",
     "HIGH_LEVEL_ALCHEMY",
     "N",
-    "3422, 9945, 3",
-    "LADDER_SLAYER_TOWER_GROUND"
+    "3422, 9945, 3"
   ],
   "09052": [
     "ETERNAL_SLAYER_TOWER",
@@ -2166,8 +2058,7 @@
     "",
     "HIGH_LEVEL_ALCHEMY",
     "N",
-    "3416, 9947, 3",
-    "LADDER_SLAYER_TOWER_GROUND"
+    "3416, 9947, 3"
   ],
   "10048": [
     "KOUREND_CASTLE",
@@ -2391,8 +2282,7 @@
     "",
     "HIGH_LEVEL_ALCHEMY",
     "N",
-    "3422, 9945, 3",
-    ""
+    "3422, 9945, 3"
   ],
   "26050": [
     "SLAYER_RING_OR_TREE",
@@ -2489,31 +2379,7 @@
     "ANTI_FIRE",
     "",
     "HIGH_LEVEL_ALCHEMY",
-    "Y",
-    "BARRIER_ADAMANT",
-    "3273, 3428, 0",
-    "3286, 3439, 0",
-    "3287, 3460, 0",
-    "3287, 3462, 0",
-    "3293, 3462, 0",
-    "3300, 3462, 0",
-    "3307, 3462, 0",
-    "GATE_VARROCK_EAST",
-    "BARGE_GUARD",
-    "3663, 3849, 0",
-    "JARDRIC",
-    "3581, 3988, 0",
-    "3572, 3997, 0",
-    "3561, 4003, 0",
-    "LITHKREN_STAIRS_1",
-    "LITHKREN_TRAPDOOR",
-    "LITHKREN_STAIRS_2",
-    "3549, 10458, 0",
-    "3549, 10468, 0",
-    "LITHKREN_VAULT_STAIRS",
-    "LITHKREN_VAULT_DOORS",
-    "1568, 5067, 0",
-    "1565, 5072, 0",
+    "N",
     "BARRIER_ADAMANT"
   ],
   "29109": [
@@ -2525,30 +2391,6 @@
     "",
     "HIGH_LEVEL_ALCHEMY",
     "Y",
-    "BARRIER_RUNE",
-    "3273, 3428, 0",
-    "3286, 3439, 0",
-    "3287, 3460, 0",
-    "3287, 3462, 0",
-    "3293, 3462, 0",
-    "3300, 3462, 0",
-    "3307, 3462, 0",
-    "GATE_VARROCK_EAST",
-    "BARGE_GUARD",
-    "3663, 3849, 0",
-    "JARDRIC",
-    "3581, 3988, 0",
-    "3572, 3997, 0",
-    "3561, 4003, 0",
-    "LITHKREN_STAIRS_1",
-    "LITHKREN_TRAPDOOR",
-    "LITHKREN_STAIRS_2",
-    "3549, 10458, 0",
-    "3549, 10468, 0",
-    "LITHKREN_VAULT_STAIRS",
-    "LITHKREN_VAULT_DOORS",
-    "1568, 5067, 0",
-    "1584, 5076, 0",
     "BARRIER_RUNE"
   ],
   "30088": [
@@ -3392,9 +3234,6 @@
     "HIGH_LEVEL_ALCHEMY",
     "N",
     "EXIT_GG",
-    "CHAIN_SLAYER_TOWER_GROUND",
-    "STEPS_SLAYER_TOWER_MID",
-    "3424, 3544, 2",
     "ROOF_SLAYER_TOWER"
   ],
   "4578": [

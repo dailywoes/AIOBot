@@ -25,6 +25,7 @@ import java.util.function.Predicate;
 
 import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.EventUtils.prepEventConditions;
+import static com.runemate.dailywoes.aiobot.Utils.ItemUtils.checkPotion;
 import static com.runemate.dailywoes.aiobot.Utils.PathingUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
 

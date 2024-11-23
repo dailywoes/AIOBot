@@ -13,6 +13,8 @@ import com.runemate.game.api.script.framework.tree.TreeTask;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import java.util.Objects;
+
 import static com.runemate.dailywoes.aiobot.Utils.Utils.delay;
 
 @Log4j2
@@ -34,7 +36,12 @@ public class HaveItems extends BranchTask {
         if (SlayerUtils.checkTask(bot)) {
             bot.getGeneralVariables().setPathingState(PathingStates.DONE);
         } else {
-            bot.getGeneralVariables().setPathingState(PathingStates.SLAY);
+            if(Objects.equals(bot.getSlayerVariables().getTask().getSkip(), "Y")) {
+                bot.getGeneralVariables().setPathingState(PathingStates.DONE);
+                //bot.getSlayerVariables().setState(SlayerStates.SKIP_TASK);
+            }else{
+                bot.getGeneralVariables().setPathingState(PathingStates.SLAY);
+            }
         }
         bot.getSlayerVariables().setState(SlayerStates.PATHING_SETUP);
         return new DoNothing();

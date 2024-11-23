@@ -481,7 +481,7 @@ public enum CombatEvents {
         public boolean setEvent(Bot bot, Player player) {
             if (bot.getCombatVariables().getProjectileType() == 5) {
                 Runnable additional = () -> bot.getCombatVariables().setEventStep(0);
-                setType1Event(bot, player, bot.getCombatVariables().getEventDestination(), 0, 0, 0, false, additional);
+                setType1Event(bot, player, player.getServerPosition(), 0, 0, 0, false, additional);
             } else {
                 bot.getCombatVariables().setCombatEventToggle(false);
                 bot.getCombatVariables().setCombatEvent(false);

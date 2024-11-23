@@ -46,12 +46,15 @@ public class CombatUtils {
     public static final int MULTI_COMBAT_VALUE = 1;
 
     public static Monster findNearestMonster(Player player, List<Monster> monsters) {
-        return monsters.stream()
-                .min((m1, m2) -> Double.compare(
-                        m1.getNpc().getPosition().distanceTo(player.getPosition()),
-                        m2.getNpc().getPosition().distanceTo(player.getPosition())
-                ))
-                .orElse(null);
+        Monster nearest = null;
+        try {
+            nearest = monsters.stream()
+                    .min((m1, m2) -> Double.compare(
+                            Objects.requireNonNull(m1.getNpc().getPosition()).distanceTo(player.getPosition()),
+                            Objects.requireNonNull(m2.getNpc().getPosition()).distanceTo(player.getPosition())
+                    )).orElse(null);
+        } catch(NullPointerException ignored){}
+        return nearest;
     }
 
     public static List<Monster> getAvailableMonsters(Bot bot) {
@@ -83,6 +86,10 @@ public class CombatUtils {
                         m.getMonster().getFullName(),
                         sm.getFullName(bot.getSlayerVariables().getTask().getLocation()))
         ).toList();
+    }
+
+    public static List<Monster> getReachableMonsters(Bot bot, List<Monster> monsters) {
+        return monsters.stream().filter(CombatUtils::isTargetValid).toList();
     }
 
     public static boolean isValidMonster(Monster m) {
@@ -415,73 +422,88 @@ public class CombatUtils {
     }
 
     public static Coordinate findMonsterSearchCoordinate(Bot bot, Monster monster, Area mArea, Coordinate pPos) {
-        int minX = 99999;
-        int minY = 99999;
-        for(Coordinate c : mArea.getCoordinates()){
-            if(c.getX() < minX) minX = c.getX();
-            if(c.getY() < minY) minY = c.getY();
-        }
-//        int minX = monster.getCurrentPos().getX();
-//        int minY = monster.getCurrentPos().getY();
+        MonsterBounds bounds = getMonsterBounds(monster, mArea);
         int z = monster.getCurrentPos().getPlane();
-        int l = monster.getLength();
-
-        int maxX = minX + l - 1;
-        int maxY = minY + l - 1;
-
         int pX = pPos.getX();
         int pY = pPos.getY();
 
-        List<Coordinate> mCoords = mArea.getCoordinates();
+        // Monster directly north/south of player
+        if (isMonsterAlignedVertically(mArea, pX)) {
+            int searchX = mArea.getCoordinates().stream()
+                    .filter(c -> c.getX() == pX)
+                    .findFirst().get().getX();
 
+            return new Coordinate(searchX, pY > bounds.maxY ? bounds.maxY : bounds.minY, z);
+        }
+
+        // Monster directly east/west of player
+        if (isMonsterAlignedHorizontally(mArea, pY)) {
+            int searchY = mArea.getCoordinates().stream()
+                    .filter(c -> c.getY() == pY)
+                    .findFirst().get().getY();
+
+            return new Coordinate(pX > bounds.maxX ? bounds.maxX : bounds.minX, searchY, z);
+        }
+
+        // Monster at diagonal
+        return getDiagonalSearchCoordinate(bounds, pX, pY, z);
+    }
+
+    private static MonsterBounds getMonsterBounds(Monster monster, Area mArea) {
+        int minX = Integer.MAX_VALUE;
+        int minY = Integer.MAX_VALUE;
+
+        for (Coordinate c : mArea.getCoordinates()) {
+            minX = Math.min(minX, c.getX());
+            minY = Math.min(minY, c.getY());
+        }
+
+        int l = monster.getLength();
+        return new MonsterBounds(minX, minY, minX + l - 1, minY + l - 1);
+    }
+
+    private static boolean isMonsterAlignedVertically(Area mArea, int pX) {
+        return mArea.getCoordinates().stream().anyMatch(c -> c.getX() == pX);
+    }
+
+    private static boolean isMonsterAlignedHorizontally(Area mArea, int pY) {
+        return mArea.getCoordinates().stream().anyMatch(c -> c.getY() == pY);
+    }
+
+    private static Coordinate getDiagonalSearchCoordinate(MonsterBounds bounds, int pX, int pY, int z) {
         int searchX;
         int searchY;
 
-        //We are N or S of monster
-        if(mCoords.stream().anyMatch((c) -> c.getX() == pX)){
-            searchX = mCoords.stream().filter((c) -> c.getX() == pX).findAny().get().getX();
-            if(pY > maxY){
-                searchY = maxY;
-            }else{
-                searchY = minY;
-            }
-        }
-
-        //We are E or W of monster
-        else if(mCoords.stream().anyMatch((c) -> c.getY() == pY)){
-            searchY = mCoords.stream().filter((c) -> c.getY() == pY).findAny().get().getY();
-            if(pX > maxX){
-                searchX = maxX;
-            }else{
-                searchX = minX;
-            }
-        }
-
-        //We are at a diagonal
-        else{
-            //NW
-            if(pX < minX && pY > maxY){
-                searchX = minX;
-                searchY = maxY;
-            }
-            //NE
-            else if(pX > maxX && pY > maxY){
-                searchX = maxX;
-                searchY = maxY;
-            }
-            //SE
-            else if(pX > maxX && pY < minY){
-                searchX = maxX;
-                searchY = minY;
-            }
-            //SW
-            else{
-                searchX = minX;
-                searchY = minY;
-            }
+        if (pX < bounds.minX && pY > bounds.maxY) {
+            // Northwest
+            searchX = bounds.minX;
+            searchY = bounds.maxY;
+        } else if (pX > bounds.maxX && pY > bounds.maxY) {
+            // Northeast
+            searchX = bounds.maxX;
+            searchY = bounds.maxY;
+        } else if (pX > bounds.maxX && pY < bounds.minY) {
+            // Southeast
+            searchX = bounds.maxX;
+            searchY = bounds.minY;
+        } else {
+            // Southwest
+            searchX = bounds.minX;
+            searchY = bounds.minY;
         }
 
         return new Coordinate(searchX, searchY, z);
+    }
+
+    private static class MonsterBounds {
+        final int minX, minY, maxX, maxY;
+
+        MonsterBounds(int minX, int minY, int maxX, int maxY) {
+            this.minX = minX;
+            this.minY = minY;
+            this.maxX = maxX;
+            this.maxY = maxY;
+        }
     }
 
     public static boolean attackPriority(Bot bot, Player player, boolean inLOS, boolean inRange){
@@ -520,7 +542,7 @@ public class CombatUtils {
     }
 
     private static Monster updateTargetIfBetter(Bot bot, Player player, Monster currentTarget, Monster newTarget) {
-        if (isValidMonster(currentTarget)) return newTarget;
+        if (!isValidMonster(currentTarget)) return newTarget;
 
         int currentPriority = bot.getCombatVariables().getAttackPriority().indexOf(currentTarget.getId());
         int newPriority = bot.getCombatVariables().getAttackPriority().indexOf(newTarget.getId());
@@ -550,6 +572,7 @@ public class CombatUtils {
 
     //Are we in range of the monster and have LOS of the monster
     private static boolean isTargetInRange(Monster monster, Player player, Boolean inRange) {
+        if(monster.getArea() == null || monster.getArea().getArea() == null) return false;
         Area nTargetArea = monster.getArea().getArea().grow(getWeaponRange(), getWeaponRange());
         return !inRange || nTargetArea.contains(player);
     }
@@ -1330,10 +1353,10 @@ public class CombatUtils {
 
     public static void checkSlayerEvents(Bot bot, Player player) {
         List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
-        if (monsters.stream().anyMatch(adamant)) {
-            log.info("ADAMANT_POISON Event");
-            ADAMANT_POISON.setEvent(bot, player);
-        }
+//        if (monsters.stream().anyMatch(adamant)) {
+//            log.info("ADAMANT_POISON Event");
+//            ADAMANT_POISON.setEvent(bot, player);
+//        }
         //Rune Dragon event
 //            else if(monsters.stream().anyMatch(rune) && ( bot.getCombatVariables().getProjectileType() == 5)){
 //                RUNE_LIGHTNING.setEvent(bot, player);
@@ -1481,8 +1504,9 @@ public class CombatUtils {
 
     public static boolean areWeUsingCorrectEquipment(Bot bot, Player player, Monster monster, boolean singleItemEquip) {
         checkStyles(bot, monster.getName(), monster.getId());
+        log.info("style is: " + bot.getCombatVariables().getStyle());
         if(!EquipmentUtils.doWeNeedToChangeEquipment(bot, false)) return false;
-        return checkEquipment(bot, bot.getCombatVariables().getEquipment()).size() == 0;
+        return getMissingEquipment(bot, bot.getCombatVariables().getEquipment()).isEmpty();
     }
 
     public static boolean areWeUsingEventEquipment(Bot bot, AttackStyles style, boolean singleItemEquip) {
@@ -1491,18 +1515,22 @@ public class CombatUtils {
             bot.getCombatVariables().setEquipment(new ArrayList<>(List.of(getEquipmentByStyle(bot))));
         }
         if(!EquipmentUtils.doWeNeedToChangeEquipment(bot, singleItemEquip)) return false;
-        return checkEquipment(bot, bot.getCombatVariables().getEquipment()).size() == 0;
+        return getMissingEquipment(bot, bot.getCombatVariables().getEquipment()).isEmpty();
     }
 
     public static void checkStyles(Bot bot, String mName, int id) {
-        //log.info("checking combat style for " + mName);
+        log.info("Checking combat style for " + mName);
         if (mName != null) {
             AttackStyles mWeakness = MonstersData.getMonster(convertName(mName)).getWeakness(bot, id);
+            log.info("Monster weakness is: " + mWeakness);
             if (mWeakness != null) {
                 if (!Objects.equals(bot.getCombatVariables().getStyle(), mWeakness)) {
+                    log.info("Setting combat style to " + mWeakness);
                     bot.getCombatVariables().setStyle(mWeakness);
                     bot.getCombatVariables().setEquipment(new ArrayList<>(List.of(getEquipmentByStyle(bot))));
                 }
+            }else{
+
             }
         }
     }
@@ -1520,16 +1548,13 @@ public class CombatUtils {
     public static void attackingFlow(Bot bot, Player player, Monster monster) throws NullPointerException {
         if (bot.getCombatVariables().isPendingAction()) return;
         if (bot.getCombatVariables().isPendingAttack()) return;
-        log.info("attackingFlow about to attack: " + monster);
-        log.info("attackingFlow about to attack npc: " + monster.getNpc());
         if (checkIfAlreadyAttacking(bot, player, monster)) return;
-
-        log.info("did we get here");
 
         Area mArea = getMonsterArea(monster);
         String mName = monster.getName();
         if (mName == null || mArea == null) return;
-        log.info("Attackingflow after the null check: " + mName);
+
+        log.info("we made it here 1");
 
         //TODO come back to this
         //if (MonstersData.getMonster(convertName(mName)).getIgnore()) return;
@@ -1544,12 +1569,14 @@ public class CombatUtils {
 //        }
         if(!areWeUsingCorrectEquipment(bot, player, monster, false)) return;
 
+        log.info("We made it here 2");
+
         //TODO BELOW THIS SHOULD NEVER FIRE DURING INFERNO WAVES? NEEDS TESTING?
         //If attacking will move us, we should walk into range first
         if(bot.getSlayerVariables().isBossTask()){
             Area AttackArea = mArea.getArea().grow(getWeaponRange(), getWeaponRange());
             if(!AttackArea.contains(player)){
-                walkToNearestSafeCoordinate(bot, AttackArea);
+                walkToNearestSafeCoordinate(bot, AttackArea, mArea);
                 return;
             }
         }
@@ -1854,62 +1881,83 @@ public class CombatUtils {
         bot.getCombatVariables().setE82Tile(Coordinate.instance(new Coordinate(2284, 5352, plane)));
         bot.getCombatVariables().setW62Tile(Coordinate.instance(new Coordinate(2268, 5352, plane)));
         bot.getCombatVariables().setC33Tile(Coordinate.instance(new Coordinate(2271, 5348, plane)));
-
-        bot.getCombatVariables().setPosCount(checkInfernoLineOfSightDangers(bot, filteredMonsters, player.getServerPosition(), false, false,true));
-        bot.getCombatVariables().setPosCountRange(checkInfernoLineOfSightDangers(bot, filteredMonsters, player.getServerPosition(), true, false, true));
-        bot.getCombatVariables().setNnCount(checkInfernoLineOfSightDangers(bot, filteredMonsters, bot.getCombatVariables().getNNTile(), true, false, true));
-        bot.getCombatVariables().setN2Count(checkInfernoLineOfSightDangers(bot, filteredMonsters, bot.getCombatVariables().getN2Tile(), false, false, true));
-        bot.getCombatVariables().setNwCount(checkInfernoLineOfSightDangers(bot, filteredMonsters, bot.getCombatVariables().getNWTile(), false, false, true));
-        bot.getCombatVariables().setE2Count(checkInfernoLineOfSightDangers(bot, filteredMonsters, bot.getCombatVariables().getE2Tile(), false, false, true));
-        bot.getCombatVariables().setW1Count(checkInfernoLineOfSightDangers(bot, filteredMonsters, bot.getCombatVariables().getW1Tile(), true, false, true));
-        bot.getCombatVariables().setW2Count(checkInfernoLineOfSightDangers(bot, filteredMonsters, bot.getCombatVariables().getW2Tile(), true, false, true));
-        bot.getCombatVariables().setN52Count(checkInfernoLineOfSightDangers(bot, filteredMonsters, bot.getCombatVariables().getN52Tile(), false, false, true));
-        bot.getCombatVariables().setW62Count(checkInfernoLineOfSightDangers(bot, filteredMonsters, bot.getCombatVariables().getW62Tile(), true, false, true));
-        bot.getCombatVariables().setC33Count(checkInfernoLineOfSightDangers(bot, filteredMonsters, bot.getCombatVariables().getC33Tile(), true, false, true));
-        bot.getCombatVariables().setE62Count(checkInfernoLineOfSightDangers(bot, filteredMonsters, bot.getCombatVariables().getE62Tile(), false, false, true));
-        bot.getCombatVariables().setC33CountRange(checkInfernoLineOfSightDangers(bot, filteredMonsters, bot.getCombatVariables().getC33Tile(), true, false, true));
     }
 
-    public static void configureInfernoDirectionalFlags(Bot bot, Player player, GameObject nPillar, List<Monster> filteredMonsters, List<Monster> meleeMonsters){
+    //INFERNO STUFF BELOW HERE
 
+    public static void configureInfernoDirectionalFlags(Bot bot, Player player, GameObject nPillar, List<Monster> filteredMonsters, List<Monster> meleeMonsters) {
+        initializeDirectionalFlags(bot);
+        setOccupiedCoordinates(bot, filteredMonsters, meleeMonsters);
+        checkDirectionalWalls(bot, nPillar);
+    }
+
+    private static void setOccupiedCoordinates(Bot bot, List<Monster> filteredMonsters, List<Monster> meleeMonsters) {
         bot.getCombatVariables().setOccupied(new ArrayList<>(getMonsterOccupiedCoordinates(filteredMonsters, false)));
         bot.getCombatVariables().setMeleeOccupied(new ArrayList<>(getMonsterOccupiedCoordinates(meleeMonsters, false)));
+    }
+
+    private static void initializeDirectionalFlags(Bot bot) {
         bot.getCombatVariables().setNorth(false);
         bot.getCombatVariables().setEast(false);
         bot.getCombatVariables().setSouth(false);
         bot.getCombatVariables().setWest(false);
-//                    log.info("Checking directionals");
-//                    log.info("nPillar is: " + nPillar.getPosition());
+    }
+
+    private static void checkDirectionalWalls(Bot bot, GameObject nPillar) {
         for (Coordinate c : bot.getCombatVariables().getMeleeOccupied()) {
-            //north wall
-            if (c.getX() >= nPillar.getPosition().getX() - 1 && c.getX() <= nPillar.getPosition().getX() + 2 && c.getY() >= nPillar.getPosition().getY() + 4) {
+            if (isCoordinateInNorthWall(c, nPillar)) {
                 bot.getCombatVariables().setNorth(true);
-                //log.info("north is true");
             }
         }
         for (Coordinate c : bot.getCombatVariables().getOccupied()) {
-            //log.info(c);
-            //east wall
-            if (c.getY() >= nPillar.getPosition().getY() && c.getY() <= nPillar.getPosition().getY() + 2 && c.getX() >= nPillar.getPosition().getX() + 3) {
+            if (isCoordinateInEastWall(c, nPillar)) {
                 bot.getCombatVariables().setEast(true);
-                //log.info("east is true");
             }
-            //south wall
-            if (c.getX() >= nPillar.getPosition().getX() && c.getX() <= nPillar.getPosition().getX() + 2 && c.getY() <= nPillar.getPosition().getY() - 1) {
+            if (isCoordinateInSouthWall(c, nPillar)) {
                 bot.getCombatVariables().setSouth(true);
-                //log.info("south is true");
             }
-            //west wall
-            if (c.getY() >= nPillar.getPosition().getY() && c.getY() <= nPillar.getPosition().getY() + 2 && c.getX() <= nPillar.getPosition().getX() - 1) {
+            if (isCoordinateInWestWall(c, nPillar)) {
                 bot.getCombatVariables().setWest(true);
-                //log.info("west is true");
             }
-            //north-west of pillar
-            if (c.getX() >= nPillar.getPosition().getX() - 2 && c.getX() <= nPillar.getPosition().getX() && c.getY() >= nPillar.getPosition().getY() + 1) {
-                if(bot.getCombatVariables().getMeleeOccupied().contains(c)) continue;
+            if (isCoordinateInNorthWestCorner(c, nPillar) &&
+                    !bot.getCombatVariables().getMeleeOccupied().contains(c)) {
                 bot.getCombatVariables().setNorth(false);
-                //log.info("north is true");
             }
         }
+    }
+
+    private static boolean isCoordinateInNorthWall(Coordinate c, GameObject nPillar) {
+        if(nPillar.getPosition() == null) return false;
+        return c.getX() >= nPillar.getPosition().getX() - 1 &&
+                c.getX() <= nPillar.getPosition().getX() + 2 &&
+                c.getY() >= nPillar.getPosition().getY() + 4;
+    }
+
+    private static boolean isCoordinateInEastWall(Coordinate c, GameObject nPillar) {
+        if(nPillar.getPosition() == null) return false;
+        return c.getY() >= nPillar.getPosition().getY() &&
+                c.getY() <= nPillar.getPosition().getY() + 2 &&
+                c.getX() >= nPillar.getPosition().getX() + 3;
+    }
+
+    private static boolean isCoordinateInSouthWall(Coordinate c, GameObject nPillar) {
+        if(nPillar.getPosition() == null) return false;
+        return c.getX() >= nPillar.getPosition().getX() &&
+                c.getX() <= nPillar.getPosition().getX() + 2 &&
+                c.getY() <= nPillar.getPosition().getY() - 1;
+    }
+
+    private static boolean isCoordinateInWestWall(Coordinate c, GameObject nPillar) {
+        if(nPillar.getPosition() == null) return false;
+        return c.getY() >= nPillar.getPosition().getY() &&
+                c.getY() <= nPillar.getPosition().getY() + 2 &&
+                c.getX() <= nPillar.getPosition().getX() - 1;
+    }
+
+    private static boolean isCoordinateInNorthWestCorner(Coordinate c, GameObject nPillar) {
+        if(nPillar.getPosition() == null) return false;
+        return c.getX() >= nPillar.getPosition().getX() - 2 &&
+                c.getX() <= nPillar.getPosition().getX() &&
+                c.getY() >= nPillar.getPosition().getY() + 1;
     }
 }

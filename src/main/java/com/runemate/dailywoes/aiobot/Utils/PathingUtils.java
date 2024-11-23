@@ -29,6 +29,7 @@ import java.util.stream.Stream;
 
 import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.findMonsterSearchCoordinate;
 import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.getMonsterArea;
+import static com.runemate.dailywoes.aiobot.Utils.SlayerUtils.bankTask;
 import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
 
 @Getter
@@ -47,9 +48,28 @@ public class PathingUtils {
                 delay(750, 1000);
             }
         } else {
+            String teleport;
+
+
+            log.info("HELLO bank additional variables are: " + bot.getBankVariables().getAdditionalItems());
+            if(bot.getGeneralVariables().getPathingState() == PathingStates.DONE){
+                teleport = bot.getSlayerVariables().getMaster().getTeleport();
+            }else{
+                teleport = bot.getSlayerVariables().getTask().getTeleport();
+            }
+
+            log.info("Teleport is: " + teleport);
+            if(teleport.equals("FAIRY")){
+                if(bot.getBankVariables().getAdditionalItems().contains("DRAMEN_STAFF")) {
+                    log.info("We need to equip fairy ring staff");
+                    EquipmentUtils.equipFairyRingStaff(bot);
+                }else{
+                    bankTask(bot);
+                }
+            }
+
             log.info("Building path");
-            if(bot.getBankVariables().getAdditionalItems().contains("DRAMEN_STAFF")) EquipmentUtils.equipFairyRingStaff(bot);
-            bot.getPathingVariables().setPath(buildPathing(bot, location, bot.getSlayerVariables().getTask().getTeleport()));
+            bot.getPathingVariables().setPath(buildPathing(bot, location, teleport));
             //TODO error catch?
         }
     }
@@ -279,7 +299,6 @@ public class PathingUtils {
     public static Path buildPathing(Bot bot, Coordinate location, String teleport) {
         Pathfinder pathfinder = Pathfinder.create(bot);
         log.info("Building Pathfinder Path to " + location.toString());
-        log.info("Teleport is: " + teleport);
         //log.info("bot.getConfig().isHOUSE_FAIRY_RING(): " + bot.getConfig().isHOUSE_FAIRY_RING());
         POH poh;
         Portal portal;
@@ -310,6 +329,7 @@ public class PathingUtils {
             log.info("Teleport portal is null");
         }
         return pathfinder.pathBuilder()
+                .enableMinigameTeleports(false)
                 .destination(location)
                 .preferAccuracy()
                 .poh(poh)
@@ -496,7 +516,7 @@ public class PathingUtils {
     public static void setPathingListeners(Bot bot) {
         if (bot.getGeneralVariables().getPathingState() != PathingStates.BANK) {
             activateRunListener(bot);
-            activateDangerListener(bot);
+            //activateDangerListener(bot);
         } else {
             deactivateRunListener(bot);
             deactivateDangerListener(bot);
@@ -579,20 +599,17 @@ public class PathingUtils {
         return checkDangers(flags);
     }
 
-    public static void walkToNearestSafeCoordinate(Bot bot, Area safeArea){
+    public static void walkToNearestSafeCoordinate(Bot bot, Area targetArea, Area dangerArea){
         if(bot.getCombatVariables().getDIMovement() > 0) return;
-        ArrayList<Coordinate> safeCoords = new ArrayList<>(safeArea.getCoordinates());
-//        if(bot.getCombatVariables().getProjectilePrefArea() != null){
-//            safeCoords.removeIf(c -> !bot.getCombatVariables().getProjectilePrefArea().contains(c));
-//        }
-        Coordinate safe = nearestSafeCoordinate(bot, safeCoords);
+        ArrayList<Coordinate> targetCoords = new ArrayList<>(targetArea.getCoordinates());
+        ArrayList<Coordinate> dangerCoords = new ArrayList<>(dangerArea.getCoordinates());
+        targetCoords.removeAll(dangerCoords);
+        Coordinate safe = nearestSafeCoordinate(bot, targetCoords);
         log.info("safe tile is: " + safe);
         if (safe == null){
-            safeCoords = new ArrayList<>(safeArea.getArea().grow(1, 1).getCoordinates());
-//            if(bot.getCombatVariables().getProjectilePrefArea() != null){
-//                safeCoords.removeIf(c -> !bot.getCombatVariables().getProjectilePrefArea().contains(c));
-//            }
-            safe = nearestSafeCoordinate(bot, safeCoords);
+            targetCoords = new ArrayList<>(targetArea.getArea().grow(1, 1).getCoordinates());
+            targetCoords.removeAll(dangerCoords);
+            safe = nearestSafeCoordinate(bot, targetCoords);
         }
         bot.getCombatVariables().setEventDestination(safe);
         PathingUtils.generateAndWalkPath(bot, Players.getLocal().getServerPosition(), bot.getCombatVariables().getEventDestination(), false, false);

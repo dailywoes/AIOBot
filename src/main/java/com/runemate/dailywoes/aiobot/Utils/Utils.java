@@ -183,14 +183,14 @@ public class Utils {
     public static void activateCombatListener(Bot bot) {
         if (!bot.getCombatListener().getActive()) {
             activateLog(bot, true, "Turning", "combat listener");
-            bot.getCombatListener().setActive(true);
+            //bot.getCombatListener().setActive(true);
         }
     }
 
     public static void deactivateCombatListener(Bot bot) {
         if (bot.getCombatListener().getActive()) {
             activateLog(bot, false, "Turning", "combat listener");
-            bot.getCombatListener().setActive(false);
+            //bot.getCombatListener().setActive(false);
         }
     }
 
@@ -392,7 +392,7 @@ public class Utils {
     }
 
     public static boolean processAction(Bot bot, String var1, String var2, String var3) {
-        log.info(var1 + " " + var2 + " on " + var3);
+        log.info("{} {} on {}", var1, var2, var3);
 
         checkForAndProcessDialog(bot);
 
@@ -426,8 +426,6 @@ public class Utils {
             return checkNextCoord(bot, coords, var3);
         }
     }
-
-    private static Logger logger = LogManager.getRootLogger();
 
     public static void stop(Bot bot, String msg) {
         bot.getEventDispatcher().removeListener(bot.getNearbyPlayerListener());
@@ -522,92 +520,15 @@ public class Utils {
     }
 
 
-    public static boolean havePotion(String p) {
-        //log.info("does inventory contain: " + p.substring(0, p.length() - 3));
-        return Inventory.contains(Pattern.compile(p.substring(0, p.length() - 3)));
-    }
 
-    public static boolean checkPotion(Bot bot, BooleanSupplier condition, boolean required, boolean necessary, String p, String action) {
-        if (p.isEmpty()) return false;
-        String name = ItemsData.getItem(p).getFullName();
-        if(name.contains("Divine") && Skill.CONSTITUTION.getCurrentLevel() + 30 <= Skill.CONSTITUTION.getBaseLevel()) return false;
-        log.info("Checking if we have {}.", name);
-        if (bot.getBankVariables().getPotions().contains(p)) {
-            if (condition.getAsBoolean()) {
-                if (!havePotion(name) && required) {
-                    log.info("Run out of {}, banking immediately.", name);
-                    bankTask(bot);
-                } if (!havePotion(name) && necessary) {
-                    log.info("Run out of {}, banking on next kill.", name);
-                    bot.getCombatVariables().setBankSupplies(true);
-                } else {
-                    log.info("Drinking " + name + ".");
-                    bot.getCombatVariables().setDIConsumable(2);
-                    useItem(bot, name, name, action);
-                }
-                return true;
-            }
-        }
-        return false;
-    }
+
+
 
     public static void logItemException(Bot bot, IllegalArgumentException e){
         String[] invalidItemTrace = String.valueOf(e).split("\\.");
         log.info("Illegal item not supported: " + invalidItemTrace[invalidItemTrace.length - 1]);
         ClientUI.showAlert(ClientUI.AlertLevel.ERROR, "Error: Illegal item not supported: " + invalidItemTrace[invalidItemTrace.length - 1]);
         stop(bot, "Illegal item not supported: " + invalidItemTrace[invalidItemTrace.length - 1]);
-    }
-
-    public static void drinkPotion(Bot bot, String p, String name) {
-        String substring = p.substring(0, p.length() - 3);
-        if (Inventory.contains(Pattern.compile(substring))) {
-            log.info("Drinking " + name + ".");
-            SpriteItem potion = Inventory.getItems(Pattern.compile(substring)).first();
-            if (potion != null) {
-                //potion.click();
-                if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return;
-                DirectInput.send(MenuAction.forSpriteItem(potion, "Drink"));
-                //Execution.delay(250, 500);
-            }
-        }
-    }
-
-    public static void useItem(Bot bot, String p, String var1, String var2) {
-        String substring = p.substring(0, p.length() - 3);
-        if (Inventory.contains(Pattern.compile(substring))) {
-            log.info("Using " + var1);
-            SpriteItem item = Inventory.getItems(Pattern.compile(substring)).first();
-            if (item != null) {
-                //item.click();
-                if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return;
-                int doses = 0;
-                if(p.contains("Divine")){
-                    int dose_1 = Inventory.getQuantity(substring + "(1)");
-                    int dose_2 = Inventory.getQuantity(substring + "(2)");
-                    int dose_3 = Inventory.getQuantity(substring + "(3)");
-                    int dose_4 = Inventory.getQuantity(substring + "(4)");
-                    doses = (dose_4 * 4) + (dose_3 * 3) + (dose_2 * 2) + dose_1;
-                }
-                DirectInput.send(MenuAction.forSpriteItem(item, var2));
-                if(p.contains("Divine")){
-                    Utils.delay(600, 600);
-                    int dose_1 = Inventory.getQuantity(substring + "(1)");
-                    int dose_2 = Inventory.getQuantity(substring + "(2)");
-                    int dose_3 = Inventory.getQuantity(substring + "(3)");
-                    int dose_4 = Inventory.getQuantity(substring + "(4)");
-                    int dosesAfter = (dose_4 * 4) + (dose_3 * 3) + (dose_2 * 2) + dose_1;
-                    if(doses > dosesAfter){
-                        if(p.contains("Divine super")) bot.getCombatVariables().setMeleeDivineCooldown(300);
-                        if(p.contains("Divine ranging") || p.contains("Divine bastion")) bot.getCombatVariables().setRangeDivineCooldown(300);
-                    }
-                }
-            }
-        }
-    }
-
-
-    public static boolean checkInventory(String i) {
-        return Inventory.contains(i);
     }
 
     public static boolean checkInventoryPattern(String i) {
@@ -722,14 +643,15 @@ public class Utils {
         name = name.replaceAll("(')|(\\.)|(\\^)|(\\$)|(\\?)|(\\\\)|(\\*)+", "");
         name = name.replace("(t)", "");
         String specialCase = name.substring(0, name.length() - 2);
-//        log.info("default case: " + name);
-//        log.info("special case: " + specialCase);
+//        log.info("default case: {}", name);
+//        log.info("special case: {}", specialCase);
         return switch (specialCase) {
             case "Ardougne cloak" -> "ARDOUGNE_CLOAK_" + name.substring(name.length() - 1);
             case "Karamja gloves" -> "KARAMJA_GLOVES_" + name.substring(name.length() - 1);
             case "Radas blessing" -> "RADAS_BLESSING_" + name.substring(name.length() - 1);
             case "Varrock armour" -> "VARROCK_ARMOUR_" + name.substring(name.length() - 1);
             case "Fremennik sea boots" -> "FREMENNIK_SEA_BOOTS_" + name.substring(name.length() - 1);
+            case "Slayer ring (eterna" -> "SLAYER_RING";
             default -> name.toUpperCase().replace(" ", "_").replace("-", "_")
                     .replace("(", "").replace(")", "").replace("+", "_PLUS")
                     .replaceAll("([0-9])+$", "")
@@ -738,72 +660,5 @@ public class Utils {
         };
     }
 
-    public static boolean isThereFoodOnGround(Bot bot, Player player) {
-        Area lootRadius = player.getArea().grow(bot.getConfig().LOOT_RADIUS, bot.getConfig().LOOT_RADIUS);
-        LocatableEntityQueryResults<GroundItem> items = GroundItems.newQuery().reachable().within(lootRadius).results().sortByDistance();
-        if (!items.isEmpty()) {
-            for (GroundItem item : items) {
-                //todo this is done poorly
-                for (Map.Entry<String, ItemsData.Item> i : ItemsData.getItemsMap().entrySet()) {
-                    ItemDefinition iDef = item.getDefinition();
-                    if (iDef != null) {
-                        if (i.getValue().isFood() && Objects.equals(i.getValue().getFullName(), iDef.getName())) {
-                            return true;
-                        }
-                    }
-                }
-            }
-        }
-        return false;
-    }
 
-    public static boolean isThereLootOnGround(Bot bot, Player player) {
-        Area lootRadius = player.getArea().grow(bot.getConfig().LOOT_RADIUS, bot.getConfig().LOOT_RADIUS);
-        List<GroundItem> items = GroundItems.newQuery().mine().reachable().within(lootRadius).results().stream().sorted(
-                Comparator.comparingInt(i -> {
-                    GroundItem item = (GroundItem) i;
-                    GrandExchange.Item geItem = null;
-                    //TODO Special case for coins
-                    //TODO Special case list that are weird, 13474 (big bones?), 995 (coins?),
-                    if(item.getId() == 13501) log.info("Weird item: " + item.getDefinition().getName());
-                    try{
-                        if(item.getId() != 995 && item.getId() != 13474) geItem = GrandExchange.lookup(item.getId());
-                    }catch(Exception e){
-                        log.info("Weird item: " + item.getDefinition().getName());
-                        return 0;
-                    }
-                    if (geItem == null) {
-                        return Integer.MAX_VALUE; //this is for untradables you can instead grab the itemdefinition and use alch price
-                    }
-                    return geItem.getPrice() * item.getQuantity();
-                }).reversed()).toList();
-        if (!items.isEmpty()) {
-            for (GroundItem item : items) {
-                return isItemWorthPickingUp(bot, item);
-            }
-        }
-        return false;
-    }
-
-    public static boolean isItemWorthPickingUp(Bot bot, GroundItem groundItem) {
-        ItemDefinition iDef = groundItem.getDefinition();
-        if (iDef == null) return false;
-        try{
-            ItemsData.Item item = ItemsData.getItem(convertName(iDef.getName()));
-
-            if (item.isIgnore())    return false;
-            if (item.isValue())     return ItemIsWorthPickingUp(bot, groundItem);
-            if (item.isRune())      return ItemIsWorthPickingUp(bot, groundItem);
-            if (iDef.isNoted())     return ItemIsWorthPickingUp(bot, groundItem);
-            if (item.isAlchable())  return ItemIsWorthPickingUp(bot, groundItem);
-            if (item.isAmmunition())return ItemIsWorthPickingUp(bot, groundItem);
-
-        }catch (NullPointerException ignored) {}
-        return false;
-    }
-
-    public static boolean ItemIsWorthPickingUp(Bot bot, GroundItem item) {
-        bot.getCombatVariables().setLoot(item);
-        return true;
-    }
 }

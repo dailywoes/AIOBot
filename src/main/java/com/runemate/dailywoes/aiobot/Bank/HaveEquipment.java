@@ -16,7 +16,6 @@ import java.util.ArrayList;
 public class HaveEquipment extends BranchTask {
 
     private final Bot bot;
-    private ArrayList<Integer> indexes;
 
     public HaveEquipment(Bot bot){
         this.bot = bot;
@@ -24,8 +23,7 @@ public class HaveEquipment extends BranchTask {
 
     @Override
     public boolean validate() {
-        indexes = EquipmentUtils.checkEquipment(bot, bot.getBankVariables().getEquipment());
-        return indexes.isEmpty();
+        return EquipmentUtils.checkIfWeHaveEquipment(bot, bot.getBankVariables().getEquipment());
     }
 
     @Override
@@ -35,30 +33,15 @@ public class HaveEquipment extends BranchTask {
 
     @Override
     public TreeTask failureTask(){
-        ItemsData.Item item = ItemsData.getItem(bot.getBankVariables().getEquipment().get(indexes.get(0)));
-        try{
-            if(item.hasVariants()){
-                for(String i : item.getVariantNames()){
-                    if(Utils.checkInventory(i)){
-                        return new EquipEquipment(bot, item);
-                    }
-                }
-                log.info("We do not have all gear.");
-                return new AreWeAtBank(bot, item, 1);
-            }else{
-                if(!Utils.checkInventory(item.getFullName())){
-                    log.info("We do not have all gear.");
-                    return new AreWeAtBank(bot, item, 1);
-                }else{
-                    return new EquipEquipment(bot, item);
-                }
-            }
-        }catch(IllegalArgumentException e){
-            String[] invalidItemTrace = String.valueOf(e).split("\\.");
-            log.info("Illegal item not supported: " + invalidItemTrace[invalidItemTrace.length - 1]);
-            ClientUI.showAlert(ClientUI.AlertLevel.ERROR, "Error: Illegal item not supported: " + invalidItemTrace[invalidItemTrace.length - 1]);
-            Utils.stop(bot, "Illegal item not supported: " + invalidItemTrace[invalidItemTrace.length - 1]);
+        ArrayList<Integer> indexes = EquipmentUtils.getMissingEquipment(bot, bot.getBankVariables().getEquipment());
+
+        if(EquipmentUtils.equipItemOrVariant(bot, bot.getBankVariables().getEquipment().get(indexes.get(0)))){
+            bot.getBankVariables().setDeposit(true);
+            return new DoNothing();
         }
-        return new DoNothing();
+
+        log.info("We do not have all gear.");
+        ItemsData.Item item = ItemsData.getItem(bot.getBankVariables().getEquipment().get(indexes.get(0)));
+        return new AreWeAtBank(bot, item, 1);
     }
 }

@@ -29,11 +29,26 @@ import java.util.regex.Pattern;
 import static com.runemate.dailywoes.aiobot.Data.SettingsData.Potions.MeleePotions.SUPER_SET;
 import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.getEquipmentByStyle;
 import static com.runemate.dailywoes.aiobot.Utils.EquipmentUtils.*;
+import static com.runemate.dailywoes.aiobot.Utils.ItemUtils.setMasterEquipmentAndInventoryParameters;
+import static com.runemate.dailywoes.aiobot.Utils.ItemUtils.setTaskEquipmentAndInventoryParameters;
 import static com.runemate.dailywoes.aiobot.Utils.SlayerUtils.checkTask;
 import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
 
 @Log4j2
 public class BankUtils {
+
+    public static void withdrawItemWithVersions(Bot bot, ItemsData.Item item, int qty){
+        boolean exists = false;
+        for (String i : item.getVariantNames()) {
+            log.info("Looking for: {}", i);
+            if (Bank.contains(i)) {
+                if(BankUtils.withdraw(bot, i, qty)) return;
+            }
+        }
+        if (!exists) {
+            BankUtils.outOfItem(bot, item.getFullName());
+        }
+    }
 
     public static void resetStyles(Bot bot) {
         bot.getBankVariables().setMelee(false);
@@ -50,97 +65,103 @@ public class BankUtils {
     }
 
     public static void setBankingParameters(Bot bot) {
-        BankUtils.resetStyles(bot);
         bot.getBankVariables().setDeposit(true);
-        log.info("Equipment for style " +
-                bot.getCombatVariables().getStyle() + " is: " + Arrays.toString(getEquipmentByStyle(bot)));
-        bot.getCombatVariables().setEquipment(new ArrayList<>(List.of(getEquipmentByStyle(bot))));
-        bot.getBankVariables().setEquipment(new ArrayList<>(List.of(getEquipmentByStyle(bot))));
+        log.info("Equipment is now set to: {}", bot.getCombatVariables().getEquipment());
         if (bot.getGeneralVariables().getState() == MainStates.SLAYING) {
             setSlayerBankingParameters(bot);
-            BankUtils.checkForAdditionalItems(bot);
-            if (bot.getSlayerVariables().isBossTask()) {
-                BankUtils.checkForBossItems(bot);
-            }
         }
     }
 
     public static void setSlayerBankingParameters(Bot bot) {
-        if(bot.getSlayerVariables().getTask().getTeleport().equals("FAIRY")){
-            isUsingSpecialTeleport(bot, "FAIRY_RING");
-        }else if(bot.getSlayerVariables().getTask().getTeleport().equals("TREE")){
-            isUsingSpecialTeleport(bot, "SPIRIT_TREE");
+        log.info("Setting slayer banking parameters");
+        log.info("State is: {}", bot.getSlayerVariables().getState());
+        if(SlayerUtils.checkTask(bot)) {
+            setMasterEquipmentAndInventoryParameters(bot);
         }else{
-            if (checkTask(bot)) {
-                isUsingSpecialTeleport(bot, TeleportLocations.valueOf(bot.getSlayerVariables().getTask().getTeleport()).getTeleportObject(bot));
-            } else {
-                isUsingSpecialTeleport(bot, TeleportLocations.valueOf(bot.getSlayerVariables().getTask().getTeleport()).getTeleportObject(bot));
-            }
+            setTaskEquipmentAndInventoryParameters(bot);
         }
-        isUsingMultipleStyles(bot);
-        isUsingRunePouch(bot);
-        isUsingThralls(bot);
-        isUsingPotions(bot);
-        isUsingHealing(bot);
-        isUsingCannon(bot);
-        isUsingHouse(bot);
-        isUsingSpell(bot);
     }
 
-    public static void isUsingMultipleStyles(Bot bot) {
-        if (bot.getSlayerVariables().isBossTask()) {
-            //TODO more than 1 additional style (DKS, raids).
-            ArrayList<AttackStyles> additionalStyles = bot.getSlayerVariables().getBoss().getAdditionalStyles();
-            if (additionalStyles != null) {
-                log.info("This task has additional styles");
-                switch (additionalStyles.get(0)) {
-                    case MELEE -> setStyleAdditionalItems(bot, bot.getConfig().MELEE_EQUIPMENT, "MELEE");
-                    case RANGE -> setStyleAdditionalItems(bot, bot.getConfig().RANGE_EQUIPMENT, "RANGE");
-                    case MAGIC -> setStyleAdditionalItems(bot, bot.getConfig().MAGIC_EQUIPMENT, "MAGIC");
-                    case KALPHITE ->
-                            setStyleAdditionalItems(bot, bot.getConfig().KALPHITE_EQUIPMENT, "MELEE");
-                    case KALPHITE_QUEEN_P1 ->
-                            setStyleAdditionalItems(bot, bot.getConfig().KALPHITE_QUEEN_P1_EQUIPMENT, "MELEE");
-                    case KALPHITE_QUEEN_P2 ->
-                            setStyleAdditionalItems(bot, bot.getConfig().KALPHITE_QUEEN_P2_EQUIPMENT, "RANGE");
+    public static void setTaskEquipment(Bot bot) {
+        BankUtils.resetStyles(bot);
+        log.info("Equipment for style {} is: {}",
+                bot.getCombatVariables().getStyle(), Arrays.toString(getEquipmentByStyle(bot)));
+        bot.getCombatVariables().setEquipment(new ArrayList<>(List.of(getEquipmentByStyle(bot))));
+        bot.getBankVariables().setEquipment(new ArrayList<>(List.of(getEquipmentByStyle(bot))));
+    }
 
-                    case DRAGON -> setStyleAdditionalItems(bot, bot.getConfig().DRAGON_EQUIPMENT, bot.getConfig().DRAGON_STYLE.equals("MELEE") ? "MELEE" : "RANGE");
+    public static void checkForSpecialTeleport(Bot bot) {
+        String teleport;
+        if (checkTask(bot)) {
+            teleport = bot.getSlayerVariables().getMaster().getTeleport();
+        } else {
+            teleport = bot.getSlayerVariables().getTask().getTeleport();
+        }
 
-                    case DAGANNOTH_SUPREME ->
-                            setStyleAdditionalItems(bot, bot.getConfig().DAGANNOTH_SUPREME_EQUIPMENT, "MELEE");
-                    case DAGANNOTH_PRIME ->
-                            setStyleAdditionalItems(bot, bot.getConfig().DAGANNOTH_PRIME_EQUIPMENT, "RANGE");
-                    case DAGANNOTH_REX ->
-                            setStyleAdditionalItems(bot, bot.getConfig().DAGANNOTH_REX_EQUIPMENT, "MAGIC");
+        if(teleport.equals("FAIRY")){
+            addSpecialTeleportItem(bot, "FAIRY_RING");
+        }else if(teleport.equals("TREE")){
+            addSpecialTeleportItem(bot, "SPIRIT_TREE");
+        }else{
+            addSpecialTeleportItem(bot, TeleportLocations.valueOf(teleport).getTeleportObject(bot));
+        }
+    }
 
-                    case DUSK -> setStyleAdditionalItems(bot, bot.getConfig().DUSK_EQUIPMENT, "MELEE");
-                    case DAWN -> setStyleAdditionalItems(bot, bot.getConfig().DAWN_EQUIPMENT, "RANGE");
+    public static void checkForMultipleStyles(Bot bot) {
+        if (!bot.getSlayerVariables().isBossTask()) return;
 
-                    case VORKATH -> setStyleAdditionalItems(bot, bot.getConfig().VORKATH_EQUIPMENT, bot.getConfig().DRAGON_STYLE.equals("MELEE") ? "MELEE" : "RANGE");
-                    case KRAKEN -> setStyleAdditionalItems(bot, bot.getConfig().KRAKEN_EQUIPMENT, "MAGIC");
-                    case CERBERUS -> setStyleAdditionalItems(bot, bot.getConfig().CERBERUS_EQUIPMENT, "MELEE");
-                    case THERMY -> setStyleAdditionalItems(bot, bot.getConfig().THERMY_EQUIPMENT, "MELEE");
-                    case HYDRA -> setStyleAdditionalItems(bot, bot.getConfig().HYDRA_EQUIPMENT, "RANGE");
+        ArrayList<AttackStyles> additionalStyles = bot.getSlayerVariables().getBoss().getAdditionalStyles();
+        if (additionalStyles == null || additionalStyles.isEmpty()) return;
 
-                    case FIGHT_CAVES -> setStyleAdditionalItems(bot, bot.getConfig().FIGHT_CAVES_EQUIPMENT, "RANGE");
-                    case INFERNO -> setStyleAdditionalItems(bot, bot.getConfig().INFERNO_EQUIPMENT, "RANGE");
-                    case NIBBLER_FREEZE -> setStyleAdditionalItems(bot, bot.getConfig().NIBBLER_FREEZE_EQUIPMENT, "MAGIC");
-                    case INFERNO_DEFENSIVE -> setStyleAdditionalItems(bot, bot.getConfig().INFERNO_DEFENSIVE_EQUIPMENT, "MAGIC");
-                    case INFERNO_HYBRID -> setStyleAdditionalItems(bot, bot.getConfig().INFERNO_HYBRID_EQUIPMENT, "MAGIC");
-                }
-            }
+        log.info("This task has additional styles");
+        handleAdditionalStyle(bot, additionalStyles.get(0));
+    }
+
+    private static void handleAdditionalStyle(Bot bot, AttackStyles style) {
+        switch (style) {
+            case MELEE -> setStyleAdditionalItems(bot, bot.getConfig().MELEE_EQUIPMENT, "MELEE");
+            case RANGE -> setStyleAdditionalItems(bot, bot.getConfig().RANGE_EQUIPMENT, "RANGE");
+            case MAGIC -> setStyleAdditionalItems(bot, bot.getConfig().MAGIC_EQUIPMENT, "MAGIC");
+
+            case KALPHITE -> setStyleAdditionalItems(bot, bot.getConfig().KALPHITE_EQUIPMENT, "MELEE");
+            case KALPHITE_QUEEN_P1 -> setStyleAdditionalItems(bot, bot.getConfig().KALPHITE_QUEEN_P1_EQUIPMENT, "MELEE");
+            case KALPHITE_QUEEN_P2 -> setStyleAdditionalItems(bot, bot.getConfig().KALPHITE_QUEEN_P2_EQUIPMENT, "RANGE");
+
+            case DRAGON -> setStyleAdditionalItems(bot, bot.getConfig().DRAGON_EQUIPMENT,
+                    bot.getConfig().DRAGON_STYLE.equals("MELEE") ? "MELEE" : "RANGE");
+
+            case DAGANNOTH_SUPREME -> setStyleAdditionalItems(bot, bot.getConfig().DAGANNOTH_SUPREME_EQUIPMENT, "MELEE");
+            case DAGANNOTH_PRIME -> setStyleAdditionalItems(bot, bot.getConfig().DAGANNOTH_PRIME_EQUIPMENT, "RANGE");
+            case DAGANNOTH_REX -> setStyleAdditionalItems(bot, bot.getConfig().DAGANNOTH_REX_EQUIPMENT, "MAGIC");
+
+            case DUSK -> setStyleAdditionalItems(bot, bot.getConfig().DUSK_EQUIPMENT, "MELEE");
+            case DAWN -> setStyleAdditionalItems(bot, bot.getConfig().DAWN_EQUIPMENT, "RANGE");
+
+            case VORKATH -> setStyleAdditionalItems(bot, bot.getConfig().VORKATH_EQUIPMENT,
+                    bot.getConfig().DRAGON_STYLE.equals("MELEE") ? "MELEE" : "RANGE");
+
+            case KRAKEN -> setStyleAdditionalItems(bot, bot.getConfig().KRAKEN_EQUIPMENT, "MAGIC");
+            case CERBERUS -> setStyleAdditionalItems(bot, bot.getConfig().CERBERUS_EQUIPMENT, "MELEE");
+            case THERMY -> setStyleAdditionalItems(bot, bot.getConfig().THERMY_EQUIPMENT, "MELEE");
+            case HYDRA -> setStyleAdditionalItems(bot, bot.getConfig().HYDRA_EQUIPMENT, "RANGE");
+
+            case FIGHT_CAVES -> setStyleAdditionalItems(bot, bot.getConfig().FIGHT_CAVES_EQUIPMENT, "RANGE");
+            case INFERNO -> setStyleAdditionalItems(bot, bot.getConfig().INFERNO_EQUIPMENT, "RANGE");
+            case NIBBLER_FREEZE -> setStyleAdditionalItems(bot, bot.getConfig().NIBBLER_FREEZE_EQUIPMENT, "MAGIC");
+            case INFERNO_DEFENSIVE -> setStyleAdditionalItems(bot, bot.getConfig().INFERNO_DEFENSIVE_EQUIPMENT, "MAGIC");
+            case INFERNO_HYBRID -> setStyleAdditionalItems(bot, bot.getConfig().INFERNO_HYBRID_EQUIPMENT, "MAGIC");
         }
     }
 
     private static void setStyleAdditionalItems(Bot bot, String[] equipment, String style) {
-        log.info("Adding " + Arrays.toString(equipment) + " to inventory items");
+        log.info("Adding {} to inventory items", Arrays.toString(equipment));
         switch (style) {
             case "MELEE" -> bot.getBankVariables().setMelee(true);
             case "RANGE" -> bot.getBankVariables().setRange(true);
             case "MAGIC" -> bot.getBankVariables().setMagic(true);
         }
         for (String item : equipment) {
-            if (!item.equals("")) {
+            if (!item.isEmpty()) {
                 bot.getBankVariables().addAdditionalItems(new ArrayList<>(List.of(item)));
                 bot.getBankVariables().addAdditionalItemsQtys(new ArrayList<>(List.of(1)));
             }
@@ -165,54 +186,53 @@ public class BankUtils {
     }
 
     public static void interactBank(Bot bot, GameObject bank) {
-        if (bank != null) {
-            if (bank.isVisible()) {
-                if(bank.getDefinition().getActions().contains("Bank")){
-                    bank.interact("Bank");
-                }else{
-                    bank.interact("Use");
-                }
-                Utils.delay(150, 200);
-                delayWhileMoving(450, 600);
-            } else {
-                Camera.turnTo(bank);
-            }
-        } else {
+        if (bank == null || bank.getDefinition() == null) {
             bot.getSlayerVariables().setState(SlayerStates.PATHING_SETUP);
             log.info("Problem finding Bank.");
             retry(bot, "Problem finding Bank.");
+            return;
         }
+
+        if (!bank.isVisible()) Camera.turnTo(bank);
+
+        if(bank.getDefinition().getActions().contains("Bank")){
+            bank.interact("Bank");
+        }else{
+            bank.interact("Use");
+        }
+        Utils.delay(150, 200);
+        delayWhileMoving(450, 600);
     }
 
-    public static void isUsingHouse(Bot bot) {
+    public static void checkForHouse(Bot bot) {
         String teleport = bot.getConfig().USING_HOUSE ? bot.getConfig().HOUSE_TELEPORT : bot.getConfig().BANK_TELEPORT;
         handleTeleportTabsAndRunes(bot, teleport);
     }
 
-    public static void isUsingSpell(Bot bot) {
+    public static void checkForSpell(Bot bot) {
         String spell = bot.getSlayerVariables().getTask().getSpell();
         handleSpellRunes(bot, SpellsData.getSpell(spell), 2000);
     }
 
 
 
-    public static void isUsingCannon(Bot bot) {
+    public static void checkForCannon(Bot bot) {
         bot.getBankVariables().addAdditionalItems(new ArrayList<>(List.of((bot.getConfig().USING_CANNON && !Objects.equals(bot.getSlayerVariables().getTask().getCannon(), "")) ? new String[]{"CANNONBALL", "CANNON_BASE", "CANNON_STAND", "CANNON_FURNACE", "CANNON_BARRELS"} : new String[]{})));
         bot.getBankVariables().addAdditionalItemsQtys(new ArrayList<>(List.of((bot.getConfig().USING_CANNON && !Objects.equals(bot.getSlayerVariables().getTask().getCannon(), "")) ? new Integer[]{1000, 1, 1, 1, 1} : new Integer[]{})));
     }
 
-    public static void isUsingRunePouch(Bot bot) {
-        log.info("Rune pouch is: " + bot.getConfig().RUNE_POUCH);
+    public static void checkForRunePouch(Bot bot) {
+        log.info("Rune pouch is: {}", bot.getConfig().RUNE_POUCH);
         bot.getBankVariables().addAdditionalItems(new ArrayList<>(List.of(bot.getConfig().RUNE_POUCH != null ? new String[]{bot.getConfig().RUNE_POUCH} : new String[]{})));
         bot.getBankVariables().addAdditionalItemsQtys(new ArrayList<>(List.of(bot.getConfig().RUNE_POUCH != null ? new Integer[]{1} : new Integer[]{})));
     }
 
-    public static void isUsingThralls(Bot bot) {
+    public static void checkForThralls(Bot bot) {
         bot.getBankVariables().addAdditionalItems(new ArrayList<>(List.of((bot.getConfig().USING_THRALLS && Objects.equals(bot.getSlayerVariables().getTask().getSpell(), "THRALL")) ? new String[]{"BOOK_OF_THE_DEAD"} : new String[]{})));
         bot.getBankVariables().addAdditionalItemsQtys(new ArrayList<>(List.of((bot.getConfig().USING_THRALLS && Objects.equals(bot.getSlayerVariables().getTask().getSpell(), "THRALL")) ? new Integer[]{1} : new Integer[]{})));
     }
 
-    public static void isUsingPotions(Bot bot) {
+    public static void checkForPotions(Bot bot) {
         if(Objects.equals(bot.getConfig().MELEE_POTION, SUPER_SET.toString())){
             bot.getBankVariables().setPotions(new ArrayList<>(List.of(new String[]{
                     "SUPER_ATTACK",
@@ -256,11 +276,11 @@ public class BankUtils {
                     bot.getConfig().ANTIPOISON_POTION_QTY,
             })));
         }
-        log.info("Potion list is: " + bot.getBankVariables().getPotions());
-        log.info("Potion qty list is: " + bot.getBankVariables().getPotionQtys());
+        log.info("Potion list is: {}", bot.getBankVariables().getPotions());
+        log.info("Potion qty list is: {}", bot.getBankVariables().getPotionQtys());
     }
 
-    public static void isUsingHealing(Bot bot) {
+    public static void checkForHealing(Bot bot) {
         if (bot.getSlayerVariables().isBossTask()) {
             bot.getBankVariables().setHealing(bot.getConfig().BOSS_FOOD);
             bot.getBankVariables().setHealingQty(bot.getConfig().BOSS_FOOD_QTY);
@@ -271,7 +291,7 @@ public class BankUtils {
         bot.getBankVariables().setHealingEscapeQty(bot.getConfig().FOOD_ESCAPE_QTY);
     }
 
-    public static void isUsingSpecialTeleport(Bot bot, String teleport) {
+    public static void addSpecialTeleportItem(Bot bot, String teleport) {
         //TODO jewellery case, spirit tree case?
         if (!bot.getBankVariables().getAdditionalItems().contains("CONSTRUCTION_CAPE") && Objects.equals(teleport, "CONSTRUCTION_CAPE")) {
             bot.getBankVariables().addAdditionalItems(new ArrayList<>(List.of(bot.getConfig().DIARY_KOUREND_ELITE ? new String[]{} : new String[]{"CONSTRUCTION_CAPE"})));
@@ -296,8 +316,8 @@ public class BankUtils {
     }
 
     public static void handleTeleportTabsAndRunes(Bot bot, String teleport){
-        log.info("Teleport is: " + teleport);
-        log.info("Using teleport tabs is: " + bot.getConfig().isUSING_TELEPORT_TABS());
+        log.info("Teleport is: {}", teleport);
+        log.info("Using teleport tabs is: {}", bot.getConfig().isUSING_TELEPORT_TABS());
         if(teleport.contains("TELEPORT") && bot.getConfig().isUSING_TELEPORT_TABS()){
             bot.getBankVariables().addAdditionalItems(new ArrayList<>(List.of(teleport)));
             bot.getBankVariables().addAdditionalItemsQtys(new ArrayList<>(List.of(10)));
@@ -403,9 +423,8 @@ public class BankUtils {
                 tool = getBankUsablePickaxe(bot);
                 BankUtils.withdrawTools();
                 return true;
-            }else {
-                //TODO
-                //Utils.tool = getInvUsablePickaxe();
+            }else{
+                return isPickaxeInInventory();
             }
         }
         return false;
@@ -481,7 +500,7 @@ public class BankUtils {
     public static void checkForAdditionalItems(Bot bot) {
         String item = bot.getSlayerVariables().getTask().getItem();
         if(item == null) return;
-        if (!item.equals("")) {
+        if (!item.isEmpty()) {
             bot.getBankVariables().setAntifire(item.equals("ANTI_FIRE"));
             bot.getBankVariables().setAntipoison(item.equals("ANTI_POISON"));
             addAdditionalItems(bot, item);
@@ -489,13 +508,15 @@ public class BankUtils {
     }
 
     public static void checkForBossItems(Bot bot) {
-        ArrayList<String> bossItems = bot.getSlayerVariables().getBoss().getAdditionalItems();
-        if (bossItems != null) {
-            bot.getBankVariables().setAntifire(bossItems.contains("ANTI_FIRE"));
-            bot.getBankVariables().setAntipoison(bossItems.contains("ANTI_POISON"));
-            for (String item : bossItems) {
-                if(item == null) continue;
-                addAdditionalItems(bot, item);
+        if (bot.getSlayerVariables().isBossTask()) {
+            ArrayList<String> bossItems = bot.getSlayerVariables().getBoss().getAdditionalItems();
+            if (bossItems != null) {
+                bot.getBankVariables().setAntifire(bossItems.contains("ANTI_FIRE"));
+                bot.getBankVariables().setAntipoison(bossItems.contains("ANTI_POISON"));
+                for (String item : bossItems) {
+                    if(item == null) continue;
+                    addAdditionalItems(bot, item);
+                }
             }
         }
     }
@@ -513,24 +534,18 @@ public class BankUtils {
     }
 
     public static boolean checkIfWeHaveItem(Bot bot, ItemsData.Item item, int qty) {
+        log.info("checking if we have: " + item.getFullName() + ".");
+        boolean flag;
+
         if (item.hasVariants()) {
-            boolean flag = false;
-            for (String s : item.getVariantNames()) {
-                log.info("Checking if we have: " + s + ".");
-                if (checkInventory(s)) {
-                    flag = true;
-                }
-            }
-            if (!flag) {
-                setMissingItem(bot, item, qty);
-                return false;
-            }
+            flag = checkVariantNames(item);
         } else {
-            log.info("checking if we have: " + item.getFullName() + ".");
-            if (!checkInventory(item.getFullName())) {
-                setMissingItem(bot, item, qty);
-                return false;
-            }
+            flag = Inventory.contains(item.getFullName());
+        }
+
+        if (!flag) {
+            setMissingItem(bot, item, qty);
+            return false;
         }
         return true;
     }
@@ -542,53 +557,151 @@ public class BankUtils {
         return checkIfWeHaveHealing(bot);
     }
 
-    public static boolean checkIfWeHaveAdditionalItems(Bot bot) {
-        ArrayList<Integer> indexes = checkEquipment(bot, bot.getBankVariables().getAdditionalItems());
-        for (int i = 0; i < bot.getBankVariables().getAdditionalItems().size(); i++) {
-            if (indexes.contains(i)) {
-                ItemsData.Item item = ItemsData.getItem(bot.getBankVariables().getAdditionalItems().get(i));
-                log.info("itemName is: " + item.getFullName());
-                try {
-                    if (!BankUtils.checkIfItemIsTools(bot, false, item)) {
-                        if (item.hasVariants()) {
-                            boolean exists = false;
-                            log.info("Item has versions.");
-                            for (String itemNameVersion : item.getVariantNames()) {
-                                log.info("checking if we have: " + itemNameVersion + ".");
-                                if (checkInventory(itemNameVersion)) {
-                                    log.info("we do have " + itemNameVersion + ".");
-                                    exists = true;
-                                    break;
-                                }else{
-                                    log.info("we could not find " + itemNameVersion + ".");
-                                }
-                            }
-                            if (exists) {
-                                continue;
-                            }
-                            log.info("we do not have " + item.getFullName() + ".");
-                            setMissingItem(bot, item, bot.getBankVariables().getAdditionalItemsQtys().get(i));
-                            return false;
-                        }
-                        if (!checkIfWeHaveItem(bot, item, bot.getBankVariables().getAdditionalItemsQtys().get(i)))
-                            return false;
-                    } else {
-                        log.info("checking if we have: " + item.getFullName() + ".");
-                        if (!checkInventoryPattern(item.getFullName())) {
-                            setMissingItem(bot, item, bot.getBankVariables().getAdditionalItemsQtys().get(i));
-                            return false;
-                        }
-                    }
-                } catch (IllegalArgumentException e) {
-                    String[] invalidItemTrace = String.valueOf(e).split("\\.");
-                    log.info("Illegal item not supported: " + invalidItemTrace[invalidItemTrace.length - 1]);
-                    ClientUI.showAlert(ClientUI.AlertLevel.ERROR, "Illegal item not supported: " + invalidItemTrace[invalidItemTrace.length - 1]);
-                    stop(bot, "Illegal item not supported: " + invalidItemTrace[invalidItemTrace.length - 1]);
-                }
-            }
+    public static boolean checkIfWeHavePotions(Bot bot) {
+        if (bot.getBankVariables().getPotions().isEmpty()) return true;
+
+        int offset = handleSuperSetOffset(bot);
+        return validateAllPotions(bot, offset);
+    }
+
+    private static int handleSuperSetOffset(Bot bot) {
+        if (!Objects.equals(bot.getConfig().getMELEE_POTION(), SUPER_SET.toString()))
+            return 0;
+
+        return validateSuperSetPotions(bot) ? 3 : 0;
+    }
+
+    private static boolean validateSuperSetPotions(Bot bot) {
+        if (!bot.getBankVariables().isMelee()) return true;
+
+        return validatePotion(bot, "SUPER_ATTACK", 0) &&
+                validatePotion(bot, "SUPER_STRENGTH", 1) &&
+                validatePotion(bot, "SUPER_DEFENCE", 2);
+    }
+
+    private static boolean validateAllPotions(Bot bot, int offset) {
+        return validateCombatPotions(bot, offset) &&
+                validateUtilityPotions(bot, offset);
+    }
+
+    private static boolean validateCombatPotions(Bot bot, int offset) {
+        if (!validateMeleePotions(bot, offset)) return false;
+        if (!validateRangePotions(bot, offset)) return false;
+        if (!validateMagicPotions(bot, offset)) return false;
+        return true;
+    }
+
+    private static boolean validateUtilityPotions(Bot bot, int offset) {
+        if (!validatePotion(bot, bot.getConfig().ENERGY_POTION, 3 + offset)) return false;
+        if (!validatePotion(bot, bot.getConfig().RESTORE_POTION, 4 + offset)) return false;
+        if (!validateAntifirePotions(bot, offset)) return false;
+        if (!validateAntipoisonPotions(bot, offset)) return false;
+        return true;
+    }
+
+    private static boolean validateMeleePotions(Bot bot, int offset) {
+        return !bot.getBankVariables().isMelee() ||
+                validatePotion(bot, bot.getConfig().MELEE_POTION, offset);
+    }
+
+    private static boolean validateRangePotions(Bot bot, int offset) {
+        return !bot.getBankVariables().isRange() ||
+                validatePotion(bot, bot.getConfig().RANGE_POTION, 1 + offset);
+    }
+
+    private static boolean validateMagicPotions(Bot bot, int offset) {
+        return !bot.getBankVariables().isMagic() ||
+                validatePotion(bot, bot.getConfig().MAGIC_POTION, 2 + offset);
+    }
+
+    private static boolean validateAntifirePotions(Bot bot, int offset) {
+        return !bot.getBankVariables().isAntifire() ||
+                validatePotion(bot, bot.getConfig().ANTIFIRE_POTION, 5 + offset);
+    }
+
+    private static boolean validateAntipoisonPotions(Bot bot, int offset) {
+        return !bot.getBankVariables().isAntipoison() ||
+                validatePotion(bot, bot.getConfig().ANTIPOISON_POTION, 6 + offset);
+    }
+
+    private static boolean validatePotion(Bot bot, String potion, int index) {
+        return Objects.equals(bot.getBankVariables().getPotions().get(index), "") ||
+                checkPotion(bot, potion);
+    }
+
+    public static boolean checkIfWeHaveHealing(Bot bot) {
+        if (bot.getBankVariables().getHealing() == null) return true;
+        if (bot.getBankVariables().getHealing().isEmpty()) return true;
+        if (bot.getBankVariables().getHealing().equals("NONE")) return true;
+        log.info("bot healing qty: {}", bot.getBankVariables().getHealingQty());
+
+        return checkIfWeHaveItem(bot, ItemsData.getItem(bot.getBankVariables().getHealing()), bot.getBankVariables().getHealingQty());
+    }
+
+
+    public static void setMissingItem(Bot bot, ItemsData.Item item, int qty) {
+        bot.getBankVariables().setCurItem(item);
+        bot.getBankVariables().setCurQty(qty);
+    }
+
+    public static boolean checkPotion(Bot bot, String potion) {
+        int qty = bot.getBankVariables().getPotionQtys().get(bot.getBankVariables().getPotions().indexOf(potion));
+        if (qty != 0) {
+            return checkIfWeHaveItem(bot, ItemsData.getItem(potion), qty);
         }
         return true;
     }
+
+    public static boolean checkVariantNames(ItemsData.Item item) {
+        for (String itemNameVersion : item.getVariantNames()) {
+            if (Inventory.contains(itemNameVersion)) {
+                log.info("we do have {}.", itemNameVersion);
+                return true;
+            }
+        }
+
+        log.info("we could not find {}.", item.getFullName());
+        return false;
+    }
+
+    public static boolean checkIfWeHaveAdditionalItems(Bot bot) {
+        log.info("Checking if we have additional items.");
+        log.info("Additional items are: {}", bot.getBankVariables().getAdditionalItems());
+
+        ArrayList<Integer> missingIndexes = getMissingEquipment(bot, bot.getBankVariables().getAdditionalItems());
+        return validateMissingItems(bot, missingIndexes);
+    }
+
+    private static boolean validateMissingItems(Bot bot, ArrayList<Integer> missingIndexes) {
+        for (int index : missingIndexes) {
+            ItemsData.Item item = getItemAtIndex(bot, index);
+            if (item == null) continue;
+
+            if (!validateItem(bot, item, index)) return false;
+        }
+        return true;
+    }
+
+    private static ItemsData.Item getItemAtIndex(Bot bot, int index) {
+        String itemName = bot.getBankVariables().getAdditionalItems().get(index);
+        return ItemsData.getItem(itemName);
+    }
+
+    private static boolean validateItem(Bot bot, ItemsData.Item item, int index) {
+        if (checkIfItemIsTools(bot, false, item)) {
+            return validateToolItem(bot, item);
+        }
+        return checkIfWeHaveItem(bot, item, bot.getBankVariables().getAdditionalItemsQtys().get(index));
+    }
+
+    private static boolean validateToolItem(Bot bot, ItemsData.Item item) {
+        if (checkInventoryPattern(item.getFullName())) return true;
+
+        setMissingItem(bot, item, 1);
+        return false;
+    }
+
+    //BELOW HERE NEEDS CLEANING
 
     public static boolean checkIfWeHaveRunes(Bot bot) {
         if (bot.getConfig().RUNE_POUCH != null) {
@@ -650,67 +763,6 @@ public class BankUtils {
             return false;
         }
         log.info("Rune pouch is full");
-        return true;
-    }
-
-    public static boolean checkIfWeHavePotions(Bot bot) {
-        int offset = 0;
-        if(Objects.equals(bot.getConfig().getMELEE_POTION(), SUPER_SET.toString())){
-            offset = 3;
-            if (bot.getBankVariables().isMelee() && !Objects.equals(bot.getBankVariables().getPotions().get(0), "")) {
-                if (!checkPotion(bot, "SUPER_ATTACK")) return false;
-            }
-            if (bot.getBankVariables().isMelee() && !Objects.equals(bot.getBankVariables().getPotions().get(1), "")) {
-                if (!checkPotion(bot, "SUPER_STRENGTH")) return false;
-            }
-            if (bot.getBankVariables().isMelee() && !Objects.equals(bot.getBankVariables().getPotions().get(2), "")) {
-                if (!checkPotion(bot, "SUPER_DEFENCE")) return false;
-            }
-        }else{
-            if (bot.getBankVariables().isMelee() && !Objects.equals(bot.getBankVariables().getPotions().get(0), "")) {
-                if (!checkPotion(bot, bot.getConfig().MELEE_POTION)) return false;
-            }
-        }
-        if (bot.getBankVariables().isRange() && !Objects.equals(bot.getBankVariables().getPotions().get(1 + offset), "")) {
-            if (!checkPotion(bot, bot.getConfig().RANGE_POTION)) return false;
-        }
-        if (bot.getBankVariables().isMagic() && !Objects.equals(bot.getBankVariables().getPotions().get(2 + offset), "")) {
-            if (!checkPotion(bot, bot.getConfig().MAGIC_POTION)) return false;
-        }
-        if (!Objects.equals(bot.getBankVariables().getPotions().get(3 + offset), "")) {
-            if (!checkPotion(bot, bot.getConfig().ENERGY_POTION)) return false;
-        }
-        if (!Objects.equals(bot.getBankVariables().getPotions().get(4 + offset), "")) {
-            if (!checkPotion(bot, bot.getConfig().RESTORE_POTION)) return false;
-        }
-        if (bot.getBankVariables().isAntifire() && !Objects.equals(bot.getBankVariables().getPotions().get(5 + offset), "")) {
-            if (!checkPotion(bot, bot.getConfig().ANTIFIRE_POTION)) return false;
-        }
-        if (bot.getBankVariables().isAntipoison() && !Objects.equals(bot.getBankVariables().getPotions().get(6 + offset), "")) {
-            if (!checkPotion(bot, bot.getConfig().ANTIPOISON_POTION)) return false;
-        }
-        return true;
-    }
-
-    public static boolean checkIfWeHaveHealing(Bot bot) {
-        if (bot.getBankVariables().getHealing().equals("")) return true;
-        if (bot.getBankVariables().getHealing().equals("NONE")) return true;
-        log.info("bot healing qty: " + bot.getBankVariables().getHealingQty());
-
-        return checkIfWeHaveItem(bot, ItemsData.getItem(bot.getBankVariables().getHealing()), bot.getBankVariables().getHealingQty());
-    }
-
-
-    public static void setMissingItem(Bot bot, ItemsData.Item item, int qty) {
-        bot.getBankVariables().setCurItem(item);
-        bot.getBankVariables().setCurQty(qty);
-    }
-
-    public static boolean checkPotion(Bot bot, String potion) {
-        int qty = bot.getBankVariables().getPotionQtys().get(bot.getBankVariables().getPotions().indexOf(potion));
-        if (qty != 0) {
-            return checkIfWeHaveItem(bot, ItemsData.getItem(potion), qty);
-        }
         return true;
     }
 }

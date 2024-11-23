@@ -28,10 +28,11 @@ public class GetSlayerInfo extends LeafTask {
         if (!SlayerUtils.checkIfEquipmentIsConfigured(bot)) {
             return;
         }
-        BankUtils.setBankingParameters(bot);
         if (SlayerUtils.checkTask(bot) || (SlayerUtils.checkSkip(bot))) {
+            BankUtils.setBankingParameters(bot);
             doneOrSkipTask();
         } else if (!SlayerUtils.checkIfWeAreAtDestination(bot)) {
+            BankUtils.setBankingParameters(bot);
             setupTask();
         } else {
             log.info("We can start combat");
@@ -59,8 +60,10 @@ public class GetSlayerInfo extends LeafTask {
     }
 
     public void setupTask() {
-        //TODO check if we have equipment too?
-        if (BankUtils.checkIfWeHaveItems(bot)) {
+        if (
+                BankUtils.checkIfWeHaveItems(bot) &&
+                EquipmentUtils.checkIfWeHaveEquipment(bot, bot.getBankVariables().getEquipment())
+        ) {
             log.info("We have the required items");
             if(Bank.isOpen()) Bank.close();
             bot.getSlayerVariables().setState(SlayerStates.PATHING_SETUP);

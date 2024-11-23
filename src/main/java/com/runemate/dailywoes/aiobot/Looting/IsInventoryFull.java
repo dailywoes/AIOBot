@@ -4,6 +4,7 @@ import com.runemate.dailywoes.aiobot.Combat.IsThereAvoidableAttack;
 import com.runemate.dailywoes.aiobot.Data.GameData.ItemsData;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utility.DoNothing;
+import com.runemate.dailywoes.aiobot.Utils.ItemUtils;
 import com.runemate.game.api.hybrid.entities.GroundItem;
 import com.runemate.game.api.hybrid.entities.Player;
 import com.runemate.game.api.hybrid.entities.definitions.ItemDefinition;
@@ -14,7 +15,6 @@ import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import static com.runemate.dailywoes.aiobot.Utils.Utils.convertName;
-import static com.runemate.dailywoes.aiobot.Utils.Utils.isItemWorthPickingUp;
 
 @Log4j2
 @AllArgsConstructor
@@ -55,7 +55,7 @@ public class IsInventoryFull extends BranchTask {
     @Override
     public TreeTask failureTask() {
         log.info("Inventory is not full");
-        if(isItemWorthPickingUp(bot, item)) return new PickupLoot(bot, item);
+        if(ItemUtils.isItemWorthPickingUp(bot, item)) return new PickupLoot(bot, item);
         return new DoNothing();
     }
 }

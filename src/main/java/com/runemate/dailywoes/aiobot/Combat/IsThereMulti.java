@@ -30,7 +30,7 @@ public class IsThereMulti extends BranchTask {
     @Override
     public TreeTask successTask() {
         log.debug("Player is in multi-combat area");
-        return new AmIAttacking(bot, player);
+        return new IsThereNewTarget(bot, player);
     }
 
     @Override

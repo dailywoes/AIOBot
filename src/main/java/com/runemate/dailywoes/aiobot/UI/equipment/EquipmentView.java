@@ -17,7 +17,6 @@ import java.util.List;
 @Getter
 public abstract class EquipmentView extends SettingsView {
     final EquipmentNodes nodes;
-    final EquipmentProps props;
     final Bot bot;
     @Setter
     String profileName = "default";
@@ -25,7 +24,6 @@ public abstract class EquipmentView extends SettingsView {
     public EquipmentView() {
         bot = (Bot) Environment.getBot();
         nodes = new EquipmentNodes();
-        props = new EquipmentProps();
         buildPage();
     }
 

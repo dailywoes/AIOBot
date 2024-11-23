@@ -21,26 +21,42 @@ import java.util.regex.Pattern;
 public class GetSlayerTask extends LeafTask {
     private final Bot bot;
 
+
     @Override
     public void execute() {
-        delay(1500, 2000);
-        String npcName = NPCsData.getNPC(bot.getConfig().SLAYER_MASTER).getFullName();
-        Npc npc = Npcs.newQuery().names(Pattern.compile(npcName)).results().first();
-        if (npc != null) {
-            if (npc.isVisible()) {
-                if (npc.interact("Assignment")) {
-                    log.info("Doing action " + "Assignment" + " on " + npcName);
-                    delay(1500, 2000);
-                    //here is where we check if boss task
-                    bot.getSlayerVariables().setState(SlayerStates.SLAYING_SETUP);
-                    return;
-                }
-            } else {
-                Camera.turnTo(npc);
-            }
+        delay(600, 1200);
+
+        Npc slayerMaster = findSlayerMaster();
+        if (slayerMaster == null) {
+            handleFailedInteraction();
+            return;
         }
-        log.info("Unable to find " + npcName);
-        retry(bot, "Unable to find " + npcName);
+
+        interactWithSlayerMaster(slayerMaster);
+    }
+
+    private Npc findSlayerMaster() {
+        String masterName = NPCsData.getNPC(bot.getConfig().SLAYER_MASTER).getFullName();
+        return Npcs.newQuery()
+                .names(Pattern.compile(masterName))
+                .results()
+                .first();
+    }
+
+    private void interactWithSlayerMaster(Npc master) {
+        if (!master.isVisible()) Camera.turnTo(master);
+
+        if (master.interact("Assignment")) {
+            log.info("Doing action Assignment on {}", master.getName());
+            bot.getSlayerVariables().setState(SlayerStates.SLAYING_SETUP);
+            delay(600, 1200);
+        }
+    }
+
+    private void handleFailedInteraction() {
+        String masterName = NPCsData.getNPC(bot.getConfig().SLAYER_MASTER).getFullName();
+        log.info("Unable to find {}", masterName);
+        retry(bot, "Unable to find " + masterName);
     }
 }
 

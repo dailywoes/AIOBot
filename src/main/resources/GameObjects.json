@@ -258,6 +258,12 @@
     "coordinates" : "1313, 10189, 1",
     "hasDialog" : false
   },
+  "KARUULM_WYRMS_GAP" : {
+    "fullName" : "Lava gap",
+    "action" : "Jump",
+    "coordinates" : "1271, 10176, 0",
+    "hasDialog" : false
+  },
   "ROCKS_ALCHEMICAL_HYDRA" : {
     "fullName" : "Rocks",
     "action" : "Climb",
