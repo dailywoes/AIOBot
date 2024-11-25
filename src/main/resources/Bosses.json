@@ -1,0 +1,492 @@
+{
+  "KREE_ARRA": {
+    "name": "Kree'arra",
+    "taskId": 4556,
+    "attackPriority": [
+      3162,
+      3165,
+      3163,
+      3164
+    ],
+    "prayerPriority": [
+      3162,
+      3165,
+      3163,
+      3164
+    ]
+  },
+  "COMMANDER_ZILYANA": {
+    "name": "Commander Zilyana",
+    "taskId": 4557,
+    "attackPriority": [],
+    "prayerPriority": []
+  },
+  "GENERAL_GRAARDOR": {
+    "name": "General Graardor",
+    "taskId": 4558,
+    "attackPriority": [
+      2215,
+      2217,
+      2218,
+      2216
+    ],
+    "prayerPriority": [
+      2215,
+      2217,
+      2218,
+      2216
+    ]
+  },
+  "KRIL_TSUTSAROTH": {
+    "name": "K'ril Tsutsaroth",
+    "taskId": 4559,
+    "attackPriority": [
+      2215,
+      2217,
+      2218,
+      2216
+    ],
+    "prayerPriority": [
+      2215,
+      2217,
+      2218,
+      2216
+    ]
+  },
+  "DAGANNOTH_KINGS": {
+    "name": "Dagannoth Kings",
+    "taskId": 4560,
+    "attackPriority": [
+      2266,
+      2265,
+      2267
+    ],
+    "prayerPriority": [
+      2266,
+      2265,
+      2267
+    ]
+  },
+  "GIANT_MOLE": {
+    "name": "Giant Mole",
+    "taskId": 4561,
+    "attackPriority": [],
+    "prayerPriority": []
+  },
+  "KALPHITE_QUEEN": {
+    "name": "Kalphite Queen",
+    "taskId": 4562,
+    "attackPriority": [
+      963,
+      965
+    ],
+    "prayerPriority": [
+      965,
+      4304,
+      963,
+      4303,
+      959,
+      962
+    ]
+  },
+  "KING_BLACK_DRAGON": {
+    "name": "King Black Dragon",
+    "taskId": 4563,
+    "attackPriority": [
+      239
+    ],
+    "prayerPriority": [
+      239
+    ]
+  },
+  "CALLISTO": {
+    "name": "Callisto",
+    "taskId": 4564,
+    "attackPriority": [],
+    "prayerPriority": []
+  },
+  "VENENATIS": {
+    "name": "Venenatis",
+    "taskId": 4565,
+    "attackPriority": [
+      12000,
+      6610
+    ],
+    "prayerPriority": [
+      12000,
+      6610
+    ]
+  },
+  "SPINDEL": {
+    "name": "Spindel",
+    "taskId": 4565,
+    "attackPriority": [
+      12001,
+      11998
+    ],
+    "prayerPriority": [
+      12001,
+      11998
+    ]
+  },
+  "VET_ION": {
+    "name": "Vet'ion",
+    "taskId": 4566,
+    "attackPriority": [
+      6614,
+      6613,
+      6612,
+      6611
+    ],
+    "prayerPriority": [
+      6614,
+      6613,
+      6612,
+      6611
+    ]
+  },
+  "CALVARION": {
+    "name": "Cal'varion",
+    "taskId": 4566,
+    "attackPriority": [
+      12108,
+      12107,
+      11994,
+      11993
+    ],
+    "prayerPriority": [
+      12108,
+      12107,
+      11994,
+      11993
+    ]
+  },
+  "CHAOS_ELEMENTAL": {
+    "name": "Chaos Elemental",
+    "taskId": 4567,
+    "attackPriority": [
+      2054
+    ],
+    "prayerPriority": [
+      2054
+    ]
+  },
+  "CHAOS_FANATIC": {
+    "name": "Chaos Fanatic",
+    "taskId": 4568,
+    "attackPriority": [],
+    "prayerPriority": []
+  },
+  "CRAZY_ARCHAEOLOGIST": {
+    "name": "Crazy archaeologist",
+    "taskId": 4569,
+    "attackPriority": [],
+    "prayerPriority": []
+  },
+  "SCORPIA": {
+    "name": "Scorpia",
+    "taskId": 4570,
+    "attackPriority": [],
+    "prayerPriority": []
+  },
+  "ZULRAH": {
+    "name": "Zulrah",
+    "taskId": 4571,
+    "attackPriority": [],
+    "prayerPriority": []
+  },
+  "BARROWS_BROTHERS": {
+    "name": "Barrows Brothers",
+    "taskId": 4572,
+    "attackPriority": [],
+    "prayerPriority": []
+  },
+  "KRAKEN": {
+    "name": "Kraken",
+    "taskId": 4573,
+    "attackPriority": [
+      496,
+      494
+    ],
+    "prayerPriority": [
+      496,
+      494
+    ]
+  },
+  "THERMONUCLEAR_SMOKE_DEVIL": {
+    "name": "Thermonuclear smoke devil",
+    "taskId": 4574,
+    "attackPriority": [
+      499
+    ],
+    "prayerPriority": [
+      499
+    ]
+  },
+  "CERBERUS": {
+    "name": "Cerberus",
+    "taskId": 4575,
+    "attackPriority": [
+      5862,
+      5863,
+      5866
+    ],
+    "prayerPriority": [
+      5862,
+      5863,
+      5866
+    ]
+  },
+  "ABYSSAL_SIRE": {
+    "name": "Abyssal Sire",
+    "taskId": 4576,
+    "attackPriority": [],
+    "prayerPriority": []
+  },
+  "GROTESQUE_GUARDIANS": {
+    "name": "Grotesque Guardians",
+    "taskId": 4577,
+    "attackPriority": [
+      7889,
+      7888,
+      7887,
+      7886,
+      7884,
+      7883,
+      7882,
+      7852,
+      7851
+    ],
+    "prayerPriority": [
+      7884,
+      7883,
+      7882,
+      7852,
+      7851
+    ]
+  },
+  "VORKATH": {
+    "name": "Vorkath",
+    "taskId": 4578,
+    "attackPriority": [
+      8061
+    ],
+    "prayerPriority": [
+      8061
+    ]
+  },
+  "ALCHEMICAL_HYDRA": {
+    "name": "Alchemical Hydra",
+    "taskId": 4579,
+    "attackPriority": [
+      8621,
+      8622,
+      8620,
+      8618,
+      8619,
+      8617,
+      8615,
+      8616
+    ],
+    "prayerPriority": [
+      8621,
+      8622,
+      8620,
+      8618,
+      8619,
+      8617,
+      8615,
+      8616
+    ]
+  },
+  "SARACHNIS": {
+    "name": "Sarachnis",
+    "taskId": 4580,
+    "attackPriority": [
+      8715,
+      8713,
+      8714
+    ],
+    "prayerPriority": [
+      8715,
+      8713,
+      8714
+    ]
+  },
+  "PHANTOM_MUSPAH": {
+    "name": "Phantom Muspah",
+    "taskId": 4581,
+    "attackPriority": [],
+    "prayerPriority": []
+  },
+  "VARDORVIS": {
+    "name": "Vardorvis",
+    "taskId": 4582,
+    "attackPriority": [],
+    "prayerPriority": []
+  },
+  "DUKE_SUCELLUS": {
+    "name": "Duke Sucellus",
+    "taskId": 4583,
+    "attackPriority": [],
+    "prayerPriority": []
+  },
+  "THE_WHISPERER": {
+    "name": "The Whisperer",
+    "taskId": 4584,
+    "attackPriority": [],
+    "prayerPriority": []
+  },
+  "THE_LEVIATHAN": {
+    "name": "The Leviathan",
+    "taskId": 4585,
+    "attackPriority": [],
+    "prayerPriority": []
+  },
+  "TZKAL_ZUK": {
+    "name": "Tzkal-Zuk",
+    "taskId": 0,
+    "attackPriority": [
+      7695,
+      7696,
+      7694,
+      7697,
+      7692,
+      7699,
+      7703,
+      7691,
+      7708,
+      7706,
+      7700,
+      7704,
+      10623,
+      7701,
+      7705,
+      10624,
+      7698,
+      7702,
+      7693
+    ],
+    "prayerPriority": [
+      7700,
+      7704,
+      10623,
+      7701,
+      7705,
+      7708,
+      10624,
+      7699,
+      7703,
+      7698,
+      7702,
+      7697,
+      7693,
+      7692,
+      7694,
+      7695,
+      7696,
+      7691,
+      7706
+    ]
+  },
+  "TZTOK_JAD": {
+    "name": "Tztok-Jad",
+    "taskId": 0,
+    "attackPriority": [
+      3127,
+      3128,
+      2189,
+      2190,
+      3116,
+      3117,
+      2193,
+      2194,
+      3121,
+      3122,
+      3123,
+      3124,
+      2191,
+      3120,
+      2192,
+      3118,
+      3119,
+      3125,
+      3126
+    ],
+    "prayerPriority": [
+      3127,
+      3125,
+      3126,
+      3123,
+      3124,
+      2193,
+      2194,
+      3121,
+      3122,
+      2191,
+      3120,
+      2192,
+      3118,
+      3119,
+      2189,
+      2190,
+      3116,
+      3117,
+      3128
+    ]
+  },
+  "JALTOK_JAD": {
+    "name": "JalTok-Jad",
+    "taskId": 0,
+    "attackPriority": [
+      7700,
+      7704,
+      10623,
+      7701,
+      7705,
+      7708,
+      10624
+    ],
+    "prayerPriority": [
+      7700,
+      7704,
+      10623,
+      7701,
+      7705,
+      7708,
+      10624
+    ]
+  },
+  "SOL_HEREDIT": {
+    "name": "Sol Heredit",
+    "taskId": 0,
+    "attackPriority": [],
+    "prayerPriority": []
+  },
+  "CHAMBERS_OF_XERIC": {
+    "name": "Chambers of Xeric",
+    "taskId": 0,
+    "attackPriority": [],
+    "prayerPriority": []
+  },
+  "TEKTON": {
+    "name": "Tekton",
+    "taskId": 0,
+    "attackPriority": [
+      7544,
+      7545,
+      7543,
+      7542,
+      7541,
+      7540
+    ],
+    "prayerPriority": [
+      7544,
+      7545,
+      7543,
+      7542,
+      7541,
+      7540
+    ]
+  }
+}

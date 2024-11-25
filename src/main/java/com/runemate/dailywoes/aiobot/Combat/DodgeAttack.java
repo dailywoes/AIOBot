@@ -42,7 +42,7 @@ public class DodgeAttack extends LeafTask {
             return;
         }
 
-        delay(1200, 1200);
+        delay(900, 900);
         bot.getCombatVariables().setDelayedAOE(false);
     }
 }

@@ -34,7 +34,7 @@ public class IsBossInventoryFull extends BranchTask {
         ItemDefinition iDef = groundItem.getDefinition();
         if (iDef != null) {
             if (ItemsData.getItem(convertName(iDef.getName())).isFood()) {
-                if (!haveFood(ItemsData.getItem(bot.getBankVariables().getHealing()).getFullName())) {
+                if (!haveFood(ItemsData.getItem(bot.getBankVariables().getHealing()).getName())) {
                     log.info("Do we have room for food on floor.");
                     return new CanWeMakeSpace(bot, player, groundItem);
                 } else {

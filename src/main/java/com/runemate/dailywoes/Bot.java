@@ -41,7 +41,6 @@ public abstract class Bot extends TreeBot implements EmbeddableUI, MenuInteracti
     private CombatListener combatListener = new CombatListener(this);
     private CannonListener cannonListener = new CannonListener(this);
     private ThrallListener thrallListener = new ThrallListener(this);
-    private DangerListener dangerListener = new DangerListener(this);
     private DebugListener debugListener = new DebugListener(this);
     private StuckListener stuckListener = new StuckListener(this);
     private RunListener runListener = new RunListener(this);

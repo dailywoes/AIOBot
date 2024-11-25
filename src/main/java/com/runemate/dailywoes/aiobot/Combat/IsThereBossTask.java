@@ -13,7 +13,6 @@ import com.runemate.game.api.hybrid.entities.Player;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static com.runemate.dailywoes.aiobot.Utils.Utils.haveFood;
@@ -35,7 +34,7 @@ public class IsThereBossTask extends BranchTask {
         if (bot.getCombatVariables().isPrefight()) {
             log.info("Checking if there's loot before starting fight.");
             return new IsThereBossLoot(bot, player);
-        } else if (!haveFood(ItemsData.getItem(bot.getBankVariables().getHealing()).getFullName())) {
+        } else if (!haveFood(ItemsData.getItem(bot.getBankVariables().getHealing()).getName())) {
             log.info("Checking if there's food on the ground when inventory is out of food.");
             return new IsThereBossLoot(bot, player);
         } else {

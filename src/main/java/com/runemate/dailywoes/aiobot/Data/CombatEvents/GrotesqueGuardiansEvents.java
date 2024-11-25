@@ -29,7 +29,7 @@ public enum GrotesqueGuardiansEvents {
         @Override
         public boolean setEvent(Bot bot, Player player) {
             if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return false;
-            GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("THE_CLOISTER_BELL").getFullName()).results().nearest();
+            GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("THE_CLOISTER_BELL").getName()).results().nearest();
             if(o == null) return false;
             Coordinate c = new Coordinate(o.getPosition().getX() + 2, o.getPosition().getY() - 9, o.getPosition().getPlane());
             if(!c.getArea().grow(3, 3).contains(player)){

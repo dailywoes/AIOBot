@@ -9,6 +9,7 @@ import com.runemate.dailywoes.scripts.*;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.Npc;
 import com.runemate.game.api.hybrid.entities.Player;
+import com.runemate.game.api.hybrid.entities.definitions.ItemDefinition;
 import com.runemate.game.api.hybrid.entities.definitions.NpcDefinition;
 import com.runemate.game.api.hybrid.entities.status.CombatGauge;
 import com.runemate.game.api.hybrid.input.direct.DirectInput;
@@ -19,14 +20,11 @@ import com.runemate.game.api.hybrid.local.hud.interfaces.Equipment;
 import com.runemate.game.api.hybrid.local.hud.interfaces.SpriteItem;
 import com.runemate.game.api.hybrid.location.Area;
 import com.runemate.game.api.hybrid.location.Coordinate;
-import com.runemate.game.api.hybrid.region.GameObjects;
-import com.runemate.game.api.hybrid.region.Npcs;
 import com.runemate.game.api.hybrid.region.Players;
 import com.runemate.game.api.hybrid.util.calculations.Distance;
 import com.runemate.game.api.osrs.local.hud.interfaces.Prayer;
 import com.runemate.game.api.script.Execution;
 import lombok.extern.log4j.Log4j2;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.function.Predicate;
@@ -34,7 +32,6 @@ import java.util.function.Predicate;
 import static com.runemate.dailywoes.aiobot.Data.CombatEvents.CombatEvents.*;
 import static com.runemate.dailywoes.aiobot.Data.CombatEvents.GrotesqueGuardiansEvents.*;
 import static com.runemate.dailywoes.aiobot.Data.CombatEvents.InfernoEvents.*;
-import static com.runemate.dailywoes.aiobot.Data.CombatEvents.TzKalZukEvents.FOLLOW_ZUK_SHIELD;
 import static com.runemate.dailywoes.aiobot.Utils.EquipmentUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.PathingUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
@@ -78,13 +75,19 @@ public class CombatUtils {
     }
 
     public static List<Monster> getNearbySlayerMonsters(Bot bot, List<Monster> monsters){
-        SlayerMonsters sm = SlayerMonsters.valueOf(bot.getSlayerVariables().getTask().getMonster());
-        log.info("Slayer monster is: " + sm);
-        log.info("Slayer monster full name is: " + sm.getFullName(bot.getSlayerVariables().getTask().getLocation()));
-        return monsters.stream().filter((m) ->
+        String slayerMonsterLocation = bot.getSlayerVariables().getTask().getLocation();
+        String slayerMonsterKey = bot.getSlayerVariables().getTask().getMonster();
+
+        SlayerMonsterData.SlayerMonster slayerMonster = SlayerMonsterData.getMonster(slayerMonsterKey);
+//
+//        log.info("Slayer monster is: {}", slayerMonster);
+//        log.info("Slayer monster full name is: {}", slayerMonster.getName(slayerMonsterLocation));
+
+        return monsters.stream().filter((monster) ->
                 Objects.equals(
-                        m.getMonster().getFullName(),
-                        sm.getFullName(bot.getSlayerVariables().getTask().getLocation()))
+                        monster.getMonster().getName(),
+                        slayerMonster.getName(slayerMonsterLocation)
+                )
         ).toList();
     }
 
@@ -102,163 +105,26 @@ public class CombatUtils {
                 m.isAlive();
     }
 
-    public static Coordinate vorkathPosByStyle(Bot bot, GameObject o) {
-        Coordinate eventPos;
-        if(bot.getConfig().DRAGON_STYLE.equals("MELEE")){
-            eventPos = new Coordinate(o.getPosition().getX(), o.getPosition().getY() + 8, o.getPosition().getPlane());
-        }else{
-            eventPos = new Coordinate(o.getPosition().getX(), o.getPosition().getY() + 4, o.getPosition().getPlane());
-        }
-        return eventPos;
-    }
-
-    public static String[] getEquipmentByStyle(Bot bot) {
-        if (bot.getCombatVariables().getStyle() == null) {
-            bot.getCombatVariables().setStyle(AttackStyles.MELEE);
-        }
-        return switch (bot.getCombatVariables().getStyle()) {
-            case MELEE -> {
-                bot.getBankVariables().setMelee(true);
-                yield bot.getConfig().MELEE_EQUIPMENT;
-            }
-            case RANGE -> {
-                bot.getBankVariables().setRange(true);
-                yield bot.getConfig().RANGE_EQUIPMENT;
-            }
-            case MAGIC -> {
-                bot.getBankVariables().setMagic(true);
-                yield bot.getConfig().MAGIC_EQUIPMENT;
-            }
-            case KALPHITE -> {
-                bot.getBankVariables().setMelee(true);
-                yield bot.getConfig().KALPHITE_EQUIPMENT;
-            }
-            case KALPHITE_QUEEN_P1 -> {
-                bot.getBankVariables().setMelee(true);
-                yield bot.getConfig().KALPHITE_QUEEN_P1_EQUIPMENT;
-            }
-            case KALPHITE_QUEEN_P2 -> {
-                bot.getBankVariables().setRange(true);
-                yield bot.getConfig().KALPHITE_QUEEN_P2_EQUIPMENT;
-            }
-            case DRAGON -> {
-                if(bot.getConfig().DRAGON_STYLE.equals("MELEE")){
-                    bot.getBankVariables().setMelee(true);
-                }else{
-                    bot.getBankVariables().setRange(true);
-                }
-                yield bot.getConfig().DRAGON_EQUIPMENT;
-            }
-            case DAGANNOTH_SUPREME -> {
-                bot.getBankVariables().setMelee(true);
-                yield bot.getConfig().DAGANNOTH_SUPREME_EQUIPMENT;
-            }
-            case DAGANNOTH_PRIME -> {
-                bot.getBankVariables().setRange(true);
-                yield bot.getConfig().DAGANNOTH_PRIME_EQUIPMENT;
-            }
-            case DAGANNOTH_REX -> {
-                bot.getBankVariables().setMagic(true);
-                yield bot.getConfig().DAGANNOTH_REX_EQUIPMENT;
-            }
-            case DUSK -> {
-                bot.getBankVariables().setMelee(true);
-                yield bot.getConfig().DUSK_EQUIPMENT;
-            }
-            case DAWN -> {
-                bot.getBankVariables().setRange(true);
-                yield bot.getConfig().DAWN_EQUIPMENT;
-            }
-            case VORKATH -> {
-                if(bot.getConfig().DRAGON_STYLE.equals("MELEE")){
-                    bot.getBankVariables().setMelee(true);
-                }else{
-                    bot.getBankVariables().setRange(true);
-                }
-                yield bot.getConfig().VORKATH_EQUIPMENT;
-            }
-            case KRAKEN -> {
-                bot.getBankVariables().setMagic(true);
-                yield bot.getConfig().KRAKEN_EQUIPMENT;
-            }
-            case CERBERUS -> {
-                bot.getBankVariables().setMelee(true);
-                yield bot.getConfig().CERBERUS_EQUIPMENT;
-            }
-            case THERMY -> {
-                bot.getBankVariables().setMelee(true);
-                yield bot.getConfig().THERMY_EQUIPMENT;
-            }
-            case HYDRA -> {
-                bot.getBankVariables().setRange(true);
-                yield bot.getConfig().HYDRA_EQUIPMENT;
-            }
-            case FIGHT_CAVES -> {
-                bot.getBankVariables().setRange(true);
-                yield bot.getConfig().FIGHT_CAVES_EQUIPMENT;
-            }
-            case INFERNO -> {
-                bot.getBankVariables().setRange(true);
-                yield bot.getConfig().INFERNO_EQUIPMENT;
-            }
-            case NIBBLER_FREEZE -> {
-                bot.getBankVariables().setMagic(true);
-                yield bot.getConfig().NIBBLER_FREEZE_EQUIPMENT;
-            }
-            case INFERNO_DEFENSIVE -> {
-                bot.getBankVariables().setMagic(true);
-                yield bot.getConfig().INFERNO_DEFENSIVE_EQUIPMENT;
-            }
-            case INFERNO_HYBRID -> {
-                bot.getBankVariables().setMagic(true);
-                yield bot.getConfig().INFERNO_HYBRID_EQUIPMENT;
-            }
-            case TEKTON -> {
-                bot.getBankVariables().setMelee(true);
-                yield bot.getConfig().TEKTON_EQUIPMENT;
-            }
-        };
-    }
-
-    public static Prayer getMonsterAlternatePrayer(Bot bot, Monster monster, int alternate) {
-        Prayer prayer;
-        if (alternate == 1) {
-            prayer = monster.getMonster().getAlternatePrayerStyle(true);
-        } else if (alternate == 2) {
-            prayer = monster.getMonster().getAlternatePrayerStyle(false);
-        } else {
-            prayer = monster.getMonster().getPrayerStyle(bot, monster.getId());
-        }
-        return prayer;
+    public static Coordinate vorkathPosByStyle(Bot bot, Coordinate c) {
+        int offset = bot.getConfig().DRAGON_STYLE.equals("MELEE") ? 8 : 4;
+        return new Coordinate(c.getX(), c.getY() + offset, c.getPlane());
     }
 
     public static Area getMonsterArea(Monster monster) {
         if(monster == null) return null;
 
         Coordinate mPos = monster.getNpc().getServerPosition();
-        if (mPos == null) return null;
-
-        int mLength = monster.getLength();
-        return returnMonsterArea(mPos, mLength);
-    }
-
-    public static Area getMonsterArea(Npc monster) {
-        if(monster == null) return null;
-
-        NpcDefinition mDef = monster.getActiveDefinition();
-        String mName = monster.getName();
-
-        if (mDef == null || mName == null) return null;
-        Coordinate mPos = monster.getServerPosition();
-        if (mPos == null) return null;
-
-        int mLength = mDef.getAreaEdgeLength();
-        return returnMonsterArea(mPos, mLength);
+        return getMonsterAreaFromPos(monster, mPos);
     }
 
     public static Area getMonsterArea(Monster monster, Coordinate mPos) {
-        NpcDefinition mDef = monster.getNpc().getActiveDefinition();
+        if(monster == null) return null;
 
+        return getMonsterAreaFromPos(monster, mPos);
+    }
+
+    public static Area getMonsterAreaFromPos(Monster monster, Coordinate mPos) {
+        NpcDefinition mDef = monster.getNpc().getActiveDefinition();
         String mName = monster.getName();
 
         if (mDef == null || mName == null || mPos == null) return null;
@@ -304,121 +170,16 @@ public class CombatUtils {
     }
 
     public static boolean monsterHasLOS(Bot bot, Monster monster, Area mArea, Coordinate dest) {
-        //log.info("mArea is: " + mArea);
         Coordinate mSearch = findMonsterSearchCoordinate(bot, monster, mArea, dest);
         int[][] collisionFlags = bot.getCombatVariables().getCollisionFlags();
 
-        int pX = dest.getX();
-        int pY = dest.getY();
-        int mX = mSearch.getX();
-        int mY = mSearch.getY();
-        int z = mSearch.getPlane();
+        LineOfSight monsterLOS = new LineOfSight(
+                dest.getX(), dest.getY(),
+                mSearch.getX(), mSearch.getY(),
+                mSearch.getPlane()
+        );
 
-        int curX = pX;
-        int curY = pY;
-
-        int run = mX - pX;
-        int rise = mY - pY;
-
-        int xDir = run < 0 ? -1 : 1;
-        int yDir = rise < 0 ? -1 : 1;
-//
-//        log.info("Monster: " + monster.getName());
-//        log.info("Monster search: " + mSearch);
-//        log.info("Player X: " + pX);
-//        log.info("Player Y: " + pY);
-//        log.info("monster X: " + mX);
-//        log.info("monster Y: " + mY);
-
-        double xOffset = 0;
-        double yOffset = 0;
-
-        if(Math.abs(run) < Math.abs(rise) && rise > 0){
-            xOffset = 0.5;
-            yOffset = 1.0;
-        }
-        else if(Math.abs(run) < Math.abs(rise) && rise < 0){
-            xOffset = 0.5;
-            yOffset = 0.0;
-        }
-        else if(Math.abs(run) > Math.abs(rise) && run > 0){
-            xOffset = 1.0;
-            yOffset = 0.5;
-        }
-        else if(Math.abs(run) > Math.abs(rise) && run < 0){
-            xOffset = 0.0;
-            yOffset = 0.5;
-        }
-        else if(Math.abs(run) == Math.abs(rise) && run > 0){
-            xOffset = 0.5;
-            yOffset = 1.0;
-        }
-        else if(Math.abs(run) == Math.abs(rise) && run < 0){
-            xOffset = 0.5;
-            yOffset = 0.0;
-        }
-
-//        log.info("X offset is: " + xOffset);
-//        log.info("Y offset is: " + yOffset);
-
-        Coordinate curCoord = null;
-        for(double i = 0.0; i <= (double) Math.max(Math.abs(rise), Math.abs(run)); i = i + 0.1){
-
-            if(Math.abs(run) > Math.abs(rise)){
-                if(run == 0){
-                    curX = (int) (((double) pX) + xOffset);
-                    curY = (int) ((i*yDir) + ((double) pY) + yOffset);
-                }else{
-                    curX = (int) (((double)Math.round((i*xDir) * 100000d) / 100000d) + ((double) pX) + xOffset);
-                    curY = (int) ((((double)Math.round((i*yDir) * (((double)Math.abs(rise))/((double)Math.abs(run)))) * 100000d) / 100000d) + ((double) pY) + yOffset);
-                }
-            }else if(Math.abs(rise) > Math.abs(run)){
-                if(run == 0){
-                    curX = (int) (((double) pX) + xOffset);
-                    curY = (int) (((double)Math.round((i*yDir) * 100000d) / 100000d) + ((double) pY) + yOffset);
-                }else{
-                    curX = (int) ((((double)Math.round((i*xDir) * (((double)Math.abs(run))/((double)Math.abs(rise)))) * 100000d) / 100000d) + ((double) pX) + xOffset);
-                    curY = (int) (((double)Math.round((i*yDir) * 100000d) / 100000d) + ((double) pY) + yOffset);
-                }
-            }else{
-                curX = (int) (((double)Math.round((i*xDir) * 100000d) / 100000d) + pX + xOffset);
-                curY = (int) (((double)Math.round((i*yDir) * 100000d) / 100000d) + pY + yOffset);
-            }
-
-            if(!Objects.equals(curCoord, new Coordinate(curX, curY, z))){
-
-                Coordinate[] directions = new Coordinate[8];
-                directions[0] = new Coordinate(curX - 1, curY + 1, z);
-                directions[1] = new Coordinate(curX, curY + 1, z);
-                directions[2] = new Coordinate(curX + 1, curY + 1, z);
-                directions[3] = new Coordinate(curX + 1, curY, z);
-                directions[4] = new Coordinate(curX + 1, curY - 1, z);
-                directions[5] = new Coordinate(curX, curY - 1, z);
-                directions[6] = new Coordinate(curX - 1, curY - 1, z);
-                directions[7] = new Coordinate(curX - 1, curY, z);
-
-                int direction = -1;
-
-                for(int index = 0; index < directions.length; index++){
-                    if(Objects.equals(directions[index], curCoord)){
-                        direction = index;
-                    }
-                }
-
-                curCoord = new Coordinate(curX, curY, z);
-
-//                log.info("Cur X: " + curX);
-//                log.info("Cur Y: " + curY);
-//                log.info("Direction: " + direction);
-
-                if(direction != -1){
-                    int flags = collisionFlags[curCoord.getSceneOffset().getX()][curCoord.getSceneOffset().getY()];
-                    //if(!checkTraversible(new Coordinate(curX, curY, z), direction, flags)) return false;
-                    if(!checkLineOfSight(new Coordinate(curX, curY, z), direction, flags, collisionFlags)) return false;
-                }
-            }
-        }
-        return true;
+        return monsterLOS.hasLineOfSight(collisionFlags);
     }
 
     public static Coordinate findMonsterSearchCoordinate(Bot bot, Monster monster, Area mArea, Coordinate pPos) {
@@ -428,22 +189,12 @@ public class CombatUtils {
         int pY = pPos.getY();
 
         // Monster directly north/south of player
-        if (isMonsterAlignedVertically(mArea, pX)) {
-            int searchX = mArea.getCoordinates().stream()
-                    .filter(c -> c.getX() == pX)
-                    .findFirst().get().getX();
-
-            return new Coordinate(searchX, pY > bounds.maxY ? bounds.maxY : bounds.minY, z);
-        }
+        Integer searchX = getAlignedX(mArea, pX);
+        if(searchX != null) return new Coordinate(searchX, pY > bounds.maxY ? bounds.maxY : bounds.minY, z);
 
         // Monster directly east/west of player
-        if (isMonsterAlignedHorizontally(mArea, pY)) {
-            int searchY = mArea.getCoordinates().stream()
-                    .filter(c -> c.getY() == pY)
-                    .findFirst().get().getY();
-
-            return new Coordinate(pX > bounds.maxX ? bounds.maxX : bounds.minX, searchY, z);
-        }
+        Integer searchY = getAlignedY(mArea, pY);
+        if(searchY != null) return new Coordinate(pX > bounds.maxX ? bounds.maxX : bounds.minX, searchY, z);
 
         // Monster at diagonal
         return getDiagonalSearchCoordinate(bounds, pX, pY, z);
@@ -462,13 +213,31 @@ public class CombatUtils {
         return new MonsterBounds(minX, minY, minX + l - 1, minY + l - 1);
     }
 
-    private static boolean isMonsterAlignedVertically(Area mArea, int pX) {
-        return mArea.getCoordinates().stream().anyMatch(c -> c.getX() == pX);
+    private static Integer getAlignedX(Area mArea, int pX) {
+        try{
+            return mArea.getCoordinates().stream()
+                    .filter(c -> c.getX() == pX)
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("No matching coordinate found"))
+                    .getX();
+        }catch(IllegalStateException e){
+            return null;
+        }
     }
 
-    private static boolean isMonsterAlignedHorizontally(Area mArea, int pY) {
-        return mArea.getCoordinates().stream().anyMatch(c -> c.getY() == pY);
+    private static Integer getAlignedY(Area mArea, int pY) {
+        try{
+            return mArea.getCoordinates().stream()
+                    .filter(c -> c.getY() == pY)
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("No matching coordinate found"))
+                    .getY();
+        }catch(IllegalStateException e){
+            return null;
+        }
     }
+
+    private record MonsterBounds(int minX, int minY, int maxX, int maxY) {}
 
     private static Coordinate getDiagonalSearchCoordinate(MonsterBounds bounds, int pX, int pY, int z) {
         int searchX;
@@ -495,47 +264,49 @@ public class CombatUtils {
         return new Coordinate(searchX, searchY, z);
     }
 
-    private static class MonsterBounds {
-        final int minX, minY, maxX, maxY;
-
-        MonsterBounds(int minX, int minY, int maxX, int maxY) {
-            this.minX = minX;
-            this.minY = minY;
-            this.maxX = maxX;
-            this.maxY = maxY;
-        }
-    }
 
     public static boolean attackPriority(Bot bot, Player player, boolean inLOS, boolean inRange){
         List<Monster> monsters = getAvailableMonsters(bot);
         if (monsters.isEmpty()) return false;
 
-        Monster currentTarget = findHighestPriorityTarget(bot, player, monsters, inLOS, inRange);
-        if (currentTarget == null) return false;
+        log.info("Possible targets is: {}", monsters.toString());
 
-        bot.getCombatVariables().setTarget(currentTarget);
-        return isTargetValid(currentTarget);
+        Monster highestPriorityTarget = findHighestPriorityTarget(bot, player, monsters, inLOS, inRange);
+        if (highestPriorityTarget == null) return false;
+
+        log.info("Highest priority target is: {}", monsters.toString());
+
+        bot.getCombatVariables().setTarget(highestPriorityTarget);
+        return isTargetValid(highestPriorityTarget);
     }
 
     private static boolean isTargetValid(Monster target) {
         return target.getNpc().getServerPosition() != null &&
-                (target.getNpc().getServerPosition().isReachable() || usingRangeWeapon());
+                (target.getNpc().getServerPosition().isReachable() || usingRangeWeapon() || usingMagicWeapon());
     }
 
     private static Monster findHighestPriorityTarget(Bot bot, Player player, List<Monster> monsters, boolean inLOS, boolean inRange) {
         Monster currentTarget = bot.getCombatVariables().getTarget();
 
         for (Monster potentialTarget : monsters) {
+            log.info("Checking potential target: {}", potentialTarget.toString());
             //Is the monster a priority target
             if (!isPriorityTarget(bot, potentialTarget)) continue;
+
+            log.info("Monster is a priority target");
 
             //Do we care about LOS and does the monster have LOS
             if (!isTargetInSight(potentialTarget, inLOS)) continue;
 
+            log.info("Monster has LOS");
+
             //Do we care about being in range and are we in range
             if(!isTargetInRange(potentialTarget, player, inRange)) continue;
 
+            log.info("Monster is in range");
+
             currentTarget = updateTargetIfBetter(bot, player, currentTarget, potentialTarget);
+            log.info("After checking, new target is: {}", currentTarget.toString());
         }
 
         return currentTarget;
@@ -546,6 +317,8 @@ public class CombatUtils {
 
         int currentPriority = bot.getCombatVariables().getAttackPriority().indexOf(currentTarget.getId());
         int newPriority = bot.getCombatVariables().getAttackPriority().indexOf(newTarget.getId());
+
+        log.info("current target: {}, new possible target: {}", currentTarget.getName(), newTarget.getName());
 
         if (newPriority < currentPriority) {
             return newTarget;
@@ -572,9 +345,11 @@ public class CombatUtils {
 
     //Are we in range of the monster and have LOS of the monster
     private static boolean isTargetInRange(Monster monster, Player player, Boolean inRange) {
+        if(!inRange) return true;
+
         if(monster.getArea() == null || monster.getArea().getArea() == null) return false;
         Area nTargetArea = monster.getArea().getArea().grow(getWeaponRange(), getWeaponRange());
-        return !inRange || nTargetArea.contains(player);
+        return nTargetArea.contains(player);
     }
 
     //Do we care about LOS and does the monster have LOS
@@ -635,7 +410,7 @@ public class CombatUtils {
         return bot.getConfig().ANTIPOISON_POTION;
     }
 
-    public static String getAntifirePotion(@NotNull Bot bot) {
+    public static String getAntifirePotion(Bot bot) {
         if(bot.getConfig().ANTIFIRE_POTION == null) return "";
         return bot.getConfig().ANTIFIRE_POTION;
     }
@@ -645,611 +420,7 @@ public class CombatUtils {
         return bot.getConfig().ENERGY_POTION;
     }
 
-    public static int checkInfernoStartingCase(Bot bot, Player player) {
-        //Actual special case 1 (both W)
-        if(
-                (bot.getCombatVariables().getMage().contains(1) && bot.getCombatVariables().getRange().contains(3)) ||
-                (bot.getCombatVariables().getRange().contains(1) && bot.getCombatVariables().getMage().contains(3))
-        ){
-            if(bot.getCombatVariables().getEventCounter() <= 66) return 1;
-        }
-        //Actual special case 2 (Pillar Stack SW)
-        else if(
-                (bot.getCombatVariables().getMage().contains(6) && (bot.getCombatVariables().getRange().contains(8) || bot.getCombatVariables().getRange().contains(9))) ||
-                (bot.getCombatVariables().getRange().contains(6) && (bot.getCombatVariables().getMage().contains(8) || bot.getCombatVariables().getMage().contains(9)))
-        ){
-            if(bot.getCombatVariables().getEventCounter() <= 66) return 2;
-        }
-        //Actual special case 3 (Pillar Stack S)
-        else if(
-                (bot.getCombatVariables().getMage().contains(5) && (bot.getCombatVariables().getRange().contains(6) || bot.getCombatVariables().getRange().contains(7) || bot.getCombatVariables().getRange().contains(8) || bot.getCombatVariables().getRange().contains(9))) ||
-                (bot.getCombatVariables().getRange().contains(5) && (bot.getCombatVariables().getMage().contains(6) || bot.getCombatVariables().getMage().contains(7) || bot.getCombatVariables().getMage().contains(8) || bot.getCombatVariables().getMage().contains(9)))
-        ){
-            if(bot.getCombatVariables().getEventCounter() <= 66) return 3;
-        }
-        //Actual special case 4 (W and E safely stand on W)
-        else if(
-                ((bot.getCombatVariables().getMage().contains(1) || bot.getCombatVariables().getMage().contains(3)) && (bot.getCombatVariables().getRange().contains(2) || bot.getCombatVariables().getRange().contains(4))) ||
-                ((bot.getCombatVariables().getRange().contains(1) || bot.getCombatVariables().getRange().contains(3)) && (bot.getCombatVariables().getMage().contains(2) || bot.getCombatVariables().getMage().contains(4)))
-        ){
-            if(bot.getCombatVariables().getEventCounter() <= 66) return 4;
-        }
-        //Actual special case 5 (Will not pillar stack if we hide at N2)
-        else if(
-                ((bot.getCombatVariables().getMage().contains(7)) && (bot.getCombatVariables().getRange().contains(6) || bot.getCombatVariables().getRange().contains(8))) ||
-                ((bot.getCombatVariables().getRange().contains(7)) && (bot.getCombatVariables().getMage().contains(6) || bot.getCombatVariables().getMage().contains(8))) ||
-                ((bot.getCombatVariables().getMage().contains(9)) && (bot.getCombatVariables().getRange().contains(8))) ||
-                ((bot.getCombatVariables().getRange().contains(9)) && (bot.getCombatVariables().getMage().contains(8)))
-        ){
-            if(bot.getCombatVariables().getEventCounter() <= 66) return 5;
-        }
-        //Test special case 1 (both W)
-        else if(
-                (bot.getCombatVariables().getMage().contains(1) && bot.getCombatVariables().getBlob().contains(3)) ||
-                        (bot.getCombatVariables().getBlob().contains(1) && bot.getCombatVariables().getMage().contains(3))
-        ){
-            if(bot.getCombatVariables().getEventCounter() <= 49) return 1;
-        }
-        //Test special case 2 (Pillar Stack SW)
-        else if(
-                (bot.getCombatVariables().getBlob().contains(6) && (bot.getCombatVariables().getMage().contains(8) || bot.getCombatVariables().getMage().contains(9))) ||
-                        (bot.getCombatVariables().getMage().contains(6) && (bot.getCombatVariables().getBlob().contains(8) || bot.getCombatVariables().getBlob().contains(9)))
-        ){
-            if(bot.getCombatVariables().getEventCounter() <= 49) return 2;
-        }
-        //Test special case 3 (Pillar Stack S)
-        else if(
-                (bot.getCombatVariables().getBlob().contains(5) && (bot.getCombatVariables().getMage().contains(6) || bot.getCombatVariables().getMage().contains(7) || bot.getCombatVariables().getMage().contains(8) || bot.getCombatVariables().getMage().contains(9))) ||
-                        (bot.getCombatVariables().getMage().contains(5) && (bot.getCombatVariables().getBlob().contains(6) || bot.getCombatVariables().getBlob().contains(7) || bot.getCombatVariables().getBlob().contains(8) || bot.getCombatVariables().getBlob().contains(9)))
-        ){
-            if(bot.getCombatVariables().getEventCounter() <= 49) return 3;
-        }
-        //Test special case 4 (W and E safely stand on W)
-        else if(
-                ((bot.getCombatVariables().getMage().contains(1) || bot.getCombatVariables().getMage().contains(3)) && (bot.getCombatVariables().getBlob().contains(2) || bot.getCombatVariables().getBlob().contains(4))) ||
-                        ((bot.getCombatVariables().getBlob().contains(1) || bot.getCombatVariables().getBlob().contains(3)) && (bot.getCombatVariables().getMage().contains(2) || bot.getCombatVariables().getMage().contains(4)))
-        ){
-            if(bot.getCombatVariables().getEventCounter() <= 49) return 4;
-        }
-        //Actual special case 5 (Will not pillar stack if we hide at N2)
-        else if(
-                ((bot.getCombatVariables().getMage().contains(7)) && (bot.getCombatVariables().getBlob().contains(6) || bot.getCombatVariables().getBlob().contains(8))) ||
-                ((bot.getCombatVariables().getBlob().contains(7)) && (bot.getCombatVariables().getMage().contains(6) || bot.getCombatVariables().getMage().contains(8))) ||
-                ((bot.getCombatVariables().getMage().contains(9)) && (bot.getCombatVariables().getBlob().contains(8))) ||
-                ((bot.getCombatVariables().getBlob().contains(9)) && (bot.getCombatVariables().getMage().contains(8)))
-        ){
-            if(bot.getCombatVariables().getEventCounter() <= 49) return 5;
-        }
-        //Test special case 1 (both W)
-        else if(
-                (bot.getCombatVariables().getRange().contains(1) && bot.getCombatVariables().getBlob().contains(3)) ||
-                (bot.getCombatVariables().getBlob().contains(1) && bot.getCombatVariables().getRange().contains(3))
-        ){
-            if(bot.getCombatVariables().getEventCounter() <= 34) return 1;
-        }
-        //Test special case 2 (Pillar Stack SW)
-        else if(
-                (bot.getCombatVariables().getBlob().contains(6) && (bot.getCombatVariables().getRange().contains(8) || bot.getCombatVariables().getRange().contains(9))) ||
-                (bot.getCombatVariables().getRange().contains(6) && (bot.getCombatVariables().getBlob().contains(8) || bot.getCombatVariables().getBlob().contains(9)))
-        ){
-            if(bot.getCombatVariables().getEventCounter() <= 34) return 2;
-        }
-        //Test special case 3 (Pillar Stack S)
-        else if(
-                (bot.getCombatVariables().getBlob().contains(5) && (bot.getCombatVariables().getRange().contains(6) || bot.getCombatVariables().getRange().contains(7) || bot.getCombatVariables().getRange().contains(8) || bot.getCombatVariables().getRange().contains(9))) ||
-                (bot.getCombatVariables().getRange().contains(5) && (bot.getCombatVariables().getBlob().contains(6) || bot.getCombatVariables().getBlob().contains(7) || bot.getCombatVariables().getBlob().contains(8) || bot.getCombatVariables().getBlob().contains(9)))
-        ){
-            if(bot.getCombatVariables().getEventCounter() <= 34) return 3;
-        }
-        //Test special case 4 (W and E safely stand on W)
-        else if(
-                ((bot.getCombatVariables().getRange().contains(1) || bot.getCombatVariables().getRange().contains(3)) && (bot.getCombatVariables().getBlob().contains(2) || bot.getCombatVariables().getBlob().contains(4))) ||
-                ((bot.getCombatVariables().getBlob().contains(1) || bot.getCombatVariables().getBlob().contains(3)) && (bot.getCombatVariables().getRange().contains(2) || bot.getCombatVariables().getRange().contains(4)))
-        ){
-            if(bot.getCombatVariables().getEventCounter() <= 34) return 4;
-        }
-        //Actual special case 5 (Will not pillar stack if we hide at N2)
-        else if(
-                ((bot.getCombatVariables().getRange().contains(7)) && (bot.getCombatVariables().getBlob().contains(6) || bot.getCombatVariables().getBlob().contains(8))) ||
-                ((bot.getCombatVariables().getBlob().contains(7)) && (bot.getCombatVariables().getRange().contains(6) || bot.getCombatVariables().getRange().contains(8))) ||
-                ((bot.getCombatVariables().getRange().contains(9)) && (bot.getCombatVariables().getBlob().contains(8))) ||
-                ((bot.getCombatVariables().getBlob().contains(9)) && (bot.getCombatVariables().getRange().contains(8)))
-        ){
-            if(bot.getCombatVariables().getEventCounter() <= 34) return 5;
-        }
-        //Test special case 1 (Both Blobs W)
-        else if(
-                (bot.getCombatVariables().getBlob().contains(1) && bot.getCombatVariables().getBlob().contains(3))
-        ){
-            if(bot.getCombatVariables().getEventCounter() <= 18) return 1;
-        }
-        //Test special case 2 (Pillar Stack SW)
-        else if(
-                (bot.getCombatVariables().getBlob().contains(6) && (bot.getCombatVariables().getBlob().contains(8) || bot.getCombatVariables().getBlob().contains(9)))
-        ){
-            if(bot.getCombatVariables().getEventCounter() <= 18) return 2;
-        }
-        //Test special case 3 (Pillar Stack S)
-        else if(
-                (bot.getCombatVariables().getBlob().contains(5) && (bot.getCombatVariables().getBlob().contains(6) || bot.getCombatVariables().getBlob().contains(7) || bot.getCombatVariables().getBlob().contains(8) || bot.getCombatVariables().getBlob().contains(9)))
-        ){
-            if(bot.getCombatVariables().getEventCounter() <= 18) return 3;
-        }
-        //Test special case 4 (W and E safely stand on W)
-        else if(
-                ((bot.getCombatVariables().getBlob().contains(1) || bot.getCombatVariables().getBlob().contains(3)) && (bot.getCombatVariables().getBlob().contains(2) || bot.getCombatVariables().getBlob().contains(4)))
-        ){
-            if(bot.getCombatVariables().getEventCounter() <= 18) return 4;
-        }
-        //Actual special case 5 (Will not pillar stack if we hide at N2)
-        else if(
-                ((bot.getCombatVariables().getBlob().contains(7)) && (bot.getCombatVariables().getBlob().contains(6) || bot.getCombatVariables().getBlob().contains(8))) ||
-                ((bot.getCombatVariables().getBlob().contains(9)) && (bot.getCombatVariables().getBlob().contains(8)))
-        ){
-            if(bot.getCombatVariables().getEventCounter() <= 18) return 5;
-        }
-        else{
-            return 0;
-        }
-        return 0;
-    }
-
-    public static void checkInfernoEvents(Bot bot, Player player) {
-        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
-        if (bot.getSlayerVariables().getBoss() == Bosses.TZKAL_ZUK) {
-            if(bot.getCombatVariables().getEventCounter() <= 66) {
-                GameObject nPillar = GameObjects.newQuery().names(GameObjectsData.getGameObject("INFERNO_PILLAR").getFullName()).within(player.getArea().grow(30, 30))
-                        .results().stream().min(compareYPositionsDesc.thenComparing(compareXPositions)).stream().findFirst().orElse(null);
-                if (nPillar == null) {
-                    bot.getCombatVariables().setCombatEvent(true);
-                    return;
-                }else{
-                    List<Monster> filteredMonsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !jal_nib.test(m) && !m.getIgnore() && m.isAlive()).toList());
-                    List<Monster> meleeMonsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && jal_imKot.test(m) && !m.getIgnore() && m.isAlive()).toList());
-
-                    configureInfernoTileInformation(bot, player, nPillar, filteredMonsters, meleeMonsters);
-                    configureInfernoDirectionalFlags(bot, player, nPillar, filteredMonsters, meleeMonsters);
-                }
-
-                //First Freeze at start of waves
-                if (bot.getCombatVariables().isWaveStart() || bot.getCombatVariables().isFirstFreeze()) {
-                    if (bot.getCombatVariables().isFirstFreeze()) {
-                        //TODO
-                        //if (JAL_NIB_FIRST_FREEZE.setEvent(bot, player, monsters, nPillar)) return;
-                        if (JAL_NIB.setEvent(bot, player, monsters, nPillar)) return;
-                    } else {
-                        bot.getCombatVariables().setCombatEvent(true);
-                        bot.getCombatVariables().setWaveStart(false);
-                        return;
-                    }
-                }
-
-                if (!monsters.isEmpty()) {
-                    log.info("Starting Case: " + checkInfernoStartingCase(bot, player) +
-                            ", Bat Spawn: " + bot.getCombatVariables().getBat() +
-                            ", Blob Spawn: " + bot.getCombatVariables().getBlob() +
-                            ", Melee Spawn: " + bot.getCombatVariables().getMelee() +
-                            ", Range Spawn: " + bot.getCombatVariables().getRange() +
-                            ", Mage Spawn: " + bot.getCombatVariables().getMage()
-                    );
-                    if(!safeHealOrNibblersCheck(monsters, true)) {
-                        if (new ArrayList<>(Arrays.asList(0, 1, 2, 3, 4, 5)).contains(bot.getCombatVariables().getWaveTicks())) {
-                            //default case
-                            if (checkInfernoStartingCase(bot, player) == 0 || checkInfernoStartingCase(bot, player) == 5) {
-                                if (!Objects.equals(Players.getLocal().getServerPosition(), bot.getCombatVariables().getNNTile())) {
-                                    if (bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD)
-                                        return;
-                                    DirectInput.sendMovement(bot.getCombatVariables().getNNTile());
-                                    bot.getCombatVariables().setCombatEventCase(0);
-                                    bot.getCombatVariables().setCombatEvent(true);
-                                    return;
-                                }
-                            }
-                            //case 1
-                            else if (checkInfernoStartingCase(bot, player) == 1) {
-                                if(!Objects.equals(player.getServerPosition(), bot.getCombatVariables().getE2Tile()) &&
-                                        (player.getServerPosition().getX() < bot.getCombatVariables().getE2Tile().getX() || player.getServerPosition().getY() != bot.getCombatVariables().getE2Tile().getY())){
-                                    int[][] collisionFlags = bot.getCombatVariables().getCollisionFlags();
-                                    if(((collisionFlags[bot.getCombatVariables().getE2Tile().getSceneOffset().getX()][bot.getCombatVariables().getE2Tile().getSceneOffset().getY()] >> 26) & 1) == 1){
-                                        if(((collisionFlags[bot.getCombatVariables().getE62Tile().getSceneOffset().getX()][bot.getCombatVariables().getE62Tile().getSceneOffset().getY()] >> 26) & 1) != 1){
-                                            regularPath(bot, player, bot.getCombatVariables().getE62Tile(), true, false);
-                                        }else if(((collisionFlags[bot.getCombatVariables().getE72Tile().getSceneOffset().getX()][bot.getCombatVariables().getE72Tile().getSceneOffset().getY()] >> 26) & 1) != 1){
-                                            regularPath(bot, player, bot.getCombatVariables().getE72Tile(), true, false);
-                                        }else{
-                                            regularPath(bot, player, bot.getCombatVariables().getE82Tile(), true, false);
-                                        }
-                                    }else{
-                                        regularPath(bot, player, bot.getCombatVariables().getE2Tile(), true, true);
-                                    }
-//                                    if (bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return;
-//                                    DirectInput.sendMovement(bot.getCombatVariables().getE2Tile());
-//                                    bot.getCombatVariables().setCombatEventCase(0);
-//                                    bot.getCombatVariables().setCombatEvent(true);
-                                    return;
-                                }
-                            }
-                            //case 4
-                            else if (checkInfernoStartingCase(bot, player) == 4) {
-                                if (!Objects.equals(Players.getLocal().getServerPosition(), bot.getCombatVariables().getW2Tile())) {
-                                    if (bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD)
-                                        return;
-                                    DirectInput.sendMovement(bot.getCombatVariables().getW2Tile());
-                                    bot.getCombatVariables().setCombatEventCase(0);
-                                    bot.getCombatVariables().setCombatEvent(true);
-                                    return;
-                                }
-                            }
-                            //case 2/3 tick 3 -> 4
-                            else if (
-                                    (checkInfernoStartingCase(bot, player) == 2 || checkInfernoStartingCase(bot, player) == 3) &&
-                                            bot.getCombatVariables().getWaveTicks() == 3
-                            ) {
-                                if (!Objects.equals(Players.getLocal().getServerPosition(), bot.getCombatVariables().getNWTile())) {
-                                    if (bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD)
-                                        return;
-                                    DirectInput.sendMovement(bot.getCombatVariables().getNWTile());
-                                    bot.getCombatVariables().setCombatEventCase(0);
-                                    bot.getCombatVariables().setCombatEvent(true);
-                                    return;
-                                }
-                            }
-                            //case 2/3 tick 4 -> 5
-                            else if (
-                                    (checkInfernoStartingCase(bot, player) == 2 || checkInfernoStartingCase(bot, player) == 3) &&
-                                            bot.getCombatVariables().getWaveTicks() == 4
-                            ) {
-                                if (!Objects.equals(Players.getLocal().getServerPosition(), bot.getCombatVariables().getW2Tile())) {
-                                    if (bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD)
-                                        return;
-                                    DirectInput.sendMovement(bot.getCombatVariables().getW2Tile());
-                                    bot.getCombatVariables().setCombatEventCase(0);
-                                    bot.getCombatVariables().setCombatEvent(true);
-                                    return;
-                                }
-                            }
-                        }
-                    }
-
-                    if((checkInfernoStartingCase(bot, player) == 0 || checkInfernoStartingCase(bot, player) == 1 || checkInfernoStartingCase(bot, player) == 5) && !safeHealOrNibblersCheck(monsters, true)){
-                        bot.getCombatVariables().setIgnoreNibblers(true);
-                    }
-                    if((checkInfernoStartingCase(bot, player) == 0 || checkInfernoStartingCase(bot, player) == 1 || checkInfernoStartingCase(bot, player) == 5) && safeHealOrNibblersCheck(monsters, true)){
-                        bot.getCombatVariables().setIgnoreNibblers(false);
-                    }
-
-                    //Killing nibblers in case 1 is risky
-                    if(checkInfernoStartingCase(bot, player) != 1 || safeHealOrNibblersCheck(monsters, true)){
-                        if(monsters.stream().anyMatch((m) -> jal_nib.test(m) && m.isAlive())){
-                            //if(!bot.getCombatVariables().isIgnoreNibblers() && monsters.stream().anyMatch((m) -> jal_nib.test(m) && m.isAlive())){
-                            if(!new ArrayList<>(Arrays.asList(1, 2, 3, 4, 5)).contains(bot.getCombatVariables().getWaveTicks())){
-                                log.info("Checking for JAL_NIB_SAFELY_NORTH_PILLAR Event.");
-                                if (JAL_NIB_SAFELY_NORTH_PILLAR.setEvent(bot, player, monsters, nPillar)) return;
-                            }
-
-                            log.info("Checking for JAL_NIB Event.");
-                            if (JAL_NIB.setEvent(bot, player, monsters, nPillar)) return;
-                        }
-
-                        //Handle Nibbler events on case 4 OR after waiting period
-                        if((checkInfernoStartingCase(bot, player) == 4 && !(bot.getCombatVariables().getMage().contains(2) || bot.getCombatVariables().getMage().contains(4))) || safeHealOrNibblersCheck(monsters, true) || !new ArrayList<>(Arrays.asList(1, 2, 3, 4, 5)).contains(bot.getCombatVariables().getWaveTicks())){
-                            if ((!bot.getCombatVariables().isIgnoreNibblers() && !bot.getCombatVariables().isToggle()) && monsters.stream().anyMatch((m) -> jal_nib.test(m) && m.isAlive())) {
-                                if(checkInfernoStartingCase(bot, player) == 2 || checkInfernoStartingCase(bot, player) == 3 || checkInfernoStartingCase(bot, player) == 4 || safeHealOrNibblersCheck(monsters, true)){
-                                    log.info("Checking for JAL_NIB_RISKY_SOUTH_PILLAR Event.");
-                                    if (JAL_NIB_RISKY_SOUTH_PILLAR.setEvent(bot, player, monsters, nPillar)) return;
-
-                                    log.info("Checking for JAL_NIB_RISKY_WEST_PILLAR Event.");
-                                    if (JAL_NIB_RISKY_WEST_PILLAR.setEvent(bot, player, monsters, nPillar)) return;
-
-                                    log.info("Checking for JAL_NIB_SAFELY_SOUTH_PILLAR Event.");
-                                    if (JAL_NIB_SAFELY_SOUTH_PILLAR.setEvent(bot, player, monsters, nPillar)) return;
-
-                                    log.info("Checking for JAL_NIB_SAFELY_WEST_PILLAR Event.");
-                                    if (JAL_NIB_SAFELY_WEST_PILLAR.setEvent(bot, player, monsters, nPillar)) return;
-                                }
-                            }
-                        }
-                    }
-
-                    if(bot.getCombatVariables().getEventDestination() != null && Objects.equals(player.getServerPosition(), bot.getCombatVariables().getEventDestination())){
-                        bot.getCombatVariables().setEventDestination(null);
-                    }else if(bot.getCombatVariables().getEventDestination() != null && !Objects.equals(player.getServerPosition(), bot.getCombatVariables().getEventDestination())){
-                        if(Objects.equals(bot.getCombatVariables().getEventDestination(), bot.getCombatVariables().getE2Tile()) || Objects.equals(bot.getCombatVariables().getEventDestination(), bot.getCombatVariables().getE62Tile())){
-                            regularPath(bot, player, bot.getCombatVariables().getEventDestination(), false, false);
-                        }else{
-                            regularPath(bot, player, bot.getCombatVariables().getEventDestination(), false, true);
-                        }
-                        return;
-                    }
-
-
-                    if(checkInfernoStartingCase(bot, player) != 4 && new ArrayList<>(Arrays.asList(1, 2, 3, 4, 5)).contains(bot.getCombatVariables().getWaveTicks())){
-                        log.info("Checking for HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER Event.");
-                        if (HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER.setEvent(bot, player, monsters, nPillar)) return;
-
-                        log.info("Checking for ATTACK_IN_SIGHT Event.");
-                        if (ATTACK_IN_SIGHT.setEvent(bot, player, monsters, nPillar)) return;
-                        bot.getCombatVariables().setCombatEventCase(0);
-                        bot.getCombatVariables().setCombatEvent(true);
-                        return;
-                    }
-
-                    if((checkInfernoStartingCase(bot, player) == 2 || checkInfernoStartingCase(bot, player) == 3 || checkInfernoStartingCase(bot, player) == 4) && !(bot.getCombatVariables().getMage().contains(2) || bot.getCombatVariables().getMage().contains(4))){
-                        Area safeRangeWofN = new Area.Rectangular(
-                                new Coordinate(nPillar.getPosition().getX() - 10, nPillar.getPosition().getY(), nPillar.getPosition().getPlane()),
-                                new Coordinate(nPillar.getPosition().getX() - 1, nPillar.getPosition().getY() + 2, nPillar.getPosition().getPlane())
-                        );
-
-                        if(safeRangeWofN.contains(player)){
-                            log.info("Checking for OFF_TICKING W_OF_N Event.");
-                            checkForSameTickDangers(bot, player, safeRangeWofN);
-
-                            log.info("Checking for OFF_TICKING Event.");
-                            if(OFF_TICKING.setEvent(bot, player)) return;
-
-                            log.info("Checking for ATTACK_FAR_TARGET Event.");
-                            if (ATTACK_FAR_TARGET.setEvent(bot, player, monsters, nPillar)) return;
-                        }else{
-                            log.info("Checking for OFF_TICKING Event.");
-                            checkForSameTickDangers(bot, player, player.getServerPosition().getArea().grow(5, 5));
-
-                            log.info("Checking for OFF_TICKING Event.");
-                            if (OFF_TICKING.setEvent(bot, player)) return;
-
-                            bot.getCombatVariables().setCombatEventCase(0);
-                            bot.getCombatVariables().setCombatEvent(false);
-                            //regularPath(bot, player, nearestCoordinate(bot, new ArrayList<>(safeRangeWofN.getCoordinates())), true, false);
-                        }
-                    }
-                    else if(checkInfernoStartingCase(bot, player) == 4 && (bot.getCombatVariables().getMage().contains(2) || bot.getCombatVariables().getMage().contains(4))){
-
-                        if(!Objects.equals(player.getServerPosition(), bot.getCombatVariables().getE2Tile()) &&
-                                (player.getServerPosition().getX() < bot.getCombatVariables().getE2Tile().getX() || player.getServerPosition().getY() != bot.getCombatVariables().getE2Tile().getY())){
-                                //!Objects.equals(player.getServerPosition(), bot.getCombatVariables().getE61Tile())){
-                            int[][] collisionFlags = bot.getCombatVariables().getCollisionFlags();
-                            if(((collisionFlags[bot.getCombatVariables().getE2Tile().getSceneOffset().getX()][bot.getCombatVariables().getE2Tile().getSceneOffset().getY()] >> 26) & 1) == 1){
-                                if(((collisionFlags[bot.getCombatVariables().getE62Tile().getSceneOffset().getX()][bot.getCombatVariables().getE62Tile().getSceneOffset().getY()] >> 26) & 1) != 1){
-                                    regularPath(bot, player, bot.getCombatVariables().getE62Tile(), true, false);
-                                }else if(((collisionFlags[bot.getCombatVariables().getE72Tile().getSceneOffset().getX()][bot.getCombatVariables().getE72Tile().getSceneOffset().getY()] >> 26) & 1) != 1){
-                                    regularPath(bot, player, bot.getCombatVariables().getE72Tile(), true, false);
-                                }else{
-                                    regularPath(bot, player, bot.getCombatVariables().getE82Tile(), true, false);
-                                }
-                            }else{
-                                regularPath(bot, player, bot.getCombatVariables().getE2Tile(), true, false);
-                            }
-                            return;
-                        }
-
-                        if(bot.getCombatVariables().getDIMovement() > 0){
-                            bot.getCombatVariables().setCombatEventCase(0);
-                            bot.getCombatVariables().setCombatEvent(true);
-                        }else{
-                            log.info("Checking for HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER Event.");
-                            if (HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER.setEvent(bot, player, monsters, nPillar)) return;
-
-                            log.info("Checking for ATTACK_IN_SIGHT Event.");
-                            if (ATTACK_IN_SIGHT.setEvent(bot, player, monsters, nPillar)) return;
-                        }
-                    }
-
-                    if((bot.getCombatVariables().isIgnoreNibblers() || monsters.stream().noneMatch((m) -> jal_nib.test(m) && m.isAlive()))){
-                        if(Objects.equals(player.getServerPosition(), bot.getCombatVariables().getNibTile())){
-                            regularPath(bot, player, bot.getCombatVariables().getN2Tile(), true, true);
-                        }
-
-                        if (monsters.stream().anyMatch((m) -> jal_ak_mini.test(m) && m.isAlive()) || Npcs.newQuery().ids(7694, 7695, 7696).results().stream().toList().size() > 0) {
-                            log.info("Checking for MINIS_CLUMPED Event.");
-                            if (JAL_AK_MINI_CLUMPED.setEvent(bot, player, monsters, nPillar)) return;
-                        }
-
-                        Area safeRange = new Area.Rectangular(
-                                new Coordinate(nPillar.getPosition().getX() - 12, nPillar.getPosition().getY(), nPillar.getPosition().getPlane()),
-                                new Coordinate(nPillar.getPosition().getX() - 1, nPillar.getPosition().getY() + 4, nPillar.getPosition().getPlane())
-                        );
-
-                        if(safeRange.contains(player.getServerPosition())){
-                            log.info("Checking for IN_DANGER Event.");
-                            if(IN_DANGER.setEvent(bot, player, monsters, nPillar)) return;
-                        }
-
-                        if(monsters.size() == 1){
-                            log.info("case 1");
-                            if(bot.getCombatVariables().isSouth()){
-                                log.info("Checking for MONSTERS_SOUTH_OR_WEST_OF_NORTH_PILLAR_POSITIONING Event.");
-                                if (MONSTERS_SOUTH_OR_WEST_OF_NORTH_PILLAR_POSITIONING.setEvent(bot, player, monsters, nPillar)) return;
-
-                                if (bot.getCombatVariables().isSouth() || bot.getCombatVariables().isNorth()) {
-                                    log.info("Checking for MONSTERS_SOUTH_OF_NORTH_PILLAR_PEEK Event.");
-                                    if (!bot.getCombatVariables().isPriorityOverride() && MONSTERS_SOUTH_OF_NORTH_PILLAR_PEEK.setEvent(bot, player, monsters, nPillar)) return;
-                                }
-                                if (bot.getCombatVariables().isSouth() || bot.getCombatVariables().isNorth()) {
-                                    log.info("Checking for MONSTERS_SOUTH_OF_NORTH_PILLAR_ATTACK Event.");
-                                    if (!bot.getCombatVariables().isPriorityOverride() && MONSTERS_SOUTH_OF_NORTH_PILLAR_ATTACK.setEvent(bot, player, monsters, nPillar)) return;
-                                }
-                            }else if(
-                                    (monsters.get(0).getCurrentPos().getX() >= nPillar.getPosition().getX() + 3 ||
-                                    (monsters.get(0).getCurrentPos().getX() <= nPillar.getPosition().getX() - 1 &&
-                                     monsters.get(0).getCurrentPos().getX() >= nPillar.getPosition().getX() - 4)) &&
-                                     monsters.get(0).getCurrentPos().getY() >= nPillar.getPosition().getY()
-                            ){
-                                log.info("case 2");
-                                //Is north is a fix for melee as last monster
-                                if(!bot.getCombatVariables().isNorth() && !Objects.equals(player.getServerPosition(), bot.getCombatVariables().getN2Tile())){
-                                    regularPath(bot, player, bot.getCombatVariables().getN2Tile(), true, true);
-                                    return;
-                                }else{
-                                    if(bot.getCombatVariables().getDIMovement() > 0){
-                                        bot.getCombatVariables().setCombatEventCase(0);
-                                        bot.getCombatVariables().setCombatEvent(true);
-                                    }else{
-                                        log.info("Checking for HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER Event.");
-                                        if (HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER.setEvent(bot, player, monsters, nPillar)) return;
-
-                                        log.info("Checking for ATTACK_IN_SIGHT Event.");
-                                        if (ATTACK_IN_SIGHT.setEvent(bot, player, monsters, nPillar)) return;
-                                    }
-                                }
-                            }else if((monsters.get(0).getCurrentPos().getX() <= nPillar.getPosition().getX() - 4)){
-                                log.info("case 3");
-                                if(!Objects.equals(player.getServerPosition(), bot.getCombatVariables().getE2Tile()) &&
-                                        (player.getServerPosition().getX() < bot.getCombatVariables().getE2Tile().getX() || player.getServerPosition().getY() != bot.getCombatVariables().getE2Tile().getY())){
-                                        //!Objects.equals(player.getServerPosition(), bot.getCombatVariables().getE62Tile())){
-                                    int[][] collisionFlags = bot.getCombatVariables().getCollisionFlags();
-                                    if(((collisionFlags[bot.getCombatVariables().getE2Tile().getSceneOffset().getX()][bot.getCombatVariables().getE2Tile().getSceneOffset().getY()] >> 26) & 1) == 1){
-                                        if(((collisionFlags[bot.getCombatVariables().getE62Tile().getSceneOffset().getX()][bot.getCombatVariables().getE62Tile().getSceneOffset().getY()] >> 26) & 1) != 1){
-                                            regularPath(bot, player, bot.getCombatVariables().getE62Tile(), true, false);
-                                        }else if(((collisionFlags[bot.getCombatVariables().getE72Tile().getSceneOffset().getX()][bot.getCombatVariables().getE72Tile().getSceneOffset().getY()] >> 26) & 1) != 1){
-                                            regularPath(bot, player, bot.getCombatVariables().getE72Tile(), true, false);
-                                        }else{
-                                            regularPath(bot, player, bot.getCombatVariables().getE82Tile(), true, false);
-                                        }
-                                    }else{
-                                        regularPath(bot, player, bot.getCombatVariables().getE2Tile(), true, false);
-                                    }
-                                    return;
-                                }else{
-                                    bot.getCombatVariables().setCombatEventCase(0);
-                                    bot.getCombatVariables().setCombatEvent(true);
-                                    return;
-                                }
-                            }
-                        }else{
-                            //log.info("Checking if we're in north area");
-                            Area northArea = new Area.Rectangular(
-                                    new Coordinate(nPillar.getPosition().getX(), nPillar.getPosition().getY() + 3, nPillar.getPosition().getPlane()),
-                                    new Coordinate(nPillar.getPosition().getX() + 2, nPillar.getPosition().getY() + 7, nPillar.getPosition().getPlane())
-                            );
-
-                            if(northArea.contains(player) && bot.getCombatVariables().isNorth()) {
-                                Area safeRangeNofN = new Area.Rectangular(
-                                        new Coordinate(nPillar.getPosition().getX(), nPillar.getPosition().getY() + 3, nPillar.getPosition().getPlane()),
-                                        new Coordinate(nPillar.getPosition().getX() + 2, nPillar.getPosition().getY() + 4, nPillar.getPosition().getPlane())
-                                );
-
-                                log.info("Checking for OFF_TICKING N_OF_N Event.");
-                                checkForSameTickDangers(bot, player, safeRangeNofN);
-
-                                log.info("Checking for OFF_TICKING Event.");
-                                if(OFF_TICKING.setEvent(bot, player)) return;
-
-                                log.info("this should fire if melee goes north");
-                                if (!Objects.equals(player.getServerPosition(), bot.getCombatVariables().getN2Tile())) {
-                                    regularPath(bot, player, bot.getCombatVariables().getN2Tile(), true, true);
-                                    return;
-                                } else {
-                                    if(bot.getCombatVariables().getDIMovement() > 0){
-                                        bot.getCombatVariables().setCombatEventCase(0);
-                                        bot.getCombatVariables().setCombatEvent(true);
-                                    }else{
-                                        log.info("Checking for HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER Event.");
-                                        if (HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER.setEvent(bot, player, monsters, nPillar)) return;
-
-                                        log.info("Checking for ATTACK_IN_SIGHT Event.");
-                                        if (ATTACK_IN_SIGHT.setEvent(bot, player, monsters, nPillar)) return;
-                                    }
-                                }
-                            }
-
-                            //Fix east position when meleer is north of us
-                            if(player.getServerPosition().getX() == bot.getCombatVariables().getE2Tile().getX() && bot.getCombatVariables().isNorth()) {
-                                log.info("Checking for HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER Event.");
-                                if (HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER.setEvent(bot, player, monsters, nPillar)) return;
-
-                                log.info("Checking for ATTACK_IN_SIGHT Event.");
-                                if (ATTACK_IN_SIGHT.setEvent(bot, player, monsters, nPillar)) return;
-                            }
-
-                            if(bot.getCombatVariables().isWest()){
-                                log.info("Checking for MAGER_PRIORITY_SOUTH_AND_WEST Event.");
-                                if (PRIORITY_SOUTH_AND_WEST.setEvent(bot, player, monsters, nPillar)) return;
-                            }
-
-                            if(bot.getCombatVariables().isEast()){
-                                log.info("Checking for MAGER_PRIORITY_SOUTH_AND_EAST Event.");
-                                if (PRIORITY_SOUTH_AND_EAST.setEvent(bot, player, monsters, nPillar)) return;
-                            }
-
-                            if(!bot.getCombatVariables().isWest() && !bot.getCombatVariables().isEast()){
-                                log.info("Checking for MAGER_PRIORITY_TWO_SOUTH_OF_NORTH_PILLAR Event.");
-                                if (PRIORITY_TWO_SOUTH_OF_NORTH_PILLAR.setEvent(bot, player, monsters, nPillar)) return;
-                            }
-
-                            if(checkInfernoStartingCase(bot, player) != 3){
-                                log.info("Checking for MOVE_TO_SAFER_TILE Event.");
-                                if (MOVE_TO_SAFER_TILE.setEvent(bot, player, monsters, nPillar)) return;
-                            }
-
-                            if(bot.getCombatVariables().getDIMovement() > 0){
-                                bot.getCombatVariables().setCombatEventCase(0);
-                                bot.getCombatVariables().setCombatEvent(true);
-                            }else{
-                                log.info("Checking for HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER Event.");
-                                if (HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER.setEvent(bot, player, monsters, nPillar)) return;
-
-                                log.info("Checking for ATTACK_IN_SIGHT Event.");
-                                if (ATTACK_IN_SIGHT.setEvent(bot, player, monsters, nPillar)) return;
-                            }
-
-                            if(checkInfernoStartingCase(bot, player) == 0 || checkInfernoStartingCase(bot, player) == 5 || safeHealOrNibblersCheck(monsters, true)){
-                                log.info("Checking for MONSTERS_SOUTH_OR_WEST_OF_NORTH_PILLAR_POSITIONING Event.");
-                                if (MONSTERS_SOUTH_OR_WEST_OF_NORTH_PILLAR_POSITIONING.setEvent(bot, player, monsters, nPillar)) return;
-
-                                if(checkInfernoStartingCase(bot, player) == 5 && !bot.getCombatVariables().getMage().isEmpty() && !bot.getCombatVariables().getRange().isEmpty()){
-                                    ArrayList<Monster> deadlyMonsters = new ArrayList<>(monsters.stream().filter((m) ->jal_zek.test(m) || jal_xil.test(m)).toList());
-                                    for(Monster m : deadlyMonsters){
-                                        if((jal_zek.test(m) && m.getCurrentPos().getX() < nPillar.getPosition().getX() - 4) ||
-                                                (jal_xil.test(m) && m.getCurrentPos().getX() < nPillar.getPosition().getX() - 3)){
-                                            log.info("Checking for HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER Event.");
-                                            if (HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER.setEvent(bot, player, monsters, nPillar)) return;
-
-                                            log.info("Checking for ATTACK_IN_SIGHT Event.");
-                                            if (ATTACK_IN_SIGHT.setEvent(bot, player, monsters, nPillar)) return;
-
-                                            bot.getCombatVariables().setCombatEventCase(0);
-                                            bot.getCombatVariables().setCombatEvent(true);
-                                        }
-                                    }
-                                }
-
-                                if (!bot.getCombatVariables().isEast() && !bot.getCombatVariables().isWest() && bot.getCombatVariables().isSouth()){
-                                    log.info("Checking for MONSTERS_SOUTH_OF_NORTH_PILLAR_PEEK Event.");
-                                    if (!bot.getCombatVariables().isPriorityOverride() && MONSTERS_SOUTH_OF_NORTH_PILLAR_PEEK.setEvent(bot, player, monsters, nPillar)) return;
-
-                                    log.info("Checking for MONSTERS_SOUTH_OF_NORTH_PILLAR_ATTACK Event.");
-                                    if (!bot.getCombatVariables().isPriorityOverride() && MONSTERS_SOUTH_OF_NORTH_PILLAR_ATTACK.setEvent(bot, player, monsters, nPillar)) return;
-                                }
-                            }
-                        }
-                    }
-
-                    if(bot.getCombatVariables().getDIMovement() == 0 && (checkInfernoStartingCase(bot, player) == 2 || checkInfernoStartingCase(bot, player) == 3 || safeHealOrNibblersCheck(monsters, true))){
-                        log.info("Checking for OFF_TICKING Event.");
-                        checkForSameTickDangers(bot, player, player.getServerPosition().getArea().grow(5, 5));
-
-                        log.info("Checking for OFF_TICKING Event.");
-                        if (OFF_TICKING.setEvent(bot, player)) return;
-
-                        if(bot.getCombatVariables().getDIMovement() > 0 || bot.getCombatVariables().getDIEquipment() > 0){
-                            bot.getCombatVariables().setCombatEventCase(0);
-                            bot.getCombatVariables().setCombatEvent(true);
-                        }else {
-                            bot.getCombatVariables().setCombatEventCase(0);
-                            bot.getCombatVariables().setCombatEvent(false);
-                        }
-                    }else{
-                        bot.getCombatVariables().setCombatEventCase(0);
-                        bot.getCombatVariables().setCombatEvent(true);
-                    }
-                }
-            } else if(bot.getCombatVariables().getEventCounter() == 67 || bot.getCombatVariables().getEventCounter() == 68){
-                noCombatEvent(bot);
-            } else if(bot.getCombatVariables().getEventCounter() == 69){
-                log.info("Checking for FOLLOW_ZUK_SHIELD_EVENT Event.");
-                if (FOLLOW_ZUK_SHIELD.setEvent(bot, player, monsters)) return;
-            }
-        }
-    }
-
+    //TODO CLEAN THIS UP
     public static void checkForSameTickDangers(Bot bot, Player player, Area safeArea){
         //TODO?
         List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !m.getIgnore() && m.isAlive() && !jal_nib.test(m) && !jal_mejRah.test(m) && !jal_ak_mini.test(m)).toList());
@@ -1351,18 +522,6 @@ public class CombatUtils {
 //        }
 //    }
 
-    public static void checkSlayerEvents(Bot bot, Player player) {
-        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
-//        if (monsters.stream().anyMatch(adamant)) {
-//            log.info("ADAMANT_POISON Event");
-//            ADAMANT_POISON.setEvent(bot, player);
-//        }
-        //Rune Dragon event
-//            else if(monsters.stream().anyMatch(rune) && ( bot.getCombatVariables().getProjectileType() == 5)){
-//                RUNE_LIGHTNING.setEvent(bot, player);
-//            }
-    }
-
     public static void checkGrotesqueGuardiansEvents(Bot bot, Player player) {
         List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
         if(monsters.stream().anyMatch(dawnP1)) {
@@ -1395,12 +554,7 @@ public class CombatUtils {
         }else{
             log.info("VORKATH_START Event");
             VORKATH_KITING.setEvent(bot, player);
-            bot.getCombatVariables().setCombatEventToggle(false);
-            bot.getCombatVariables().setPendingAction(false);
-            bot.getCombatVariables().setCombatEvent(false);
-            bot.getCombatVariables().setOffTicking(false);
-            //bot.getCombatVariables().setSwitching(true);
-            bot.getCombatVariables().setArrived(false);
+            noCombatEvent(bot);
         }
     }
 
@@ -1433,13 +587,19 @@ public class CombatUtils {
         bot.getCombatVariables().setPriorityOverride(false);
         if (!bot.getCombatVariables().isCombatEventToggle()) {
             if(bot instanceof DailySlayer){
-                checkSlayerEvents(bot, player);
-                checkCerberusEvents(bot, player);
-                checkGrotesqueGuardiansEvents(bot, player);
-                checkCerberusEvents(bot, player);
-                checkHydraEvents(bot, player);
-                //checkFightCavesEvents(bot, player);
-                checkInfernoEvents(bot, player);
+                if(Objects.equals(bot.getSlayerVariables().getBoss().getKey(), "CERBERUS")){
+                    checkCerberusEvents(bot, player);
+                }else if(Objects.equals(bot.getSlayerVariables().getBoss().getKey(), "ALCHEMICAL_HYDRA")){
+                    checkHydraEvents(bot, player);
+                }else if(Objects.equals(bot.getSlayerVariables().getBoss().getKey(), "GROTESQUE_GUARDIANS")){
+                    checkGrotesqueGuardiansEvents(bot, player);
+                }else if(Objects.equals(bot.getSlayerVariables().getBoss().getKey(), "VORKATH")){
+                    checkVorkathEvents(bot, player);
+                }else if(Objects.equals(bot.getSlayerVariables().getBoss().getKey(), "TZTOK_JAD")){
+                    //checkFightCavesEvents(bot, player);
+                }else if(Objects.equals(bot.getSlayerVariables().getBoss().getKey(), "TZKAL_ZUK")){
+                    checkInfernoEvents(bot, player);
+                }
             }else if(bot instanceof DailyGrotesqueGuardians){
                 checkGrotesqueGuardiansEvents(bot, player);
             }else if(bot instanceof DailyVorkath){
@@ -1452,12 +612,7 @@ public class CombatUtils {
                 //checkJadChallengesEvents(bot, player);
             }
         } else {
-            bot.getCombatVariables().setCombatEventToggle(false);
-            bot.getCombatVariables().setPendingAction(false);
-            bot.getCombatVariables().setCombatEvent(false);
-            bot.getCombatVariables().setOffTicking(false);
-            //bot.getCombatVariables().setSwitching(true);
-            bot.getCombatVariables().setArrived(false);
+            noCombatEvent(bot);
         }
     }
 
@@ -1502,50 +657,60 @@ public class CombatUtils {
     static final Predicate<Monster> tekton_anvil = m -> m.getId() == 7540 || m.getId() == 7545;
     //7543??
 
-    public static boolean areWeUsingCorrectEquipment(Bot bot, Player player, Monster monster, boolean singleItemEquip) {
+    public static boolean areWeNotUsingCorrectEquipment(Bot bot, Player player, Monster monster, boolean singleItemEquip) {
         checkStyles(bot, monster.getName(), monster.getId());
-        log.info("style is: " + bot.getCombatVariables().getStyle());
-        if(!EquipmentUtils.doWeNeedToChangeEquipment(bot, false)) return false;
-        return getMissingEquipment(bot, bot.getCombatVariables().getEquipment()).isEmpty();
+
+        if(!EquipmentUtils.doWeNeedToChangeEquipment(bot, false)) return true;
+        return !getMissingEquipment(bot, bot.getCombatVariables().getEquipment()).isEmpty();
     }
 
-    public static boolean areWeUsingEventEquipment(Bot bot, AttackStyles style, boolean singleItemEquip) {
+    public static boolean areWeNotUsingEventEquipment(Bot bot, AttackStyles style, boolean singleItemEquip) {
         if (!Objects.equals(bot.getCombatVariables().getStyle(), style)) {
             bot.getCombatVariables().setStyle(style);
             bot.getCombatVariables().setEquipment(new ArrayList<>(List.of(getEquipmentByStyle(bot))));
         }
-        if(!EquipmentUtils.doWeNeedToChangeEquipment(bot, singleItemEquip)) return false;
-        return getMissingEquipment(bot, bot.getCombatVariables().getEquipment()).isEmpty();
+
+        if(!EquipmentUtils.doWeNeedToChangeEquipment(bot, singleItemEquip)) return true;
+        return !getMissingEquipment(bot, bot.getCombatVariables().getEquipment()).isEmpty();
     }
 
-    public static void checkStyles(Bot bot, String mName, int id) {
-        log.info("Checking combat style for " + mName);
-        if (mName != null) {
-            AttackStyles mWeakness = MonstersData.getMonster(convertName(mName)).getWeakness(bot, id);
-            log.info("Monster weakness is: " + mWeakness);
-            if (mWeakness != null) {
-                if (!Objects.equals(bot.getCombatVariables().getStyle(), mWeakness)) {
-                    log.info("Setting combat style to " + mWeakness);
-                    bot.getCombatVariables().setStyle(mWeakness);
-                    bot.getCombatVariables().setEquipment(new ArrayList<>(List.of(getEquipmentByStyle(bot))));
-                }
-            }else{
+    public static void checkStyles(Bot bot, String monsterName, int monsterId) {
+        log.info("Checking combat style for {}", monsterName);
+        if (monsterName == null) return;
 
-            }
+        AttackStyles monsterWeakness = getMonsterWeakness(bot, monsterName, monsterId);
+        updateCombatStyleIfNeeded(bot, monsterWeakness);
+    }
+
+    private static AttackStyles getMonsterWeakness(Bot bot, String monsterName, int monsterId) {
+        return MonstersData.getMonster(convertName(monsterName)).getWeakness(bot, monsterId);
+    }
+
+    private static void updateCombatStyleIfNeeded(Bot bot, AttackStyles monsterWeakness) {
+        if (monsterWeakness == null) return;
+
+        if (!Objects.equals(bot.getCombatVariables().getStyle(), monsterWeakness)) {
+            log.info("Setting combat style to {}", monsterWeakness);
+            bot.getCombatVariables().setStyle(monsterWeakness);
+            bot.getCombatVariables().setEquipment(new ArrayList<>(List.of(getEquipmentByStyle(bot))));
         }
     }
 
     public static boolean checkIfAlreadyAttacking(Bot bot, Player player, Monster monster){
+        log.info("Did we even do this 1");
         if(player == null) return true;
         if (monster == null || !monster.getNpc().isValid()) return true;
 
-        log.info("Did we even do this");
+        log.info("Did we even do this 2");
 
         Npc pTarget = (Npc) player.getTarget();
         return pTarget != null && pTarget.getIndex() == monster.getIndex();
     }
 
     public static void attackingFlow(Bot bot, Player player, Monster monster) throws NullPointerException {
+        log.info("Attacking flow");
+        log.info("Pending action is: {}", bot.getCombatVariables().isPendingAction());
+        log.info("Pending attack is: {}", bot.getCombatVariables().isPendingAttack());
         if (bot.getCombatVariables().isPendingAction()) return;
         if (bot.getCombatVariables().isPendingAttack()) return;
         if (checkIfAlreadyAttacking(bot, player, monster)) return;
@@ -1567,7 +732,7 @@ public class CombatUtils {
 //        }else{
 //
 //        }
-        if(!areWeUsingCorrectEquipment(bot, player, monster, false)) return;
+        if(areWeNotUsingCorrectEquipment(bot, player, monster, false)) return;
 
         log.info("We made it here 2");
 
@@ -1601,38 +766,37 @@ public class CombatUtils {
         if (bot.getCombatVariables().isFlinching()) walkUnderMonster(bot, player, monster.getArea(), true);
     }
 
-    public static boolean monsterNotInReach(Bot bot, Monster monster, int monsterAttackRange){
-        Coordinate pPos = Players.getLocal().getServerPosition();
+    public static boolean monsterNotInReach(Bot bot, Monster monster, int monsterAttackRange) {
+        Coordinate playerPosition = Players.getLocal().getServerPosition();
 
-        Area mArea = monster.getArea().getArea().grow(monsterAttackRange, monsterAttackRange);
-
-        if(mArea.contains(pPos)) return false;
-
-        mArea = CombatUtils.getMonsterArea(monster, monster.getNextPos());
-
-        //log.info("pPos = " + pPos);
-        //log.info("mArea = " + mArea);
-
-        mArea = mArea.getArea().grow(monsterAttackRange, monsterAttackRange);
-
-        //log.info("mArea with range = " + mArea);
-
-        if(!mArea.contains(pPos)){
-            Coordinate mNextNextPos = getMonstersNextNextPos(bot, monster, false);
-
-            if(Objects.equals(monster.getCurrentPos(), mNextNextPos)){
-                log.info("monsters doesnt move");
-            }else{
-                log.info("monsters next next position is = " + mNextNextPos);
-            }
-
-            mArea = CombatUtils.getMonsterArea(monster, mNextNextPos);
-            //log.info("mArea = " + mArea);
-            mArea = mArea.getArea().grow(monsterAttackRange, monsterAttackRange);
-            //log.info("mArea with range = " + mArea);
-
+        // Check current position
+        if (isAreaInRange(monster.getArea(), playerPosition, monsterAttackRange)) {
+            return false;
         }
-        return !mArea.contains(pPos);
+
+        // Check next position
+        Area nextPositionArea = getMonsterArea(monster, monster.getNextPos());
+        if (isAreaInRange(nextPositionArea, playerPosition, monsterAttackRange)) {
+            return false;
+        }
+
+        // Check predicted next-next position
+        Coordinate nextNextPosition = getMonstersNextNextPos(bot, monster, false);
+        if (Objects.equals(monster.getCurrentPos(), nextNextPosition)) {
+            return true;
+        }
+
+        Area nextNextArea = getMonsterArea(monster, nextNextPosition);
+        return !isAreaInRange(nextNextArea, playerPosition, monsterAttackRange);
+    }
+
+    private static boolean isAreaInRange(Area area, Coordinate playerPosition, int range) {
+        if (area == null || area.getArea() == null) return false;
+        return area.getArea().grow(range, range).contains(playerPosition);
+    }
+
+    private static boolean exceedsDIThreshold(Bot bot) {
+        return bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD;
     }
 
     public static int getWeaponRange() {
@@ -1648,31 +812,32 @@ public class CombatUtils {
     }
 
     public static void walkUnderMonster(Bot bot, Player player, Area monsterArea, boolean start) {
-        if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return;
-        if(bot.getCombatVariables().getDIMovement() > 0) return;
-        if (!Objects.equals(player.getServerPosition(), monsterArea.getCenter())) {
-            if (start) delayWhileWaitingForAttackAnimation(200, 250);
-            DirectInput.sendMovement(monsterArea.getCenter());
-            delayWhileNotIdle(80, 100);
-        }
+        if (bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return;
+        if (Objects.equals(player.getServerPosition(), monsterArea.getCenter())) return;
+        if (bot.getCombatVariables().getDIMovement() > 0) return;
+
+        if (start) delayWhileWaitingForAttackAnimation(200, 250);
+        DirectInput.sendMovement(monsterArea.getCenter());
+        delayWhileNotIdle(80, 100);
     }
 
     public static void attackMonster(Bot bot, Monster monster) {
-        if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return;
-
         if (!monster.getNpc().isVisible()) Camera.turnTo(monster.getNpc());
-        //if(bot.getCombatVariables().getDIMovement() == 0) return;
-        log.info("Attacking: " + monster);
+        if (exceedsDIThreshold(bot)) return;
 
-        //TODO fix
-        if (Objects.equals(monster.getName(), "Cave Kraken")) {
-            DirectInput.send(MenuAction.forNpc(monster.getNpc(), "Disturb"));
-            delayWhileIdle(150, 200);
-        } else {
-            DirectInput.send(MenuAction.forNpc(monster.getNpc(), "Attack"));
-            //delayUntilTarget(monster, 150, 200);
-            bot.getCombatVariables().setPendingAttack(true);
-        }
+        performAttack(bot, monster);
+    }
+
+    private static void performAttack(Bot bot, Monster monster) {
+        log.info("Attacking: {}", monster);
+
+        DirectInput.send(MenuAction.forNpc(monster.getNpc(),
+                isKraken(monster) ? "Disturb" : "Attack"));
+        bot.getCombatVariables().setPendingAttack(true);
+    }
+
+    private static boolean isKraken(Monster monster) {
+        return Objects.equals(monster.getName(), "Cave Kraken");
     }
 
     public static void flinchMonster(Bot bot, Player player, Npc monster) {
@@ -1710,83 +875,23 @@ public class CombatUtils {
         });
     }
 
+    public static void interruptCombatEvent(Bot bot) {
+        bot.getCombatVariables().setPendingAction(true);
+        bot.getCombatVariables().setTarget(null);
+        bot.getCombatVariables().setEventStep(1);
+
+        Player player = Players.getLocal();
+        if (player != null) {
+            bot.getCombatVariables().setEventDestination(player.getServerPosition());
+        }
+    }
+
     public static void noCombatEvent(Bot bot){
         bot.getCombatVariables().setCombatEventToggle(false);
         bot.getCombatVariables().setPendingAction(false);
         bot.getCombatVariables().setCombatEvent(false);
         bot.getCombatVariables().setOffTicking(false);
         bot.getCombatVariables().setArrived(false);
-    }
-
-    public static int checkInfernoLineOfSightDangers(Bot bot, List<Monster> filteredMonsters, Coordinate view, boolean inRangeOfThem, boolean deadly, boolean unique){
-        int blob = 0;
-        int mage = 0;
-        int range = 0;
-        int melee = 0;
-        int blobTicks = 0;
-        int blobCount = 0;
-        int mageTicks = 0;
-        int mageCount = 0;
-        int rangeTicks = 0;
-        int rangeCount = 0;
-        int meleeTicks = 0;
-        int meleeCount = 0;
-        for(Monster m : filteredMonsters) {
-            Area mArea = m.getArea();
-            int monsterAttackRange = m.getAttackRange();
-            Area mAttackArea = mArea.getArea().grow(monsterAttackRange, monsterAttackRange);
-            if(inRangeOfThem){
-                if(monsterAttackRange == 1){
-                    if(!m.getArea().contains(Players.getLocal().getServerPosition())){
-                        if(m.isLOS() && !findAreaAdjacentCoords(m.getCurrentPos(), m.getArea(), m.getLength()).contains(Players.getLocal().getServerPosition())) {
-                            continue;
-                        }
-                    }
-                }
-            }else{
-                if(monsterAttackRange == 1){
-                    if(m.getArea().contains(Players.getLocal().getServerPosition())){
-                        if(jal_imKot.test(m)){
-                            melee      = 1;
-                            meleeCount = unique ? 1 : meleeCount + 1;
-                            meleeTicks = m.getTicks();
-                        }
-                    }
-                }
-            }
-            if(monsterAttackRange > 1){
-                if (m.isLOS() && !mAttackArea.contains(Players.getLocal().getServerPosition())){
-                    continue;
-                }
-            }
-
-            if(monsterHasLOS(bot, m, mArea, view)){
-                if(jal_ak.test(m)){
-                    blob      = 1;
-                    blobCount = unique ? 1 : blobCount + 1;
-                    blobTicks = m.getTicks();
-                }
-                if(jal_imKot.test(m)){
-                    melee      = 1;
-                    meleeCount = unique ? 1 : meleeCount + 1;
-                    meleeTicks = m.getTicks();
-                }
-                if(jal_xil.test(m)){
-                    range      = 1;
-                    rangeCount = unique ? 1 : rangeCount + 1;
-                    rangeTicks = m.getTicks();
-                }
-                if(jal_zek.test(m)){
-                    mage      = 1;
-                    mageCount = unique ? 1 : mageCount + 1;
-                    mageTicks = m.getTicks();
-                }
-            }
-        }
-        //if(deadly && (mage + range) > 1) return 999;
-        if(blob + melee + range + mage == 1) return 1;
-        if(mageTicks > 0 && rangeTicks > 0 && mageTicks == rangeTicks) return 999;
-        return blobCount + meleeCount + rangeCount + mageCount;
     }
 
     public static boolean safeHealOrNibblersCheck(List<Monster> monsters, boolean unique){
@@ -1959,5 +1064,22 @@ public class CombatUtils {
         return c.getX() >= nPillar.getPosition().getX() - 2 &&
                 c.getX() <= nPillar.getPosition().getX() &&
                 c.getY() >= nPillar.getPosition().getY() + 1;
+    }
+
+    public static Prayer getBuffPrayer(Bot bot) {
+        SpriteItem weapon = Equipment.getItemIn(Equipment.Slot.WEAPON);
+        if (weapon != null) {
+            ItemDefinition wDef = weapon.getDefinition();
+            if (wDef != null) {
+                if (ItemsData.getItem(convertName(wDef.getName())).isRangeWeapon()) {
+                    return bot.getConfig().RANGE_PRAYER;
+                } else if (ItemsData.getItem(convertName(wDef.getName())).isMagicWeapon()) {
+                    return bot.getConfig().MAGIC_PRAYER;
+                } else if (ItemsData.getItem(convertName(wDef.getName())).isMeleeWeapon()) {
+                    return bot.getConfig().MELEE_PRAYER;
+                }
+            }
+        }
+        return null;
     }
 }

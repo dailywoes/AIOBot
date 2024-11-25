@@ -1,6 +1,5 @@
 package com.runemate.dailywoes.aiobot.Combat;
 
-import com.runemate.dailywoes.aiobot.Data.Bosses;
 import com.runemate.dailywoes.aiobot.Data.GameData.GameObjectsData;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utils.PathingUtils;
@@ -38,7 +37,7 @@ public class StartFight extends LeafTask {
             if (!Objects.equals(player.getServerPosition(), start)) {
                 if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return;
                 DirectInput.sendMovement(start);
-                if(bot.getSlayerVariables().getBoss() == Bosses.TZKAL_ZUK){
+                if(Objects.equals(bot.getSlayerVariables().getBoss().getKey(), "TZKAL_ZUK")){
                     delay(300, 450);
                 }else{
                     delay(750, 1000);
@@ -47,7 +46,7 @@ public class StartFight extends LeafTask {
             }
         } else if (obstacleType == 1) {
             log.info("Using " + obstacle);
-            String objectName = GameObjectsData.getGameObject(obstacle).getFullName();
+            String objectName = GameObjectsData.getGameObject(obstacle).getName();
             String objectAction = GameObjectsData.getGameObject(obstacle).getAction(bot);
             GameObject object = GameObjects.newQuery().names(Pattern.compile(objectName)).actions(objectAction).within(player.getArea().grow(20, 20)).results().nearest();
             if (object == null) {

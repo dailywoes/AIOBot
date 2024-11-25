@@ -21,7 +21,7 @@ public class WalkToDestination extends LeafTask {
         String obstacle = bot.getPathingVariables().getDestination()[0];
         int obstacleType = bot.getPathingVariables().getDestinationType();
         if (obstacleType == 1 && GameObjectsData.getGameObject(obstacle).isInstanced()) {
-            String objectName = GameObjectsData.getGameObject(obstacle).getFullName();
+            String objectName = GameObjectsData.getGameObject(obstacle).getName();
             GameObject object = com.runemate.game.api.hybrid.region.GameObjects.newQuery().names(Pattern.compile(objectName)).within(player.getArea().grow(20, 20)).results().nearest();
             if (object != null) {
                 destinationCoord = object.getPosition();

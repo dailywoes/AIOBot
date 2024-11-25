@@ -1,0 +1,617 @@
+{
+  "MONKEY": {
+    "taskId": 1,
+    "name": "Monkey",
+    "superiorName": null
+  },
+  "GOBLIN": {
+    "taskId": 2,
+    "name": "Goblin",
+    "superiorName": null
+  },
+  "RAT": {
+    "taskId": 3,
+    "name": "Rat",
+    "superiorName": null
+  },
+  "SPIDER": {
+    "taskId": 4,
+    "name": "Spider",
+    "superiorName": null
+  },
+  "BIRD": {
+    "taskId": 5,
+    "name": "Bird",
+    "superiorName": null
+  },
+  "COW": {
+    "taskId": 6,
+    "name": "Cow",
+    "superiorName": null
+  },
+  "SCORPION": {
+    "taskId": 7,
+    "name": "Scorpion",
+    "superiorName": null
+  },
+  "BAT": {
+    "taskId": 8,
+    "name": "Bat",
+    "superiorName": null
+  },
+  "WOLF": {
+    "taskId": 9,
+    "name": "Wolf",
+    "superiorName": null
+  },
+  "ZOMBIE": {
+    "taskId": 10,
+    "name": "Zombie",
+    "superiorName": null
+  },
+  "SKELETON": {
+    "taskId": 11,
+    "name": "Skeleton",
+    "superiorName": null
+  },
+  "GHOST": {
+    "taskId": 12,
+    "name": "Ghost",
+    "superiorName": null
+  },
+  "BEAR": {
+    "taskId": 13,
+    "name": "Bear",
+    "superiorName": null
+  },
+  "HILL_GIANT": {
+    "taskId": 14,
+    "name": "Hill giant",
+    "superiorName": null
+  },
+  "ICE_GIANT": {
+    "taskId": 15,
+    "name": "Ice giant",
+    "superiorName": null
+  },
+  "FIRE_GIANT": {
+    "taskId": 16,
+    "name": "Fire giant",
+    "superiorName": null
+  },
+  "MOSS_GIANT": {
+    "taskId": 17,
+    "name": "Moss giant",
+    "superiorName": null
+  },
+  "TROLL": {
+    "taskId": 18,
+    "name": "Mountain troll",
+    "superiorName": null
+  },
+  "ICE_WARRIOR": {
+    "taskId": 19,
+    "name": "Ice warrior",
+    "superiorName": null
+  },
+  "OGRE": {
+    "taskId": 20,
+    "name": "Ogre",
+    "superiorName": null
+  },
+  "HOBGOBLIN": {
+    "taskId": 21,
+    "name": "Hobgoblin",
+    "superiorName": null
+  },
+  "DOG": {
+    "taskId": 22,
+    "name": "Dog",
+    "superiorName": null
+  },
+  "GHOUL": {
+    "taskId": 23,
+    "name": "Ghoul",
+    "superiorName": null
+  },
+  "GREEN_DRAGON": {
+    "taskId": 24,
+    "name": "Green dragon",
+    "superiorName": null
+  },
+  "BLUE_DRAGON": {
+    "taskId": 25,
+    "name": "Blue dragon",
+    "superiorName": null
+  },
+  "RED_DRAGON": {
+    "taskId": 26,
+    "name": "Red dragon",
+    "superiorName": null
+  },
+  "BLACK_DRAGON": {
+    "taskId": 27,
+    "name": "Black dragon",
+    "superiorName": null
+  },
+  "LESSER_DEMON": {
+    "taskId": 28,
+    "name": "Lesser demon",
+    "superiorName": null
+  },
+  "GREATER_DEMON": {
+    "taskId": 29,
+    "name": "Greater demon",
+    "superiorName": null
+  },
+  "BLACK_DEMON": {
+    "taskId": 30,
+    "name": "Black demon",
+    "superiorName": null
+  },
+  "HELLHOUND": {
+    "taskId": 31,
+    "name": "Hellhound",
+    "superiorName": null
+  },
+  "SHADOW_WARRIOR": {
+    "taskId": 32,
+    "name": "Shadow warrior",
+    "superiorName": null
+  },
+  "WEREWOLF": {
+    "taskId": 33,
+    "name": "Werewolf",
+    "superiorName": null
+  },
+  "VAMPYRE": {
+    "taskId": 34,
+    "name": "Vampyre",
+    "superiorName": null
+  },
+  "DAGANNOTH": {
+    "taskId": 35,
+    "name": "Dagannoth",
+    "superiorName": null
+  },
+  "TUROTH": {
+    "taskId": 36,
+    "name": "Turoth",
+    "superiorName": "Spiked Turoth"
+  },
+  "CAVE_CRAWLER": {
+    "taskId": 37,
+    "name": "Cave crawler",
+    "superiorName": null
+  },
+  "CRAWLING_HAND": {
+    "taskId": 38,
+    "name": "Crawling hand",
+    "superiorName": null
+  },
+  "BANSHEE": {
+    "taskId": 39,
+    "name": "Banshee",
+    "superiorName": null
+  },
+  "INFERNAL_MAGE": {
+    "taskId": 40,
+    "name": "Infernal mage",
+    "superiorName": null
+  },
+  "ABERRANT_SPECTRE": {
+    "taskId": 41,
+    "name": "Aberrant spectre",
+    "superiorName": "Abhorrent spectre"
+  },
+  "ABYSSAL_DEMON": {
+    "taskId": 42,
+    "name": "Abyssal demon",
+    "superiorName": "Greater abyssal demon"
+  },
+  "BASILISK": {
+    "taskId": 43,
+    "name": "Basilisk",
+    "superiorName": null
+  },
+  "COCKATRICE": {
+    "taskId": 44,
+    "name": "Cockatrice",
+    "superiorName": null
+  },
+  "KURASK": {
+    "taskId": 45,
+    "name": "Kurask",
+    "superiorName": "King kurask"
+  },
+  "GARGOYLE": {
+    "taskId": 46,
+    "name": "Gargoyle",
+    "superiorName": "Marble gargoyle"
+  },
+  "PYREFIEND": {
+    "taskId": 47,
+    "name": "Pyrefiend",
+    "superiorName": null
+  },
+  "BLOODVELD": {
+    "taskId": 48,
+    "name": "Bloodveld",
+    "superiorName": "Insatiable Bloodveld"
+  },
+  "DUST_DEVIL": {
+    "taskId": 49,
+    "name": "Dust devil",
+    "superiorName": "Choke devil"
+  },
+  "JELLY": {
+    "taskId": 50,
+    "name": "Jelly",
+    "superiorName": "Vitreous Jelly"
+  },
+  "ROCKSLUG": {
+    "taskId": 51,
+    "name": "Rockslug",
+    "superiorName": null
+  },
+  "NECHRYAEL": {
+    "taskId": 52,
+    "name": "Nechryael",
+    "superiorName": "Nechryarch"
+  },
+  "KALPHITE": {
+    "taskId": 53,
+    "name": "Kalphite Soldier",
+    "superiorName": null
+  },
+  "EARTH_WARRIOR": {
+    "taskId": 54,
+    "name": "Earth warrior",
+    "superiorName": null
+  },
+  "OTHERWORLDLY_BEING": {
+    "taskId": 55,
+    "name": "Otherworldly being",
+    "superiorName": null
+  },
+  "ELF": {
+    "taskId": 56,
+    "name": "Iorwerth Warrior",
+    "superiorName": null
+  },
+  "DWARF": {
+    "taskId": 57,
+    "name": "Dwarf",
+    "superiorName": null
+  },
+  "BRONZE_DRAGON": {
+    "taskId": 58,
+    "name": "Bronze dragon",
+    "superiorName": null
+  },
+  "IRON_DRAGON": {
+    "taskId": 59,
+    "name": "Iron dragon",
+    "superiorName": null
+  },
+  "STEEL_DRAGON": {
+    "taskId": 60,
+    "name": "Steel dragon",
+    "superiorName": null
+  },
+  "WALL_BEAST": {
+    "taskId": 61,
+    "name": "Wall beast",
+    "superiorName": null
+  },
+  "CAVE_SLIME": {
+    "taskId": 62,
+    "name": "Cave slime",
+    "superiorName": null
+  },
+  "CAVE_BUG": {
+    "taskId": 63,
+    "name": "Cave bug",
+    "superiorName": null
+  },
+  "SHADE": {
+    "taskId": 64,
+    "name": "Shade",
+    "superiorName": null
+  },
+  "CROCODILE": {
+    "taskId": 65,
+    "name": "Crocodile",
+    "superiorName": null
+  },
+  "DARK_BEAST": {
+    "taskId": 66,
+    "name": "Dark Beast",
+    "superiorName": null
+  },
+  "MOGRE": {
+    "taskId": 67,
+    "name": "Mogre",
+    "superiorName": null
+  },
+  "LIZARD": {
+    "taskId": 68,
+    "name": "Lizard",
+    "superiorName": null
+  },
+  "FEVER_SPIDER": {
+    "taskId": 69,
+    "name": "Fever spider",
+    "superiorName": null
+  },
+  "HARPIE_BUG_SWARM": {
+    "taskId": 70,
+    "name": "Harpie bug swarm",
+    "superiorName": null
+  },
+  "SEA_SNAKE": {
+    "taskId": 71,
+    "name": "Sea snake",
+    "superiorName": null
+  },
+  "SKELETAL_WYVERN": {
+    "taskId": 72,
+    "name": "Skeletal Wyvern",
+    "superiorName": null
+  },
+  "KILLERWATT": {
+    "taskId": 73,
+    "name": "Killerwatt",
+    "superiorName": null
+  },
+  "MUTATED_ZYGOMITE": {
+    "taskId": 74,
+    "name": "Mutated zygomite",
+    "superiorName": null
+  },
+  "ICEFIEND": {
+    "taskId": 75,
+    "name": "Icefiend",
+    "superiorName": null
+  },
+  "MINOTAUR": {
+    "taskId": 76,
+    "name": "Minotaur",
+    "superiorName": null
+  },
+  "FLESHCRAWLER": {
+    "taskId": 77,
+    "name": "Fleshcrawler",
+    "superiorName": null
+  },
+  "CATABLEPON": {
+    "taskId": 78,
+    "name": "Catablepon",
+    "superiorName": null
+  },
+  "ANKOU": {
+    "taskId": 79,
+    "name": "Ankou",
+    "superiorName": null
+  },
+  "CAVE_HORROR": {
+    "taskId": 80,
+    "name": "Cave horror",
+    "superiorName": null
+  },
+  "JUNGLE_HORROR": {
+    "taskId": 81,
+    "name": "Jungle horror",
+    "superiorName": null
+  },
+  "GORAK": {
+    "taskId": 82,
+    "name": "Gorak",
+    "superiorName": null
+  },
+  "SUQAH": {
+    "taskId": 83,
+    "name": "Suqah",
+    "superiorName": null
+  },
+  "BRINE_RAT": {
+    "taskId": 84,
+    "name": "Brine rat",
+    "superiorName": null
+  },
+  "MINION_OF_SCABARAS": {
+    "taskId": 85,
+    "name": "Minion of scabaras",
+    "superiorName": null
+  },
+  "TERROR_DOG": {
+    "taskId": 86,
+    "name": "Terror dog",
+    "superiorName": null
+  },
+  "MOLANISK": {
+    "taskId": 87,
+    "name": "Molanisk",
+    "superiorName": null
+  },
+  "WATERFIEND": {
+    "taskId": 88,
+    "name": "Waterfiend",
+    "superiorName": null
+  },
+  "SPIRITUAL_CREATURE": {
+    "taskId": 89,
+    "name": "Spiritual Creatures",
+    "superiorName": null
+  },
+  "LIZARDMAN": {
+    "taskId": 90,
+    "name": "Lizardman",
+    "superiorName": null
+  },
+  "MAGIC_AXE": {
+    "taskId": 91,
+    "name": "Magic axe",
+    "superiorName": null
+  },
+  "CAVE_KRAKEN": {
+    "taskId": 92,
+    "name": "Cave kraken",
+    "superiorName": null
+  },
+  "MITHRIL_DRAGON": {
+    "taskId": 93,
+    "name": "Mithril dragon",
+    "superiorName": null
+  },
+  "AVIANSIE": {
+    "taskId": 94,
+    "name": "Aviansie",
+    "superiorName": null
+  },
+  "SMOKE_DEVIL": {
+    "taskId": 95,
+    "name": "Smoke devil",
+    "superiorName": "Nuclear smoke devil"
+  },
+  "TZHAAR": {
+    "taskId": 96,
+    "name": "Tzhaar",
+    "superiorName": null
+  },
+  "TZTOK_JAD": {
+    "taskId": 97,
+    "name": "TzTok-Jad",
+    "superiorName": null
+  },
+  "BOSSES": {
+    "taskId": 98,
+    "name": "Boss",
+    "superiorName": null
+  },
+  "MAMMOTH": {
+    "taskId": 99,
+    "name": "Mammoth",
+    "superiorName": null
+  },
+  "ROGUE": {
+    "taskId": 100,
+    "name": "Rogue",
+    "superiorName": null
+  },
+  "ENT": {
+    "taskId": 101,
+    "name": "Ent",
+    "superiorName": null
+  },
+  "BANDIT": {
+    "taskId": 102,
+    "name": "Bandit",
+    "superiorName": null
+  },
+  "DARK_WARRIOR": {
+    "taskId": 103,
+    "name": "Dark warrior",
+    "superiorName": null
+  },
+  "LAVA_DRAGON": {
+    "taskId": 104,
+    "name": "Lava dragon",
+    "superiorName": null
+  },
+  "TZKAL_ZUK": {
+    "taskId": 105,
+    "name": "TzKal-Zuk",
+    "superiorName": null
+  },
+  "FOSSIL_ISLAND_WYVERN": {
+    "taskId": 106,
+    "name": "Long-tailed Wyvern",
+    "superiorName": null
+  },
+  "REVENANT": {
+    "taskId": 107,
+    "name": "Revenant",
+    "superiorName": null
+  },
+  "ADAMANT_DRAGON": {
+    "taskId": 108,
+    "name": "Adamant dragon",
+    "superiorName": null
+  },
+  "RUNE_DRAGON": {
+    "taskId": 109,
+    "name": "Rune dragon",
+    "superiorName": null
+  },
+  "CHAOS_DRUID": {
+    "taskId": 110,
+    "name": "Chaos druid",
+    "superiorName": null
+  },
+  "WYRM": {
+    "taskId": 111,
+    "name": "Wyrm",
+    "superiorName": "Shadow Wyrm"
+  },
+  "DRAKE": {
+    "taskId": 112,
+    "name": "Drake",
+    "superiorName": "Guardian Drake"
+  },
+  "HYDRA": {
+    "taskId": 113,
+    "name": "Hydra",
+    "superiorName": "Colossal Hydra"
+  },
+  "TEMPLE_SPIDER": {
+    "taskId": 114,
+    "name": "Temple spider",
+    "superiorName": null
+  },
+  "UNDEAD_DRUID": {
+    "taskId": 115,
+    "name": "Undead druid",
+    "superiorName": null
+  },
+  "SULPHUR_LIZARD": {
+    "taskId": 116,
+    "name": "Sulphur lizard",
+    "superiorName": null
+  },
+  "BRUTAL_BLACK_DRAGON": {
+    "taskId": 117,
+    "name": "Brutal black dragon",
+    "superiorName": null
+  },
+  "SAND_CRAB": {
+    "taskId": 118,
+    "name": "Sand crab",
+    "superiorName": null
+  },
+  "BLACK_KNIGHT": {
+    "taskId": 119,
+    "name": "Black knight",
+    "superiorName": null
+  },
+  "PIRATE": {
+    "taskId": 120,
+    "name": "Pirate",
+    "superiorName": null
+  },
+  "SOURHOG": {
+    "taskId": 121,
+    "name": "Sourhog",
+    "superiorName": null
+  },
+  "WARPED_CREATURE": {
+    "taskId": 122,
+    "name": "Warped creature",
+    "superiorName": null
+  },
+  "LESSER_NAGUA": {
+    "taskId": 123,
+    "name": "Sulphur Nagua",
+    "superiorName": null
+  }
+}

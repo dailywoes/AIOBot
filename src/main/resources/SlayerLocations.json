@@ -1,0 +1,202 @@
+{
+  "CATACOMBS_OF_KOUREND": {
+    "locationId": 1,
+    "name": "Catacombs of Kourend"
+  },
+  "STRONGHOLD_CAVE": {
+    "locationId": 2,
+    "name": "Stronghold Cave"
+  },
+  "KARUULM_SLAYER_DUNGEON": {
+    "locationId": 3,
+    "name": "Karuulm Slayer Dungeon"
+  },
+  "CHASM_OF_FIRE": {
+    "locationId": 4,
+    "name": "Chasm of Fire"
+  },
+  "BRIMHAVEN_DUNGEON": {
+    "locationId": 5,
+    "name": "Brimhaven Dungeon"
+  },
+  "TAVERLEY_DUNGEON": {
+    "locationId": 6,
+    "name": "Taverly Dungeon"
+  },
+  "WITCHAVEN_DUNGEON": {
+    "locationId": 7,
+    "name": "Witchaven Dungeon"
+  },
+  "WATERFALL_DUNGEON": {
+    "locationId": 8,
+    "name": "Waterfall Dungeon"
+  },
+  "SLAYER_TOWER": {
+    "locationId": 9,
+    "name": "Slayer Tower"
+  },
+  "GOD_WARS_DUNGEON": {
+    "locationId": 10,
+    "name": "God Wars Dungeon"
+  },
+  "KALPHITE_LAIR": {
+    "locationId": 11,
+    "name": "Kalphite Lair"
+  },
+  "KALPHITE_CAVE": {
+    "locationId": 12,
+    "name": "task-only Kalphite Cave"
+  },
+  "KRAKEN_COVE": {
+    "locationId": 13,
+    "name": "Kraken Cove"
+  },
+  "IN_THE_LIGHTHOUSE": {
+    "locationId": 14,
+    "name": "In the Lighthouse"
+  },
+  "WATERBIRTH_ISLAND": {
+    "locationId": 15,
+    "name": "Waterbirth Island"
+  },
+  "LIZARDMAN_CANYON": {
+    "locationId": 16,
+    "name": "Lizardman Canyon"
+  },
+  "MOLCH": {
+    "locationId": 17,
+    "name": "Molch"
+  },
+  "LIZARDMAN_SETTLEMENT": {
+    "locationId": 18,
+    "name": "Lizardman Settlement"
+  },
+  "SMOKE_DEVIL_DUNGEON": {
+    "locationId": 19,
+    "name": "Smoke Devil Dungeon"
+  },
+  "SMOKE_DUNGEON": {
+    "locationId": 20,
+    "name": "Smoke Dungeon"
+  },
+  "DEATH_PLATEAU": {
+    "locationId": 21,
+    "name": "Death Plateau"
+  },
+  "TROLL_STRONGHOLD": {
+    "locationId": 22,
+    "name": "Troll Stronghold"
+  },
+  "KELDAGRIM": {
+    "locationId": 23,
+    "name": "Keldagrim"
+  },
+  "SOUTH_OF_MOUNT_QUIDAMORTEM": {
+    "locationId": 24,
+    "name": "South of Mount Quidamortem"
+  },
+  "FREMENNIK_ISLES": {
+    "locationId": 25,
+    "name": "Fremennik Isles"
+  },
+  "SLAYER_CAVE": {
+    "locationId": 26,
+    "name": "Slayer Cave"
+  },
+  "MYTHS_GUILD_DUNGEON": {
+    "locationId": 27,
+    "name": "Myths' Guild Dungeon"
+  },
+  "MOURNER_TUNNELS": {
+    "locationId": 28,
+    "name": "Mourner Tunnels"
+  },
+  "LITHKREN_VAULT": {
+    "locationId": 29,
+    "name": "Lithkren Vault"
+  },
+  "ANCIENT_CAVERN": {
+    "locationId": 30,
+    "name": "Ancient Cavern"
+  },
+  "STRONGHOLD_OF_SECURITY": {
+    "locationId": 31,
+    "name": "Stronghold of Security"
+  },
+  "FOSSIL_ISLAND": {
+    "locationId": 32,
+    "name": "Fossil Island"
+  },
+  "ASGARNIAN_ICE_DUNGEON": {
+    "locationId": 33,
+    "name": "Asgarnian Ice Dungeon"
+  },
+  "OGRE_ENCLAVE": {
+    "locationId": 34,
+    "name": "Ogre Enclave"
+  },
+  "BRINE_RAT_CAVERN": {
+    "locationId": 35,
+    "name": "Brine Rat Cavern"
+  },
+  "ZANARIS": {
+    "locationId": 36,
+    "name": "Zanaris"
+  },
+  "EVIL_CHICKENS_LAIR": {
+    "locationId": 37,
+    "name": "Evil Chicken's Lair"
+  },
+  "ABYSS": {
+    "locationId": 38,
+    "name": "The Abyss"
+  },
+  "KEBOS_SWAMP": {
+    "locationId": 39,
+    "name": "Kebos Swamp"
+  },
+  "THE_BATTLEFRONT": {
+    "locationId": 40,
+    "name": "The Battlefront"
+  },
+  "FORTHOS_DUNGEON": {
+    "locationId": 41,
+    "name": "Forthos Dungeon"
+  },
+  "IORWERTH_DUNGEON": {
+    "locationId": 42,
+    "name": "Iorwerth Dungeon"
+  },
+  "JORMUNGANDS_PRISON": {
+    "locationId": 43,
+    "name": "Jormungand's Prison"
+  },
+  "DARKMEYER": {
+    "locationId": 44,
+    "name": "Darkmeyer"
+  },
+  "SLEPE": {
+    "locationId": 45,
+    "name": "Slepe"
+  },
+  "MEIYERDITCH_LABORATORIES": {
+    "locationId": 46,
+    "name": "Meiyerditch Laboratories"
+  },
+  "ISLE_OF_SOULS": {
+    "locationId": 47,
+    "name": "Isle of Souls"
+  },
+  "GIANTS_DEN": {
+    "locationId": 48,
+    "name": "Giants' Den"
+  },
+  "POISON_WASTE_DUNGEON": {
+    "locationId": 49,
+    "name": "Poison Waste Dungeon"
+  },
+  "NEYPOTZLI": {
+    "locationId": 50,
+    "name": "Neypotzli"
+  }
+}

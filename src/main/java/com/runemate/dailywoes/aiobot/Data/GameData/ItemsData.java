@@ -19,7 +19,7 @@ public class ItemsData {
         TypeReference<HashMap<String, ItemsData.Item>> typeRef = new TypeReference<>() {};
         itemsMap = getAndMapContentsFromJson("Items.json", typeRef);
         for (Map.Entry<String, ItemsData.Item> entry : itemsMap.entrySet()) {
-            entry.getValue().setName(entry.getKey());
+            entry.getValue().setKey(entry.getKey());
         }
     }
 
@@ -38,7 +38,7 @@ public class ItemsData {
 
 
     public boolean IsJewellery(ItemsData.Item item) {
-        return switch (item.getName()) {
+        return switch (item.getKey()) {
             case "BURNING_AMULET" -> true;
             case "RING_OF_DUELING" -> true;
             case "DIGSITE_PENDANT" -> true;
@@ -53,7 +53,7 @@ public class ItemsData {
     }
 
     public static boolean dontIgnoreIfBossLoot(ItemsData.Item item) {
-        return switch (item.getName()) {
+        return switch (item.getKey()) {
             case "COINS" -> true;
             default -> false;
         };
@@ -63,8 +63,8 @@ public class ItemsData {
     @Setter
     public static class Item {
 
+        private String key;
         private String name;
-        private String fullName;
 
         private boolean variants;
         private String[] variantNames;
@@ -97,17 +97,22 @@ public class ItemsData {
             return specialAttack;
         }
 
+        public int getAttackRange() {
+            if(this.attackRange != 0) return this.attackRange;
 
+            if(this.isMeleeWeapon()) return 1;
+            if(this.isRangeWeapon()) return 6;
+            if(this.isMagicWeapon()) return 6;
+            return 1;
+        }
 
-//
-//    public Item(String name, String[] contents) {
-//        this.name = name;
-//        this.fullName = contents[0];
-//        this.versions = Boolean.parseBoolean(contents[1]);
-//        this.value = Boolean.parseBoolean(contents[2]);
-//        this.alchable = Boolean.parseBoolean(contents[3]);
-//        this.ignore = Boolean.parseBoolean(contents[4]);
-//    }
+        public int getAttackSpeed() {
+            if(this.attackSpeed != 0) return this.attackSpeed;
 
+            if(this.isMeleeWeapon()) return 6;
+            if(this.isRangeWeapon()) return 6;
+            if(this.isMagicWeapon()) return 6;
+            return 6;
+        }
     }
 }

@@ -1,1180 +1,1180 @@
 {
   "TRAPDOOR_EDGEVILLE_DUNGEON" : {
-    "fullName" : "Trapdoor",
+    "name" : "Trapdoor",
     "action" : "Climb-down",
     "coordinates" : "3096, 3468, 0",
     "hasDialog" : false
   },
   "GATE_EDGEVILLE_DUNGEON" : {
-    "fullName" : "Gate",
+    "name" : "Gate",
     "action" : "Open",
     "coordinates" : "3103, 9909, 0",
     "hasDialog" : false
   },
   "MOUNT_KARUULM_ROCKS_1" : {
-    "fullName" : "Rocks",
+    "name" : "Rocks",
     "action" : "Climb",
     "coordinates" : "1324, 3777, 0",
     "hasDialog" : false
   },
   "MOUNT_KARUULM_ROCKS_2" : {
-    "fullName" : "Rocks",
+    "name" : "Rocks",
     "action" : "Climb",
     "coordinates" : "1324, 3787, 0",
     "hasDialog" : false
   },
   "KOUREND_STATUE" : {
-    "fullName" : "Statue",
+    "name" : "Statue",
     "action" : "Investigate",
     "coordinates" : "1636, 3670, 0",
     "hasDialog" : false
   },
   "CAVE_GIANTS_DEN" : {
-    "fullName" : "Cave",
+    "name" : "Cave",
     "action" : "Enter",
     "coordinates" : "1420, 3589, 0",
     "hasDialog" : false
   },
   "TUNNEL_GRAND_EXCHANGE" : {
-    "fullName" : "Underwall tunnel",
+    "name" : "Underwall tunnel",
     "action" : "Climb-into",
     "coordinates" : "3142, 3513, 0",
     "hasDialog" : false
   },
   "PLANK_BRIMHAVEN_SHIP" : {
-    "fullName" : "Gangplank",
+    "name" : "Gangplank",
     "action" : "Cross",
     "coordinates" : "2775, 3234, 1",
     "hasDialog" : false
   },
   "ENTRANCE_BRIMHAVEN_DUNGEON" : {
-    "fullName" : "Dungeon entrance",
+    "name" : "Dungeon entrance",
     "action" : "Pay",
     "coordinates" : "2744, 3152, 0",
     "hasDialog" : true,
     "getDialog" : [ "KEY_1" ]
   },
   "ROOTS_BRIMHAVEN_DUNGEON" : {
-    "fullName" : "Vines",
+    "name" : "Vines",
     "action" : "Chop-down",
     "coordinates" : "2691, 9564, 0",
     "hasDialog" : false
   },
   "PIPE_BRIMHAVEN_DUNGEON" : {
-    "fullName" : "Pipe",
+    "name" : "Pipe",
     "action" : "Squeeze-through",
     "coordinates" : "2655, 9566, 0",
     "hasDialog" : false
   },
   "STEPPING_STONE_BRIMHAVEN_DUNGEON" : {
-    "fullName" : "Stepping stone",
+    "name" : "Stepping stone",
     "action" : "Jump-from",
     "coordinates" : "2649, 9562, 0",
     "hasDialog" : false
   },
   "STAIRS_BRIMHAVEN_DUNGEON" : {
-    "fullName" : "Stairs",
+    "name" : "Stairs",
     "action" : "Walk-up",
     "coordinates" : "2637, 9517, 0",
     "hasDialog" : false
   },
   "ROOTS_BRIMHAVEN_DUNGEON_2" : {
-    "fullName" : "Vines",
+    "name" : "Vines",
     "action" : "Chop-down",
     "coordinates" : "2674, 9479, 0",
     "hasDialog" : false
   },
   "ROOTS_BRIMHAVEN_DUNGEON_3" : {
-    "fullName" : "Vines",
+    "name" : "Vines",
     "action" : "Chop-down",
     "coordinates" : "2693, 9482, 0",
     "hasDialog" : false
   },
   "WALL_FALADOR" : {
-    "fullName" : "Crumbling wall",
+    "name" : "Crumbling wall",
     "action" : "Climb-over",
     "coordinates" : "2936, 3355, 0",
     "hasDialog" : false
   },
   "LADDER_TAVERLEY" : {
-    "fullName" : "Ladder",
+    "name" : "Ladder",
     "action" : "Climb-down",
     "coordinates" : "2884, 3396, 0",
     "hasDialog" : false
   },
   "DOOR_PRISON_DOOR_TAVERLEY" : {
-    "fullName" : "Prison door",
+    "name" : "Prison door",
     "action" : "Open",
     "coordinates" : "2888, 9830, 0",
     "hasDialog" : false
   },
   "GATE_TAVERLEY" : {
-    "fullName" : "Gate",
+    "name" : "Gate",
     "action" : "Open",
     "coordinates" : "2897, 9831, 0",
     "hasDialog" : false
   },
   "GATE_TAVERLEY_2" : {
-    "fullName" : "Gate",
+    "name" : "Gate",
     "action" : "Open",
     "coordinates" : "2924, 9803, 0",
     "hasDialog" : false
   },
   "TAVERLEY_DUNGEON_RAILING" : {
-    "fullName" : "Loose Railing",
+    "name" : "Loose Railing",
     "action" : "Squeeze-through",
     "coordinates" : "2936, 9810, 0",
     "hasDialog" : false
   },
   "TAVERLEY_DUNGEON_PIPE" : {
-    "fullName" : "Obstacle pipe",
+    "name" : "Obstacle pipe",
     "action" : "Squeeze-through",
     "coordinates" : "2886, 9799, 0",
     "hasDialog" : false
   },
   "TAVERLEY_DUNGEON_FLOOR" : {
-    "fullName" : "Strange floor",
+    "name" : "Strange floor",
     "action" : "Jump-over",
     "coordinates" : "2880, 9813, 0",
     "hasDialog" : false
   },
   "CAVE_CERBERUS" : {
-    "fullName" : "Cave",
+    "name" : "Cave",
     "action" : "Crawl",
     "coordinates" : "2873, 9847, 0",
     "hasDialog" : false
   },
   "IRON_WINCH_CERBERUS" : {
-    "fullName" : "Iron Winch",
+    "name" : "Iron Winch",
     "action" : "Turn",
     "coordinates" : "1309, 1269, 0",
     "hasDialog" : false
   },
   "PORTCULLIS_CERBERUS" : {
-    "fullName" : "Portcullis",
+    "name" : "Portcullis",
     "action" : "Examine",
     "coordinates" : null,
     "hasDialog" : false
   },
   "ROPE_CHASM_OF_FIRE" : {
-    "fullName" : "Chasm",
+    "name" : "Chasm",
     "action" : "Enter",
     "coordinates" : "1435, 3671, 0",
     "hasDialog" : false
   },
   "LIFT_CHASM_OF_FIRE" : {
-    "fullName" : "Lift",
+    "name" : "Lift",
     "action" : "Enter",
     "coordinates" : "1438, 10093, 3",
     "hasDialog" : false
   },
   "LIFT_CHASM_OF_FIRE_2" : {
-    "fullName" : "Lift",
+    "name" : "Lift",
     "action" : "Enter",
     "coordinates" : "1457, 10094, 2",
     "hasDialog" : false
   },
   "CAVE_GNOME_STRONGHOLD" : {
-    "fullName" : "Cave",
+    "name" : "Cave",
     "action" : "Enter",
     "coordinates" : "2430, 3424, 0",
     "hasDialog" : false
   },
   "CAVE_KALPHITE_CAVE" : {
-    "fullName" : "Cave",
+    "name" : "Cave",
     "action" : "Enter",
     "coordinates" : "3321, 3122, 0",
     "hasDialog" : false
   },
   "TUNNEL_KALPHITE_LAIR" : {
-    "fullName" : "Tunnel",
+    "name" : "Tunnel",
     "action" : "Use-Item",
     "coordinates" : "3229, 3108, 0",
     "hasDialog" : false
   },
   "TUNNEL_KALPHITE_QUEEN" : {
-    "fullName" : "Tunnel entrance",
+    "name" : "Tunnel entrance",
     "action" : "Use-Item",
     "coordinates" : "3509, 9496, 2",
     "hasDialog" : false
   },
   "CAVE_SLAYER_CAVE" : {
-    "fullName" : "Cave",
+    "name" : "Cave",
     "action" : "Enter",
     "coordinates" : "2796, 3615, 0",
     "hasDialog" : false
   },
   "STEPS_SLAYER_CAVE" : {
-    "fullName" : "Steps",
+    "name" : "Steps",
     "action" : "Climb",
     "coordinates" : "2703, 9991, 0",
     "hasDialog" : false
   },
   "CAVE_ISLE_OF_SOULS" : {
-    "fullName" : "Cave",
+    "name" : "Cave",
     "action" : "Enter",
     "coordinates" : "2310, 2919, 0",
     "hasDialog" : false
   },
   "TUNNEL_KELDAGRIM" : {
-    "fullName" : "Tunnel",
+    "name" : "Tunnel",
     "action" : "Enter",
     "coordinates" : "2730, 3713, 0",
     "hasDialog" : false
   },
   "ROCK_KARUULM_BOTTOM_WEST" : {
-    "fullName" : "Rocks",
+    "name" : "Rocks",
     "action" : "Climb",
     "coordinates" : "1303, 10205, 0",
     "hasDialog" : false
   },
   "ROCK_KARUULM_BOTTOM_NORTH" : {
-    "fullName" : "Rocks",
+    "name" : "Rocks",
     "action" : "Climb",
     "coordinates" : "1311, 10214, 0",
     "hasDialog" : false
   },
   "ROCK_KARUULM_BOTTOM_EAST" : {
-    "fullName" : "Rocks",
+    "name" : "Rocks",
     "action" : "Climb",
     "coordinates" : "1320, 10205, 0",
     "hasDialog" : false
   },
   "STEPS_KARUULM_BOTTOM" : {
-    "fullName" : "Steps",
+    "name" : "Steps",
     "action" : "Climb",
     "coordinates" : "1329, 10205, 0",
     "hasDialog" : false
   },
   "TUNNEL_KARUULM_MIDDLE" : {
-    "fullName" : "Tunnel",
+    "name" : "Tunnel",
     "action" : "Crawl through",
     "coordinates" : "1329, 10238, 1",
     "hasDialog" : false
   },
   "STEPS_KARUULM_MID" : {
-    "fullName" : "Steps",
+    "name" : "Steps",
     "action" : "Climb",
     "coordinates" : "1313, 10189, 1",
     "hasDialog" : false
   },
   "KARUULM_WYRMS_GAP" : {
-    "fullName" : "Lava gap",
+    "name" : "Lava gap",
     "action" : "Jump",
     "coordinates" : "1271, 10176, 0",
     "hasDialog" : false
   },
   "ROCKS_ALCHEMICAL_HYDRA" : {
-    "fullName" : "Rocks",
+    "name" : "Rocks",
     "action" : "Climb",
     "coordinates" : "1351, 10250, 0",
     "hasDialog" : false
   },
   "LADDER_SLAYER_TOWER_GROUND" : {
-    "fullName" : "Ladder",
+    "name" : "Ladder",
     "action" : "Climb-down",
     "coordinates" : "3417, 3536, 0",
     "hasDialog" : false
   },
   "DOOR_SLAYER_TOWER_GROUND" : {
-    "fullName" : "Door",
+    "name" : "Door",
     "action" : "Open",
     "coordinates" : "3428, 3535, 0",
     "hasDialog" : false
   },
   "CHAIN_SLAYER_TOWER_GROUND" : {
-    "fullName" : "Spikey chain",
+    "name" : "Spikey chain",
     "action" : "Climb-up",
     "coordinates" : "3422, 3549, 0",
     "hasDialog" : false
   },
   "STEPS_SLAYER_TOWER_GROUND" : {
-    "fullName" : "Staircase",
+    "name" : "Staircase",
     "action" : "Climb-up",
     "coordinates" : "3438, 3538, 0",
     "hasDialog" : false
   },
   "DOOR_SLAYER_TOWER_MID" : {
-    "fullName" : "Door",
+    "name" : "Door",
     "action" : "Open",
     "coordinates" : "3427, 3556, 1",
     "hasDialog" : false
   },
   "STEPS_SLAYER_TOWER_MID" : {
-    "fullName" : "Staircase",
+    "name" : "Staircase",
     "action" : "Climb-up",
     "coordinates" : "3412, 3540, 1",
     "hasDialog" : false
   },
   "DOOR_SLAYER_TOWER_TOP" : {
-    "fullName" : "Door",
+    "name" : "Door",
     "action" : "Open",
     "coordinates" : "3445, 3554, 2",
     "hasDialog" : false
   },
   "ROOF_SLAYER_TOWER" : {
-    "fullName" : "Roof Entrance",
+    "name" : "Roof Entrance",
     "action" : "Go-through",
     "coordinates" : "3424, 3544, 2",
     "hasDialog" : false
   },
   "ELEVATOR_KARUULM" : {
-    "fullName" : "Elevator",
+    "name" : "Elevator",
     "action" : "Activate",
     "coordinates" : "1311, 3807, 0",
     "hasDialog" : false
   },
   "LADDER_FORTHOS" : {
-    "fullName" : "Ladder",
+    "name" : "Ladder",
     "action" : "Climb-down",
     "coordinates" : "1702, 3575, 0",
     "hasDialog" : false
   },
   "WEB_FORTHOS" : {
-    "fullName" : "Web",
+    "name" : "Web",
     "action" : "Cut",
     "coordinates" : "1833, 9944, 0",
     "hasDialog" : false
   },
   "WEB_FORTHOS_2" : {
-    "fullName" : "Web",
+    "name" : "Web",
     "action" : "Cut",
     "coordinates" : "1841, 9934, 0",
     "hasDialog" : false
   },
   "WEB_FORTHOS_3" : {
-    "fullName" : "Web",
+    "name" : "Web",
     "action" : "Cut",
     "coordinates" : "1847, 9920, 0",
     "hasDialog" : false
   },
   "WEB_SARACHNIS" : {
-    "fullName" : "Thick Web",
+    "name" : "Thick Web",
     "action" : "Quick-enter",
     "coordinates" : "1841, 9912, 0",
     "hasDialog" : false
   },
   "GATE_VARROCK_EAST" : {
-    "fullName" : "Gate",
+    "name" : "Gate",
     "action" : "Open",
     "coordinates" : "3318, 3467, 0",
     "hasDialog" : false
   },
   "TRAPDOOR_FOSSIL_ISLAND" : {
-    "fullName" : "Trap Door",
+    "name" : "Trap Door",
     "action" : "Climb Down",
     "coordinates" : "3680, 3854, 0",
     "hasDialog" : false
   },
   "STAIRS_FOSSIL_ISLAND_WYVERNS" : {
-    "fullName" : "Stairs",
+    "name" : "Stairs",
     "action" : "Climb",
     "coordinates" : "3603, 10291, 0",
     "hasDialog" : false
   },
   "ROCKS_DEATH_PLATEAU" : {
-    "fullName" : "Rocks",
+    "name" : "Rocks",
     "action" : "Climb",
     "coordinates" : "2880, 3593, 0",
     "hasDialog" : false
   },
   "ROCKS_DEATH_PLATEAU_2" : {
-    "fullName" : "Rocks",
+    "name" : "Rocks",
     "action" : "Climb",
     "coordinates" : "2857, 3611, 0",
     "hasDialog" : false
   },
   "ROCKS_DEATH_PLATEAU_3" : {
-    "fullName" : "Rocks",
+    "name" : "Rocks",
     "action" : "Climb",
     "coordinates" : "2858, 3626, 0",
     "hasDialog" : false
   },
   "ROCKS_DEATH_PLATEAU_4" : {
-    "fullName" : "Rocks",
+    "name" : "Rocks",
     "action" : "Climb",
     "coordinates" : "2877, 3623, 0",
     "hasDialog" : false
   },
   "STEPS_TAVERLY_BLUE" : {
-    "fullName" : "Steps",
+    "name" : "Steps",
     "action" : "Climb",
     "coordinates" : "2906, 9813, 0",
     "hasDialog" : false
   },
   "STEPS_TAVERLY_BLACK" : {
-    "fullName" : "Steps",
+    "name" : "Steps",
     "action" : "Climb",
     "coordinates" : "2883, 9825, 0",
     "hasDialog" : false
   },
   "DOOR_LIGHTHOUSE" : {
-    "fullName" : "Doorway",
+    "name" : "Doorway",
     "action" : "Walk-through",
     "coordinates" : "2509, 3635, 0",
     "hasDialog" : false
   },
   "LADDER_LIGHTHOUSE" : {
-    "fullName" : "Iron ladder",
+    "name" : "Iron ladder",
     "action" : "Climb",
     "coordinates" : "2510, 3644, 0",
     "hasDialog" : false
   },
   "WALL_LIGHTHOUSE" : {
-    "fullName" : "Strange wall",
+    "name" : "Strange wall",
     "action" : "Open",
     "coordinates" : "2516, 10002, 0",
     "hasDialog" : false
   },
   "LADDER_LIGHTHOUSE_2" : {
-    "fullName" : "Iron ladder",
+    "name" : "Iron ladder",
     "action" : "Climb",
     "coordinates" : "2515, 10005, 0",
     "hasDialog" : false
   },
   "CAVE_JAD" : {
-    "fullName" : "Cave entrance",
+    "name" : "Cave entrance",
     "action" : "Enter",
     "coordinates" : "2438, 5168, 0",
     "hasDialog" : false
   },
   "CAVE_KRAKEN" : {
-    "fullName" : "Cave Entrance",
+    "name" : "Cave Entrance",
     "action" : "Enter",
     "coordinates" : "2278, 3610, 0",
     "hasDialog" : false
   },
   "CREVICE_KRAKEN" : {
-    "fullName" : "Crevice",
+    "name" : "Crevice",
     "action" : "Private",
     "coordinates" : "2280, 10016, 0",
     "hasDialog" : true,
     "getDialog" : [ "KEY_1" ]
   },
   "GATE_KBD" : {
-    "fullName" : "Gate",
+    "name" : "Gate",
     "action" : "Open",
     "coordinates" : "3007, 3849, 0",
     "hasDialog" : false
   },
   "LADDER_KBD" : {
-    "fullName" : "Ladder",
+    "name" : "Ladder",
     "action" : "Climb-down",
     "coordinates" : "3017, 3850, 0",
     "hasDialog" : false
   },
   "LEVER_KBD" : {
-    "fullName" : "Lever",
+    "name" : "Lever",
     "action" : "Private",
     "coordinates" : "3067, 10253, 0",
     "hasDialog" : true,
     "getDialog" : [ "KEY_1" ]
   },
   "DOOR_ALCHEMICAL_HYDRA" : {
-    "fullName" : "Alchemical door",
+    "name" : "Alchemical door",
     "action" : "Quick-open",
     "coordinates" : null,
     "hasDialog" : false
   },
   "CHEMICAL_VENT" : {
-    "fullName" : "Chemical vent",
+    "name" : "Chemical vent",
     "action" : null,
     "coordinates" : null,
     "hasDialog" : false
   },
   "CHEMICAL_VENT_RED" : {
-    "fullName" : "Chemical vent (red)",
+    "name" : "Chemical vent (red)",
     "action" : null,
     "coordinates" : null,
     "hasDialog" : false
   },
   "CHEMICAL_VENT_GREEN" : {
-    "fullName" : "Chemical vent (green)",
+    "name" : "Chemical vent (green)",
     "action" : null,
     "coordinates" : null,
     "hasDialog" : false
   },
   "CHEMICAL_VENT_BLUE" : {
-    "fullName" : "Chemical vent (blue)",
+    "name" : "Chemical vent (blue)",
     "action" : null,
     "coordinates" : null,
     "hasDialog" : false
   },
   "SOUL_DEVOURER" : {
-    "fullName" : "Soul Devourer",
+    "name" : "Soul Devourer",
     "action" : null,
     "coordinates" : null,
     "hasDialog" : false
   },
   "EXIT_KBD" : {
-    "fullName" : "Rock",
+    "name" : "Rock",
     "action" : null,
     "coordinates" : null,
     "hasDialog" : false
   },
   "EXIT_KRAKEN" : {
-    "fullName" : "Crevice",
+    "name" : "Crevice",
     "action" : null,
     "coordinates" : null,
     "hasDialog" : false
   },
   "EXIT_VORKATH" : {
-    "fullName" : "Ice chunks",
+    "name" : "Ice chunks",
     "action" : null,
     "coordinates" : null,
     "hasDialog" : false
   },
   "EXIT_GG" : {
-    "fullName" : "Roof Exit",
+    "name" : "Roof Exit",
     "action" : null,
     "coordinates" : null,
     "hasDialog" : false
   },
   "THE_CLOISTER_BELL" : {
-    "fullName" : "The Cloister Bell",
+    "name" : "The Cloister Bell",
     "action" : "Quick-start",
     "coordinates" : null,
     "hasDialog" : false
   },
   "EXIT_CERBERUS" : {
-    "fullName" : "Flames",
+    "name" : "Flames",
     "action" : "Quick Pass",
     "coordinates" : null,
     "hasDialog" : false
   },
   "EXIT_JAD" : {
-    "fullName" : "Cave entrance",
+    "name" : "Cave entrance",
     "action" : "Escape",
     "coordinates" : null,
     "hasDialog" : false
   },
   "EXIT_ZUK" : {
-    "fullName" : "Cave exit",
+    "name" : "Cave exit",
     "action" : "Quick-exit",
     "coordinates" : null,
     "hasDialog" : false
   },
   "SMOKY_CAVE" : {
-    "fullName" : "Smoky cave",
+    "name" : "Smoky cave",
     "action" : "Enter",
     "coordinates" : "2412, 3060, 0",
     "hasDialog" : false
   },
   "CREVICE_SMOKY_CAVE" : {
-    "fullName" : "Crevice",
+    "name" : "Crevice",
     "action" : "Use",
     "coordinates" : "2379, 9452, 0",
     "hasDialog" : false
   },
   "ROCK_TROLL_STRONGHOLD" : {
-    "fullName" : "Rocks",
+    "name" : "Rocks",
     "action" : "Climb",
     "coordinates" : "2839, 3693, 0",
     "hasDialog" : false
   },
   "CAVE_TROLLWEISS" : {
-    "fullName" : "Cave entrance",
+    "name" : "Cave entrance",
     "action" : "Enter",
     "coordinates" : "2820, 3743, 0",
     "hasDialog" : false
   },
   "CREVASSE_TROLLWEISS" : {
-    "fullName" : "Crevasse",
+    "name" : "Crevasse",
     "action" : "Enter",
     "coordinates" : "2772, 10233, 0",
     "hasDialog" : false
   },
   "LADDER_TREE_GNOME_VILLAGE" : {
-    "fullName" : "Ladder",
+    "name" : "Ladder",
     "action" : "Climb-up",
     "coordinates" : "2525, 3162, 0",
     "hasDialog" : false
   },
   "CAVE_DWARVEN_MINE" : {
-    "fullName" : "Cave",
+    "name" : "Cave",
     "action" : "Enter",
     "coordinates" : "3059, 9764, 0",
     "hasDialog" : false
   },
   "ROCKFALL_MOTHERLOAD_MINE_1" : {
-    "fullName" : "Rockfall",
+    "name" : "Rockfall",
     "action" : "Mine",
     "coordinates" : "3731, 5683, 0",
     "hasDialog" : false
   },
   "ROCKFALL_MOTHERLOAD_MINE_2" : {
-    "fullName" : "Rockfall",
+    "name" : "Rockfall",
     "action" : "Mine",
     "coordinates" : "3733, 5680, 0",
     "hasDialog" : false
   },
   "STAIRS_SLEPE" : {
-    "fullName" : "Stairs",
+    "name" : "Stairs",
     "action" : "Climb-down",
     "coordinates" : "3727, 3300, 0",
     "hasDialog" : false
   },
   "STAIRS_SISTERHOOD_SANCTUARY" : {
-    "fullName" : "Stairs",
+    "name" : "Stairs",
     "action" : "Climb-up",
     "coordinates" : "3825, 9777, 1",
     "hasDialog" : false
   },
   "WILDERNESS_DITCH_EDGEVILLE" : {
-    "fullName" : "Wilderness Ditch",
+    "name" : "Wilderness Ditch",
     "action" : "Open",
     "coordinates" : "3104, 3521, 0",
     "hasDialog" : false
   },
   "TRAPDOOR_GRAND_EXCHANGE" : {
-    "fullName" : "Trapdoor",
+    "name" : "Trapdoor",
     "action" : "Travel",
     "coordinates" : "3140, 3504, 0",
     "hasDialog" : false
   },
   "DOOR_DRUNKEN_DWARF" : {
-    "fullName" : "Door",
+    "name" : "Door",
     "action" : "Open",
     "coordinates" : "2913, 10219, 0",
     "hasDialog" : false
   },
   "DOOR_HARMONY_ISLAND" : {
-    "fullName" : "Large door",
+    "name" : "Large door",
     "action" : "Open",
     "coordinates" : "3787, 2822, 0",
     "hasDialog" : false
   },
   "DOOR_BURTHORPE_BAR" : {
-    "fullName" : "Door",
+    "name" : "Door",
     "action" : "Open",
     "coordinates" : "2907, 3544, 0",
     "hasDialog" : false
   },
   "TRAPDOOR_BURTHORPE_BAR" : {
-    "fullName" : "Trapdoor",
+    "name" : "Trapdoor",
     "action" : "Enter",
     "coordinates" : "2905, 3537, 0",
     "hasDialog" : false
   },
   "DOOR_ROGUE_DEN" : {
-    "fullName" : "Door",
+    "name" : "Door",
     "action" : "Open",
     "coordinates" : "3061, 4984, 1",
     "hasDialog" : false
   },
   "DOOR_WISE_OLD_MAN" : {
-    "fullName" : "Door",
+    "name" : "Door",
     "action" : "Open",
     "coordinates" : "3088, 3251, 0",
     "hasDialog" : false
   },
   "TRAPDOOR_EVIL_DAVE" : {
-    "fullName" : "Open trapdoor",
+    "name" : "Open trapdoor",
     "action" : "Go-down",
     "coordinates" : "3077, 3493, 0",
     "hasDialog" : false
   },
   "DOOR_EVIL_DAVE" : {
-    "fullName" : "Door",
+    "name" : "Door",
     "action" : "Open",
     "coordinates" : "3079, 3497, 0",
     "hasDialog" : false
   },
   "STAIRS_MARIM" : {
-    "fullName" : "Stairs",
+    "name" : "Stairs",
     "action" : "Climb-down",
     "coordinates" : "2795, 2795, 0",
     "hasDialog" : false
   },
   "DOOR_FISHER_REALM_1" : {
-    "fullName" : "Large door",
+    "name" : "Large door",
     "action" : "Open",
     "coordinates" : "2634, 4693, 0",
     "hasDialog" : false
   },
   "DOOR_FISHER_REALM_2" : {
-    "fullName" : "Door",
+    "name" : "Door",
     "action" : "Open",
     "coordinates" : "2633, 4684, 0",
     "hasDialog" : false
   },
   "STAIRS_FISHER_REALM" : {
-    "fullName" : "Staircase",
+    "name" : "Staircase",
     "action" : "Climb-up",
     "coordinates" : "2633, 4680, 0",
     "hasDialog" : false
   },
   "DOOR_FISHER_REALM_3" : {
-    "fullName" : "Large door",
+    "name" : "Large door",
     "action" : "Open",
     "coordinates" : "2638, 4684, 1",
     "hasDialog" : false
   },
   "DOOR_FISHER_REALM_4" : {
-    "fullName" : "Door",
+    "name" : "Door",
     "action" : "Open",
     "coordinates" : "2638, 4688, 1",
     "hasDialog" : false
   },
   "GATE_BARBARIAN_COURSE" : {
-    "fullName" : "Gate",
+    "name" : "Gate",
     "action" : "Open",
     "coordinates" : "2545, 3570, 0",
     "hasDialog" : false
   },
   "PIPE_BARBARIAN_COURSE" : {
-    "fullName" : "Obstacle pipe",
+    "name" : "Obstacle pipe",
     "action" : "Squeeze-through",
     "coordinates" : "2552, 3559, 0",
     "hasDialog" : false
   },
   "HOLE_PISCATORIS" : {
-    "fullName" : "Hole",
+    "name" : "Hole",
     "action" : "Enter",
     "coordinates" : "2344, 3651, 0",
     "hasDialog" : false
   },
   "GATE_PISCATORIS" : {
-    "fullName" : "Colony gate",
+    "name" : "Colony gate",
     "action" : "Open",
     "coordinates" : "2344, 3662, 0",
     "hasDialog" : false
   },
   "STEPPING_STONE_ZULRAH" : {
-    "fullName" : "Stepping stone",
+    "name" : "Stepping stone",
     "action" : "Cross",
     "coordinates" : "2157, 3072, 0",
     "hasDialog" : false
   },
   "DENSE_FOREST_TYRAS_1" : {
-    "fullName" : "Dense forest",
+    "name" : "Dense forest",
     "action" : "Enter",
     "coordinates" : "2187, 3163, 0",
     "hasDialog" : false
   },
   "DENSE_FOREST_TYRAS_2" : {
-    "fullName" : "Dense forest",
+    "name" : "Dense forest",
     "action" : "Enter",
     "coordinates" : "2187, 3166, 0",
     "hasDialog" : false
   },
   "DENSE_FOREST_TYRAS_3" : {
-    "fullName" : "Dense forest",
+    "name" : "Dense forest",
     "action" : "Enter",
     "coordinates" : "2187, 3169, 0",
     "hasDialog" : false
   },
   "STICKS_TYRAS" : {
-    "fullName" : "Sticks",
+    "name" : "Sticks",
     "action" : "Pass",
     "coordinates" : "2200, 3169, 0",
     "hasDialog" : false
   },
   "GATE_PRIFFDINAS_SOUTH" : {
-    "fullName" : "City Gate",
+    "name" : "City Gate",
     "action" : "Exit",
     "coordinates" : "3264, 6022, 0",
     "hasDialog" : false
   },
   "DENSE_FOREST_IORWERTH_1" : {
-    "fullName" : "Dense forest",
+    "name" : "Dense forest",
     "action" : "Enter",
     "coordinates" : "2237, 3248, 0",
     "hasDialog" : false
   },
   "DENSE_FOREST_IORWERTH_2" : {
-    "fullName" : "Dense forest",
+    "name" : "Dense forest",
     "action" : "Enter",
     "coordinates" : "2234, 3248, 0",
     "hasDialog" : false
   },
   "DENSE_FOREST_IORWERTH_3" : {
-    "fullName" : "Dense forest",
+    "name" : "Dense forest",
     "action" : "Enter",
     "coordinates" : "2231, 3248, 0",
     "hasDialog" : false
   },
   "LOG_IORWERTH" : {
-    "fullName" : "Log balance",
+    "name" : "Log balance",
     "action" : "Cross",
     "coordinates" : "2193, 3237, 0",
     "hasDialog" : false
   },
   "STICKS_IORWERTH" : {
-    "fullName" : "Sticks",
+    "name" : "Sticks",
     "action" : "Pass",
     "coordinates" : "2181, 3209, 0",
     "hasDialog" : false
   },
   "CAVE_TZHAAR" : {
-    "fullName" : "Cave exit",
+    "name" : "Cave exit",
     "action" : "Enter",
     "coordinates" : "2479, 5176, 0",
     "hasDialog" : false
   },
   "WALL_CRANDOR" : {
-    "fullName" : "Wall",
+    "name" : "Wall",
     "action" : "Open",
     "coordinates" : "2836, 9600, 0",
     "hasDialog" : false
   },
   "ROPE_CRANDOR" : {
-    "fullName" : "Climbing rope",
+    "name" : "Climbing rope",
     "action" : "Climb",
     "coordinates" : "2833, 9657, 0",
     "hasDialog" : false
   },
   "GATE_GUTANOTH" : {
-    "fullName" : "City gate",
+    "name" : "City gate",
     "action" : "Open",
     "coordinates" : "2504, 3062, 0",
     "hasDialog" : false
   },
   "ROCK_GUTANOTH" : {
-    "fullName" : "Battlement",
+    "name" : "Battlement",
     "action" : "Climb-over",
     "coordinates" : "2507, 3012, 0",
     "hasDialog" : false
   },
   "GAP_GUTANOTH" : {
-    "fullName" : "Gap",
+    "name" : "Gap",
     "action" : "Jump-Over",
     "coordinates" : "2530, 3026, 0",
     "hasDialog" : false
   },
   "CAVE_GUTANOTH" : {
-    "fullName" : "Cave entrance",
+    "name" : "Cave entrance",
     "action" : "Enter",
     "coordinates" : "2499, 2989, 0",
     "hasDialog" : false
   },
   "GATE_SHIPYARD" : {
-    "fullName" : "Gate",
+    "name" : "Gate",
     "action" : "Open",
     "coordinates" : "2945, 3042, 0",
     "hasDialog" : false
   },
   "GATE_PRIFFDINAS_EAST" : {
-    "fullName" : "City Gate",
+    "name" : "City Gate",
     "action" : "Exit",
     "coordinates" : "3320, 6080, 0",
     "hasDialog" : false
   },
   "STEPPING_STONE_MORT_MYRE" : {
-    "fullName" : "Stepping stone",
+    "name" : "Stepping stone",
     "action" : "Cross",
     "coordinates" : "3419, 3325, 0",
     "hasDialog" : false
   },
   "BRIDGE_MORT_MYRE" : {
-    "fullName" : "Bridge",
+    "name" : "Bridge",
     "action" : "Jump",
     "coordinates" : "3440, 3329, 0",
     "hasDialog" : false
   },
   "ROCK_CAIRN_ISLE" : {
-    "fullName" : "Rocks",
+    "name" : "Rocks",
     "action" : "Climb",
     "coordinates" : "2792, 2979, 0",
     "hasDialog" : false
   },
   "VINE_JUNGLE" : {
-    "fullName" : "Vine",
+    "name" : "Vine",
     "action" : "Climb",
     "coordinates" : "2899, 2941, 0",
     "hasDialog" : false
   },
   "HANDHOLDS_SHAYZIEN" : {
-    "fullName" : "Handholds",
+    "name" : "Handholds",
     "action" : "Climb",
     "coordinates" : "1471, 3687, 0",
     "hasDialog" : false
   },
   "TRAVEL_CART_BRIMHAVEN" : {
-    "fullName" : "Travel cart",
+    "name" : "Travel cart",
     "action" : "Pay-fare",
     "coordinates" : "2776, 3213, 0",
     "hasDialog" : false
   },
   "LADDER_SHILO_VILLAGE" : {
-    "fullName" : "Ladder",
+    "name" : "Ladder",
     "action" : "Climb-up",
     "coordinates" : "2871, 2970, 0",
     "hasDialog" : false
   },
   "CREVICE_BRIMHAVEN_METAL_DRAGONS" : {
-    "fullName" : "Crevice",
+    "name" : "Crevice",
     "action" : "Enter",
     "coordinates" : "2697, 9436, 0",
     "hasDialog" : false
   },
   "MAGICAL_BARRIER_MYTHS" : {
-    "fullName" : "Magical Barrier",
+    "name" : "Magical Barrier",
     "action" : "Pass",
     "coordinates" : "2457, 2862, 0",
     "hasDialog" : false
   },
   "STATUE_MYTHS" : {
-    "fullName" : "Mythic Statue",
+    "name" : "Mythic Statue",
     "action" : "Enter",
     "coordinates" : "2457, 2849, 0",
     "hasDialog" : false
   },
   "CAVE_WATERBIRTH" : {
-    "fullName" : "Cave entrance",
+    "name" : "Cave entrance",
     "action" : "Enter",
     "coordinates" : "2523, 3740, 0",
     "hasDialog" : false
   },
   "DOOR_WATERBIRTH" : {
-    "fullName" : "Door",
+    "name" : "Door",
     "action" : "Open",
     "coordinates" : "2490, 10162, 0",
     "hasDialog" : false
   },
   "LADDER_WATERBIRTH_1" : {
-    "fullName" : "Iron Ladder",
+    "name" : "Iron Ladder",
     "action" : "Climb-down",
     "coordinates" : "2545, 10143, 0",
     "hasDialog" : false
   },
   "LADDER_WATERBIRTH_2" : {
-    "fullName" : "Ladder",
+    "name" : "Ladder",
     "action" : "Climb-down",
     "coordinates" : "1807, 4405, 3",
     "hasDialog" : false
   },
   "LADDER_WATERBIRTH_3" : {
-    "fullName" : "Ladder",
+    "name" : "Ladder",
     "action" : "Climb-up",
     "coordinates" : "1822, 4404, 2",
     "hasDialog" : false
   },
   "LADDER_WATERBIRTH_4" : {
-    "fullName" : "Ladder",
+    "name" : "Ladder",
     "action" : "Climb-down",
     "coordinates" : "1834, 4390, 3",
     "hasDialog" : false
   },
   "LADDER_WATERBIRTH_5" : {
-    "fullName" : "Ladder",
+    "name" : "Ladder",
     "action" : "Climb-down",
     "coordinates" : "1812, 4394, 2",
     "hasDialog" : false
   },
   "LADDER_WATERBIRTH_6" : {
-    "fullName" : "Ladder",
+    "name" : "Ladder",
     "action" : "Climb-up",
     "coordinates" : "1799, 4389, 1",
     "hasDialog" : false
   },
   "LADDER_WATERBIRTH_7" : {
-    "fullName" : "Ladder",
+    "name" : "Ladder",
     "action" : "Climb-down",
     "coordinates" : "1797, 4383, 2",
     "hasDialog" : false
   },
   "LADDER_WATERBIRTH_8" : {
-    "fullName" : "Ladder",
+    "name" : "Ladder",
     "action" : "Climb-up",
     "coordinates" : "1801, 4369, 1",
     "hasDialog" : false
   },
   "LADDER_WATERBIRTH_9" : {
-    "fullName" : "Ladder",
+    "name" : "Ladder",
     "action" : "Climb-down",
     "coordinates" : "1825, 4362, 2",
     "hasDialog" : false
   },
   "LADDER_WATERBIRTH_10" : {
-    "fullName" : "Ladder",
+    "name" : "Ladder",
     "action" : "Climb-up",
     "coordinates" : "1863, 4370, 1",
     "hasDialog" : false
   },
   "LADDER_WATERBIRTH_11" : {
-    "fullName" : "Ladder",
+    "name" : "Ladder",
     "action" : "Climb-down",
     "coordinates" : "1864, 4387, 2",
     "hasDialog" : false
   },
   "LADDER_WATERBIRTH_12" : {
-    "fullName" : "Ladder",
+    "name" : "Ladder",
     "action" : "Climb-down",
     "coordinates" : "1889, 4407, 1",
     "hasDialog" : false
   },
   "LADDER_DAGANNOTH_KINGS" : {
-    "fullName" : "Kings' ladder",
+    "name" : "Kings' ladder",
     "action" : "Standard",
     "coordinates" : "1910, 4367, 0",
     "hasDialog" : false
   },
   "ICE_CHUNKS_UNGAEL" : {
-    "fullName" : "Ice chunks",
+    "name" : "Ice chunks",
     "action" : "Climb-over",
     "coordinates" : "2272, 4052, 0",
     "hasDialog" : false
   },
   "BARRIER_ADAMANT" : {
-    "fullName" : "Barrier",
+    "name" : "Barrier",
     "action" : "Pass",
     "coordinates" : "1562, 5074, 0",
     "hasDialog" : false
   },
   "BARRIER_RUNE" : {
-    "fullName" : "Barrier",
+    "name" : "Barrier",
     "action" : "Pass",
     "coordinates" : "1573, 5075, 0",
     "hasDialog" : false
   },
   "BROKEN_CART_BRIMHAVEN" : {
-    "fullName" : "Broken cart",
+    "name" : "Broken cart",
     "action" : "Climb over",
     "coordinates" : "2880, 2952, 0",
     "hasDialog" : false
   },
   "METAL_GATE_BRIMHAVEN" : {
-    "fullName" : "Metal gate",
+    "name" : "Metal gate",
     "action" : "Open",
     "coordinates" : "2876, 2952, 0",
     "hasDialog" : false
   },
   "WOODEN_GATE_BRIMHAVEN" : {
-    "fullName" : "Wooden gate",
+    "name" : "Wooden gate",
     "action" : "Open",
     "coordinates" : "2868, 2952, 0",
     "hasDialog" : false
   },
   "LITHKREN_STAIRS_1" : {
-    "fullName" : "Stairs",
+    "name" : "Stairs",
     "action" : "Climb-up",
     "coordinates" : "3561, 4003, 0",
     "hasDialog" : false
   },
   "LITHKREN_TRAPDOOR" : {
-    "fullName" : "Trapdoor",
+    "name" : "Trapdoor",
     "action" : "Climb-down",
     "coordinates" : "3554, 4000, 1",
     "hasDialog" : false
   },
   "LITHKREN_STAIRS_2" : {
-    "fullName" : "Staircase",
+    "name" : "Staircase",
     "action" : "Climb-down",
     "coordinates" : "3554, 4002, 0",
     "hasDialog" : false
   },
   "LITHKREN_VAULT_STAIRS" : {
-    "fullName" : "Staircase",
+    "name" : "Staircase",
     "action" : "Climb",
     "coordinates" : "3549, 10468, 0",
     "hasDialog" : false
   },
   "LITHKREN_VAULT_DOORS" : {
-    "fullName" : "Broken Doors",
+    "name" : "Broken Doors",
     "action" : "Enter",
     "coordinates" : "3549, 10481, 0",
     "hasDialog" : false
   },
   "WEST_ARDOUGNE_DOORS" : {
-    "fullName" : "Ardougne Wall Door",
+    "name" : "Ardougne Wall Door",
     "action" : "Open",
     "coordinates" : "2559, 3299, 0",
     "hasDialog" : false
   },
   "DOOR_MOURNER_1" : {
-    "fullName" : "Door",
+    "name" : "Door",
     "action" : "Open",
     "coordinates" : "2551, 3320, 0",
     "hasDialog" : false
   },
   "DOOR_MOURNER_2" : {
-    "fullName" : "Door",
+    "name" : "Door",
     "action" : "Open",
     "coordinates" : "2547, 3325, 0",
     "hasDialog" : false
   },
   "TRAPDOOR_MOURNER" : {
-    "fullName" : "Trapdoor",
+    "name" : "Trapdoor",
     "action" : "Open",
     "coordinates" : "2543, 3327, 0",
     "hasDialog" : false
   },
   "CAVE_IORWERTH" : {
-    "fullName" : "Cave",
+    "name" : "Cave",
     "action" : "Enter",
     "coordinates" : "3226, 6046, 0",
     "hasDialog" : false
   },
   "DOOR_MOURNER_3" : {
-    "fullName" : "Door",
+    "name" : "Door",
     "action" : "Open",
     "coordinates" : "2034, 4636, 0",
     "hasDialog" : false
   },
   "TRAPDOOR_ICE_DUNGEON" : {
-    "fullName" : "Trapdoor",
+    "name" : "Trapdoor",
     "action" : "Climb-down",
     "coordinates" : "3009, 3150, 0",
     "hasDialog" : false
   },
   "CAVE_WYVERNS" : {
-    "fullName" : "Icy Cavern",
+    "name" : "Icy Cavern",
     "action" : "Enter",
     "coordinates" : "3056, 9562, 0",
     "hasDialog" : true,
     "getDialog" : [ "KEY_1" ]
   },
   "STEPS_WYVERNS" : {
-    "fullName" : "Steps",
+    "name" : "Steps",
     "action" : "Climb",
     "coordinates" : "3060, 9555, 0",
     "hasDialog" : false
   },
   "DOOR_MOR_UL_REK" : {
-    "fullName" : "Hot vent door",
+    "name" : "Hot vent door",
     "action" : "Pass",
     "coordinates" : "2436, 5121, 0",
     "hasDialog" : false
   },
   "LADDER_BRAINDEATH_ISLAND" : {
-    "fullName" : "Ladder",
+    "name" : "Ladder",
     "action" : "Climb-down",
     "coordinates" : "2140, 5105, 1",
     "hasDialog" : false
   },
   "EXIT_COX" : {
-    "fullName" : "Steps",
+    "name" : "Steps",
     "action" : "Climb",
     "coordinates" : null,
     "hasDialog" : false
   },
   "COX_TEKTON_PASSAGE" : {
-    "fullName" : "Passage",
+    "name" : "Passage",
     "action" : "Enter",
     "coordinates" : null,
     "hasDialog" : false
   },
   "COX_TEKTON_FIRE" : {
-    "fullName" : "Fire",
+    "name" : "Fire",
     "action" : "Cross",
     "coordinates" : null,
     "hasDialog" : false
   },
   "COX_TEKTON_ANVIL" : {
-    "fullName" : "Giant anvil",
+    "name" : "Giant anvil",
     "action" : null,
     "coordinates" : null,
     "hasDialog" : false
   },
   "INFERNO_ANCESTRAL_GLYPH" : {
-    "fullName" : "Ancestral Glyph",
+    "name" : "Ancestral Glyph",
     "action" : null,
     "coordinates" : null,
     "hasDialog" : false
   },
   "INFERNO_PILLAR" : {
-    "fullName" : "Rocky support",
+    "name" : "Rocky support",
     "action" : null,
     "coordinates" : null,
     "hasDialog" : false

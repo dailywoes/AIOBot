@@ -1,4 +1,4 @@
-package com.runemate.dailywoes.aiobot.Teleport;
+package com.runemate.dailywoes.aiobot.Pathing;
 
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.input.direct.DirectInput;
@@ -21,9 +21,9 @@ public class UseRejuvenationPool extends LeafTask {
         if (pool != null) {
             log.info("Using rejuvenation pool");
             DirectInput.send(MenuAction.forGameObject(pool, "Drink"));
-            delay(250, 500);
-            delayWhileMoving(250, 500);
-            delay(500, 750);
+            delay(600, 1200);
+            delayWhileMoving(1200, 1600);
+            delay(1200, 1600);
         }
     }
 }

@@ -1,16 +1,20 @@
 package com.runemate.dailywoes.aiobot.Data.CombatEvents;
 
 import com.runemate.dailywoes.Bot;
+import com.runemate.dailywoes.aiobot.Data.GameData.GameObjectsData;
 import com.runemate.dailywoes.aiobot.Data.Monster;
 import com.runemate.dailywoes.aiobot.Data.GameData.SpellsData;
 import com.runemate.dailywoes.aiobot.Data.SettingsData.AttackStyles.AttackStyles;
+import com.runemate.dailywoes.aiobot.Utils.CombatUtils;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.Npc;
 import com.runemate.game.api.hybrid.entities.Player;
+import com.runemate.game.api.hybrid.input.direct.DirectInput;
 import com.runemate.game.api.hybrid.local.Skill;
 import com.runemate.game.api.hybrid.location.Area;
 import com.runemate.game.api.hybrid.location.Coordinate;
 import com.runemate.game.api.hybrid.location.navigation.Traversal;
+import com.runemate.game.api.hybrid.region.GameObjects;
 import com.runemate.game.api.hybrid.region.Npcs;
 import com.runemate.game.api.hybrid.region.Players;
 import com.runemate.game.api.hybrid.util.calculations.Distance;
@@ -23,8 +27,11 @@ import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
+import static com.runemate.dailywoes.aiobot.Data.CombatEvents.CombatEvents.OFF_TICKING;
+import static com.runemate.dailywoes.aiobot.Data.CombatEvents.TzKalZukEvents.FOLLOW_ZUK_SHIELD;
 import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.EventUtils.prepEventConditions;
+import static com.runemate.dailywoes.aiobot.Utils.InfernoSpawnConditions.checkInfernoStartingCase;
 import static com.runemate.dailywoes.aiobot.Utils.ItemUtils.checkPotion;
 import static com.runemate.dailywoes.aiobot.Utils.PathingUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
@@ -610,7 +617,7 @@ public enum InfernoEvents {
             bot.getCombatVariables().setPriorityOverride(false);
 
             if(target == null) return false;
-            if(!areWeUsingCorrectEquipment(bot, player, target, false)) return false;
+            if(areWeNotUsingCorrectEquipment(bot, player, target, false)) return false;
 
             if(!Objects.equals(player.getServerPosition(), safeTile)){
                 return regularPath(bot, player, safeTile, false, true);
@@ -668,7 +675,7 @@ public enum InfernoEvents {
             Area mArea = getMonsterArea(target);
             if(mArea == null) return false;
             if(mArea.contains(Players.getLocal().getServerPosition())) return false;
-            if(!areWeUsingCorrectEquipment(bot, player, target, false)) return false;
+            if(areWeNotUsingCorrectEquipment(bot, player, target, false)) return false;
             bot.getCombatVariables().setPriorityOverride(true);
             bot.getCombatVariables().setCombatEvent(false);
             bot.getCombatVariables().setTarget(target);
@@ -730,7 +737,7 @@ public enum InfernoEvents {
             }
 
             log.info("Safe tile is: " + safeTile);
-            if (!areWeUsingEventEquipment(bot, AttackStyles.INFERNO, false)) {
+            if (areWeNotUsingEventEquipment(bot, AttackStyles.INFERNO, false)) {
                 bot.getCombatVariables().setCombatEvent(true);
                 bot.getCombatVariables().setCombatEventCase(0);
                 return true;
@@ -1010,7 +1017,7 @@ public enum InfernoEvents {
         if(hard_nibblers.contains(bot.getCombatVariables().getEventCounter()) && monster.getId() == 7691){
             attackStyle = AttackStyles.INFERNO_HYBRID;
         }
-        if (!areWeUsingEventEquipment(bot, attackStyle, false)) {
+        if (areWeNotUsingEventEquipment(bot, attackStyle, false)) {
             bot.getCombatVariables().setCombatEvent(true);
             bot.getCombatVariables().setCombatEventCase(0);
             return true;
@@ -1089,7 +1096,7 @@ public enum InfernoEvents {
             return true;
             //if(checkForSameTickDangers(bot, player, player.getServerPosition().getArea().grow(10, 10))) return true;
         }
-        if(!areWeUsingCorrectEquipment(bot, player, target, false)){
+        if(areWeNotUsingCorrectEquipment(bot, player, target, false)){
             log.info("Case 4");
             bot.getCombatVariables().setCombatEvent(true);
             return true;
@@ -1164,7 +1171,7 @@ public enum InfernoEvents {
                 !bot.getCombatVariables().isDurationEvent() &&
                 (!(multipleStacked && (blobNearest || mager2ndNearest)) && (!(Objects.equals(player.getServerPosition(), peekTile) || Objects.equals(player.getServerPosition(), batTile)))) ||
                 ( (multipleStacked && (blobNearest || mager2ndNearest)) && !Objects.equals(player.getServerPosition(), closeTile))){
-            if (!areWeUsingEventEquipment(bot, AttackStyles.INFERNO, false)) {
+            if (areWeNotUsingEventEquipment(bot, AttackStyles.INFERNO, false)) {
                 bot.getCombatVariables().setCombatEvent(true);
                 bot.getCombatVariables().setCombatEventCase(0);
                 return true;
@@ -1210,6 +1217,462 @@ public enum InfernoEvents {
             }
         }else{
             return false;
+        }
+    }
+
+    public static void checkInfernoEvents(Bot bot, Player player) {
+        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
+        if (Objects.equals(bot.getSlayerVariables().getBoss().getKey(), "TZKAL_ZUK")) {
+            if(bot.getCombatVariables().getEventCounter() <= 66) {
+                GameObject nPillar = GameObjects.newQuery().names(GameObjectsData.getGameObject("INFERNO_PILLAR").getName()).within(player.getArea().grow(30, 30))
+                        .results().stream().min(compareYPositionsDesc.thenComparing(compareXPositions)).stream().findFirst().orElse(null);
+                if (nPillar == null) {
+                    bot.getCombatVariables().setCombatEvent(true);
+                    return;
+                }else{
+                    List<Monster> filteredMonsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && !jal_nib.test(m) && !m.getIgnore() && m.isAlive()).toList());
+                    List<Monster> meleeMonsters = new ArrayList<>(bot.getCombatVariables().getMonsters().stream().filter((m) -> m != null && m.getMonster() != null && jal_imKot.test(m) && !m.getIgnore() && m.isAlive()).toList());
+
+                    configureInfernoTileInformation(bot, player, nPillar, filteredMonsters, meleeMonsters);
+                    configureInfernoDirectionalFlags(bot, player, nPillar, filteredMonsters, meleeMonsters);
+                }
+
+                //First Freeze at start of waves
+                if (bot.getCombatVariables().isWaveStart() || bot.getCombatVariables().isFirstFreeze()) {
+                    if (bot.getCombatVariables().isFirstFreeze()) {
+                        //TODO
+                        //if (JAL_NIB_FIRST_FREEZE.setEvent(bot, player, monsters, nPillar)) return;
+                        if (JAL_NIB.setEvent(bot, player, monsters, nPillar)) return;
+                    } else {
+                        bot.getCombatVariables().setCombatEvent(true);
+                        bot.getCombatVariables().setWaveStart(false);
+                        return;
+                    }
+                }
+
+                if (!monsters.isEmpty()) {
+                    log.info("Starting Case: " + checkInfernoStartingCase(bot, player) +
+                            ", Bat Spawn: " + bot.getCombatVariables().getBat() +
+                            ", Blob Spawn: " + bot.getCombatVariables().getBlob() +
+                            ", Melee Spawn: " + bot.getCombatVariables().getMelee() +
+                            ", Range Spawn: " + bot.getCombatVariables().getRange() +
+                            ", Mage Spawn: " + bot.getCombatVariables().getMage()
+                    );
+                    if(!safeHealOrNibblersCheck(monsters, true)) {
+                        if (new ArrayList<>(Arrays.asList(0, 1, 2, 3, 4, 5)).contains(bot.getCombatVariables().getWaveTicks())) {
+                            //default case
+                            if (checkInfernoStartingCase(bot, player) == 0 || checkInfernoStartingCase(bot, player) == 5) {
+                                if (!Objects.equals(Players.getLocal().getServerPosition(), bot.getCombatVariables().getNNTile())) {
+                                    if (bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD)
+                                        return;
+                                    DirectInput.sendMovement(bot.getCombatVariables().getNNTile());
+                                    bot.getCombatVariables().setCombatEventCase(0);
+                                    bot.getCombatVariables().setCombatEvent(true);
+                                    return;
+                                }
+                            }
+                            //case 1
+                            else if (checkInfernoStartingCase(bot, player) == 1) {
+                                if(!Objects.equals(player.getServerPosition(), bot.getCombatVariables().getE2Tile()) &&
+                                        (player.getServerPosition().getX() < bot.getCombatVariables().getE2Tile().getX() || player.getServerPosition().getY() != bot.getCombatVariables().getE2Tile().getY())){
+                                    int[][] collisionFlags = bot.getCombatVariables().getCollisionFlags();
+                                    if(((collisionFlags[bot.getCombatVariables().getE2Tile().getSceneOffset().getX()][bot.getCombatVariables().getE2Tile().getSceneOffset().getY()] >> 26) & 1) == 1){
+                                        if(((collisionFlags[bot.getCombatVariables().getE62Tile().getSceneOffset().getX()][bot.getCombatVariables().getE62Tile().getSceneOffset().getY()] >> 26) & 1) != 1){
+                                            regularPath(bot, player, bot.getCombatVariables().getE62Tile(), true, false);
+                                        }else if(((collisionFlags[bot.getCombatVariables().getE72Tile().getSceneOffset().getX()][bot.getCombatVariables().getE72Tile().getSceneOffset().getY()] >> 26) & 1) != 1){
+                                            regularPath(bot, player, bot.getCombatVariables().getE72Tile(), true, false);
+                                        }else{
+                                            regularPath(bot, player, bot.getCombatVariables().getE82Tile(), true, false);
+                                        }
+                                    }else{
+                                        regularPath(bot, player, bot.getCombatVariables().getE2Tile(), true, true);
+                                    }
+//                                    if (bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return;
+//                                    DirectInput.sendMovement(bot.getCombatVariables().getE2Tile());
+//                                    bot.getCombatVariables().setCombatEventCase(0);
+//                                    bot.getCombatVariables().setCombatEvent(true);
+                                    return;
+                                }
+                            }
+                            //case 4
+                            else if (checkInfernoStartingCase(bot, player) == 4) {
+                                if (!Objects.equals(Players.getLocal().getServerPosition(), bot.getCombatVariables().getW2Tile())) {
+                                    if (bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD)
+                                        return;
+                                    DirectInput.sendMovement(bot.getCombatVariables().getW2Tile());
+                                    bot.getCombatVariables().setCombatEventCase(0);
+                                    bot.getCombatVariables().setCombatEvent(true);
+                                    return;
+                                }
+                            }
+                            //case 2/3 tick 3 -> 4
+                            else if (
+                                    (checkInfernoStartingCase(bot, player) == 2 || checkInfernoStartingCase(bot, player) == 3) &&
+                                            bot.getCombatVariables().getWaveTicks() == 3
+                            ) {
+                                if (!Objects.equals(Players.getLocal().getServerPosition(), bot.getCombatVariables().getNWTile())) {
+                                    if (bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD)
+                                        return;
+                                    DirectInput.sendMovement(bot.getCombatVariables().getNWTile());
+                                    bot.getCombatVariables().setCombatEventCase(0);
+                                    bot.getCombatVariables().setCombatEvent(true);
+                                    return;
+                                }
+                            }
+                            //case 2/3 tick 4 -> 5
+                            else if (
+                                    (checkInfernoStartingCase(bot, player) == 2 || checkInfernoStartingCase(bot, player) == 3) &&
+                                            bot.getCombatVariables().getWaveTicks() == 4
+                            ) {
+                                if (!Objects.equals(Players.getLocal().getServerPosition(), bot.getCombatVariables().getW2Tile())) {
+                                    if (bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD)
+                                        return;
+                                    DirectInput.sendMovement(bot.getCombatVariables().getW2Tile());
+                                    bot.getCombatVariables().setCombatEventCase(0);
+                                    bot.getCombatVariables().setCombatEvent(true);
+                                    return;
+                                }
+                            }
+                        }
+                    }
+
+                    if((checkInfernoStartingCase(bot, player) == 0 || checkInfernoStartingCase(bot, player) == 1 || checkInfernoStartingCase(bot, player) == 5) && !safeHealOrNibblersCheck(monsters, true)){
+                        bot.getCombatVariables().setIgnoreNibblers(true);
+                    }
+                    if((checkInfernoStartingCase(bot, player) == 0 || checkInfernoStartingCase(bot, player) == 1 || checkInfernoStartingCase(bot, player) == 5) && safeHealOrNibblersCheck(monsters, true)){
+                        bot.getCombatVariables().setIgnoreNibblers(false);
+                    }
+
+                    //Killing nibblers in case 1 is risky
+                    if(checkInfernoStartingCase(bot, player) != 1 || safeHealOrNibblersCheck(monsters, true)){
+                        if(monsters.stream().anyMatch((m) -> jal_nib.test(m) && m.isAlive())){
+                            //if(!bot.getCombatVariables().isIgnoreNibblers() && monsters.stream().anyMatch((m) -> jal_nib.test(m) && m.isAlive())){
+                            if(!new ArrayList<>(Arrays.asList(1, 2, 3, 4, 5)).contains(bot.getCombatVariables().getWaveTicks())){
+                                log.info("Checking for JAL_NIB_SAFELY_NORTH_PILLAR Event.");
+                                if (JAL_NIB_SAFELY_NORTH_PILLAR.setEvent(bot, player, monsters, nPillar)) return;
+                            }
+
+                            log.info("Checking for JAL_NIB Event.");
+                            if (JAL_NIB.setEvent(bot, player, monsters, nPillar)) return;
+                        }
+
+                        //Handle Nibbler events on case 4 OR after waiting period
+                        if((checkInfernoStartingCase(bot, player) == 4 && !(bot.getCombatVariables().getMage().contains(2) || bot.getCombatVariables().getMage().contains(4))) || safeHealOrNibblersCheck(monsters, true) || !new ArrayList<>(Arrays.asList(1, 2, 3, 4, 5)).contains(bot.getCombatVariables().getWaveTicks())){
+                            if ((!bot.getCombatVariables().isIgnoreNibblers() && !bot.getCombatVariables().isToggle()) && monsters.stream().anyMatch((m) -> jal_nib.test(m) && m.isAlive())) {
+                                if(checkInfernoStartingCase(bot, player) == 2 || checkInfernoStartingCase(bot, player) == 3 || checkInfernoStartingCase(bot, player) == 4 || safeHealOrNibblersCheck(monsters, true)){
+                                    log.info("Checking for JAL_NIB_RISKY_SOUTH_PILLAR Event.");
+                                    if (JAL_NIB_RISKY_SOUTH_PILLAR.setEvent(bot, player, monsters, nPillar)) return;
+
+                                    log.info("Checking for JAL_NIB_RISKY_WEST_PILLAR Event.");
+                                    if (JAL_NIB_RISKY_WEST_PILLAR.setEvent(bot, player, monsters, nPillar)) return;
+
+                                    log.info("Checking for JAL_NIB_SAFELY_SOUTH_PILLAR Event.");
+                                    if (JAL_NIB_SAFELY_SOUTH_PILLAR.setEvent(bot, player, monsters, nPillar)) return;
+
+                                    log.info("Checking for JAL_NIB_SAFELY_WEST_PILLAR Event.");
+                                    if (JAL_NIB_SAFELY_WEST_PILLAR.setEvent(bot, player, monsters, nPillar)) return;
+                                }
+                            }
+                        }
+                    }
+
+                    if(bot.getCombatVariables().getEventDestination() != null && Objects.equals(player.getServerPosition(), bot.getCombatVariables().getEventDestination())){
+                        bot.getCombatVariables().setEventDestination(null);
+                    }else if(bot.getCombatVariables().getEventDestination() != null && !Objects.equals(player.getServerPosition(), bot.getCombatVariables().getEventDestination())){
+                        if(Objects.equals(bot.getCombatVariables().getEventDestination(), bot.getCombatVariables().getE2Tile()) || Objects.equals(bot.getCombatVariables().getEventDestination(), bot.getCombatVariables().getE62Tile())){
+                            regularPath(bot, player, bot.getCombatVariables().getEventDestination(), false, false);
+                        }else{
+                            regularPath(bot, player, bot.getCombatVariables().getEventDestination(), false, true);
+                        }
+                        return;
+                    }
+
+
+                    if(checkInfernoStartingCase(bot, player) != 4 && new ArrayList<>(Arrays.asList(1, 2, 3, 4, 5)).contains(bot.getCombatVariables().getWaveTicks())){
+                        log.info("Checking for HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER Event.");
+                        if (HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER.setEvent(bot, player, monsters, nPillar)) return;
+
+                        log.info("Checking for ATTACK_IN_SIGHT Event.");
+                        if (ATTACK_IN_SIGHT.setEvent(bot, player, monsters, nPillar)) return;
+                        bot.getCombatVariables().setCombatEventCase(0);
+                        bot.getCombatVariables().setCombatEvent(true);
+                        return;
+                    }
+
+                    if((checkInfernoStartingCase(bot, player) == 2 || checkInfernoStartingCase(bot, player) == 3 || checkInfernoStartingCase(bot, player) == 4) && !(bot.getCombatVariables().getMage().contains(2) || bot.getCombatVariables().getMage().contains(4))){
+                        Area safeRangeWofN = new Area.Rectangular(
+                                new Coordinate(nPillar.getPosition().getX() - 10, nPillar.getPosition().getY(), nPillar.getPosition().getPlane()),
+                                new Coordinate(nPillar.getPosition().getX() - 1, nPillar.getPosition().getY() + 2, nPillar.getPosition().getPlane())
+                        );
+
+                        if(safeRangeWofN.contains(player)){
+                            log.info("Checking for OFF_TICKING W_OF_N Event.");
+                            checkForSameTickDangers(bot, player, safeRangeWofN);
+
+                            log.info("Checking for OFF_TICKING Event.");
+                            if(OFF_TICKING.setEvent(bot, player)) return;
+
+                            log.info("Checking for ATTACK_FAR_TARGET Event.");
+                            if (ATTACK_FAR_TARGET.setEvent(bot, player, monsters, nPillar)) return;
+                        }else{
+                            log.info("Checking for OFF_TICKING Event.");
+                            checkForSameTickDangers(bot, player, player.getServerPosition().getArea().grow(5, 5));
+
+                            log.info("Checking for OFF_TICKING Event.");
+                            if (OFF_TICKING.setEvent(bot, player)) return;
+
+                            bot.getCombatVariables().setCombatEventCase(0);
+                            bot.getCombatVariables().setCombatEvent(false);
+                            //regularPath(bot, player, nearestCoordinate(bot, new ArrayList<>(safeRangeWofN.getCoordinates())), true, false);
+                        }
+                    }
+                    else if(checkInfernoStartingCase(bot, player) == 4 && (bot.getCombatVariables().getMage().contains(2) || bot.getCombatVariables().getMage().contains(4))){
+
+                        if(!Objects.equals(player.getServerPosition(), bot.getCombatVariables().getE2Tile()) &&
+                                (player.getServerPosition().getX() < bot.getCombatVariables().getE2Tile().getX() || player.getServerPosition().getY() != bot.getCombatVariables().getE2Tile().getY())){
+                            //!Objects.equals(player.getServerPosition(), bot.getCombatVariables().getE61Tile())){
+                            int[][] collisionFlags = bot.getCombatVariables().getCollisionFlags();
+                            if(((collisionFlags[bot.getCombatVariables().getE2Tile().getSceneOffset().getX()][bot.getCombatVariables().getE2Tile().getSceneOffset().getY()] >> 26) & 1) == 1){
+                                if(((collisionFlags[bot.getCombatVariables().getE62Tile().getSceneOffset().getX()][bot.getCombatVariables().getE62Tile().getSceneOffset().getY()] >> 26) & 1) != 1){
+                                    regularPath(bot, player, bot.getCombatVariables().getE62Tile(), true, false);
+                                }else if(((collisionFlags[bot.getCombatVariables().getE72Tile().getSceneOffset().getX()][bot.getCombatVariables().getE72Tile().getSceneOffset().getY()] >> 26) & 1) != 1){
+                                    regularPath(bot, player, bot.getCombatVariables().getE72Tile(), true, false);
+                                }else{
+                                    regularPath(bot, player, bot.getCombatVariables().getE82Tile(), true, false);
+                                }
+                            }else{
+                                regularPath(bot, player, bot.getCombatVariables().getE2Tile(), true, false);
+                            }
+                            return;
+                        }
+
+                        if(bot.getCombatVariables().getDIMovement() > 0){
+                            bot.getCombatVariables().setCombatEventCase(0);
+                            bot.getCombatVariables().setCombatEvent(true);
+                        }else{
+                            log.info("Checking for HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER Event.");
+                            if (HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER.setEvent(bot, player, monsters, nPillar)) return;
+
+                            log.info("Checking for ATTACK_IN_SIGHT Event.");
+                            if (ATTACK_IN_SIGHT.setEvent(bot, player, monsters, nPillar)) return;
+                        }
+                    }
+
+                    if((bot.getCombatVariables().isIgnoreNibblers() || monsters.stream().noneMatch((m) -> jal_nib.test(m) && m.isAlive()))){
+                        if(Objects.equals(player.getServerPosition(), bot.getCombatVariables().getNibTile())){
+                            regularPath(bot, player, bot.getCombatVariables().getN2Tile(), true, true);
+                        }
+
+                        if (monsters.stream().anyMatch((m) -> jal_ak_mini.test(m) && m.isAlive()) || Npcs.newQuery().ids(7694, 7695, 7696).results().stream().toList().size() > 0) {
+                            log.info("Checking for MINIS_CLUMPED Event.");
+                            if (JAL_AK_MINI_CLUMPED.setEvent(bot, player, monsters, nPillar)) return;
+                        }
+
+                        Area safeRange = new Area.Rectangular(
+                                new Coordinate(nPillar.getPosition().getX() - 12, nPillar.getPosition().getY(), nPillar.getPosition().getPlane()),
+                                new Coordinate(nPillar.getPosition().getX() - 1, nPillar.getPosition().getY() + 4, nPillar.getPosition().getPlane())
+                        );
+
+                        if(safeRange.contains(player.getServerPosition())){
+                            log.info("Checking for IN_DANGER Event.");
+                            if(IN_DANGER.setEvent(bot, player, monsters, nPillar)) return;
+                        }
+
+                        if(monsters.size() == 1){
+                            log.info("case 1");
+                            if(bot.getCombatVariables().isSouth()){
+                                log.info("Checking for MONSTERS_SOUTH_OR_WEST_OF_NORTH_PILLAR_POSITIONING Event.");
+                                if (MONSTERS_SOUTH_OR_WEST_OF_NORTH_PILLAR_POSITIONING.setEvent(bot, player, monsters, nPillar)) return;
+
+                                if (bot.getCombatVariables().isSouth() || bot.getCombatVariables().isNorth()) {
+                                    log.info("Checking for MONSTERS_SOUTH_OF_NORTH_PILLAR_PEEK Event.");
+                                    if (!bot.getCombatVariables().isPriorityOverride() && MONSTERS_SOUTH_OF_NORTH_PILLAR_PEEK.setEvent(bot, player, monsters, nPillar)) return;
+                                }
+                                if (bot.getCombatVariables().isSouth() || bot.getCombatVariables().isNorth()) {
+                                    log.info("Checking for MONSTERS_SOUTH_OF_NORTH_PILLAR_ATTACK Event.");
+                                    if (!bot.getCombatVariables().isPriorityOverride() && MONSTERS_SOUTH_OF_NORTH_PILLAR_ATTACK.setEvent(bot, player, monsters, nPillar)) return;
+                                }
+                            }else if(
+                                    (monsters.get(0).getCurrentPos().getX() >= nPillar.getPosition().getX() + 3 ||
+                                            (monsters.get(0).getCurrentPos().getX() <= nPillar.getPosition().getX() - 1 &&
+                                                    monsters.get(0).getCurrentPos().getX() >= nPillar.getPosition().getX() - 4)) &&
+                                            monsters.get(0).getCurrentPos().getY() >= nPillar.getPosition().getY()
+                            ){
+                                log.info("case 2");
+                                //Is north is a fix for melee as last monster
+                                if(!bot.getCombatVariables().isNorth() && !Objects.equals(player.getServerPosition(), bot.getCombatVariables().getN2Tile())){
+                                    regularPath(bot, player, bot.getCombatVariables().getN2Tile(), true, true);
+                                    return;
+                                }else{
+                                    if(bot.getCombatVariables().getDIMovement() > 0){
+                                        bot.getCombatVariables().setCombatEventCase(0);
+                                        bot.getCombatVariables().setCombatEvent(true);
+                                    }else{
+                                        log.info("Checking for HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER Event.");
+                                        if (HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER.setEvent(bot, player, monsters, nPillar)) return;
+
+                                        log.info("Checking for ATTACK_IN_SIGHT Event.");
+                                        if (ATTACK_IN_SIGHT.setEvent(bot, player, monsters, nPillar)) return;
+                                    }
+                                }
+                            }else if((monsters.get(0).getCurrentPos().getX() <= nPillar.getPosition().getX() - 4)){
+                                log.info("case 3");
+                                if(!Objects.equals(player.getServerPosition(), bot.getCombatVariables().getE2Tile()) &&
+                                        (player.getServerPosition().getX() < bot.getCombatVariables().getE2Tile().getX() || player.getServerPosition().getY() != bot.getCombatVariables().getE2Tile().getY())){
+                                    //!Objects.equals(player.getServerPosition(), bot.getCombatVariables().getE62Tile())){
+                                    int[][] collisionFlags = bot.getCombatVariables().getCollisionFlags();
+                                    if(((collisionFlags[bot.getCombatVariables().getE2Tile().getSceneOffset().getX()][bot.getCombatVariables().getE2Tile().getSceneOffset().getY()] >> 26) & 1) == 1){
+                                        if(((collisionFlags[bot.getCombatVariables().getE62Tile().getSceneOffset().getX()][bot.getCombatVariables().getE62Tile().getSceneOffset().getY()] >> 26) & 1) != 1){
+                                            regularPath(bot, player, bot.getCombatVariables().getE62Tile(), true, false);
+                                        }else if(((collisionFlags[bot.getCombatVariables().getE72Tile().getSceneOffset().getX()][bot.getCombatVariables().getE72Tile().getSceneOffset().getY()] >> 26) & 1) != 1){
+                                            regularPath(bot, player, bot.getCombatVariables().getE72Tile(), true, false);
+                                        }else{
+                                            regularPath(bot, player, bot.getCombatVariables().getE82Tile(), true, false);
+                                        }
+                                    }else{
+                                        regularPath(bot, player, bot.getCombatVariables().getE2Tile(), true, false);
+                                    }
+                                    return;
+                                }else{
+                                    bot.getCombatVariables().setCombatEventCase(0);
+                                    bot.getCombatVariables().setCombatEvent(true);
+                                    return;
+                                }
+                            }
+                        }else{
+                            //log.info("Checking if we're in north area");
+                            Area northArea = new Area.Rectangular(
+                                    new Coordinate(nPillar.getPosition().getX(), nPillar.getPosition().getY() + 3, nPillar.getPosition().getPlane()),
+                                    new Coordinate(nPillar.getPosition().getX() + 2, nPillar.getPosition().getY() + 7, nPillar.getPosition().getPlane())
+                            );
+
+                            if(northArea.contains(player) && bot.getCombatVariables().isNorth()) {
+                                Area safeRangeNofN = new Area.Rectangular(
+                                        new Coordinate(nPillar.getPosition().getX(), nPillar.getPosition().getY() + 3, nPillar.getPosition().getPlane()),
+                                        new Coordinate(nPillar.getPosition().getX() + 2, nPillar.getPosition().getY() + 4, nPillar.getPosition().getPlane())
+                                );
+
+                                log.info("Checking for OFF_TICKING N_OF_N Event.");
+                                checkForSameTickDangers(bot, player, safeRangeNofN);
+
+                                log.info("Checking for OFF_TICKING Event.");
+                                if(OFF_TICKING.setEvent(bot, player)) return;
+
+                                log.info("this should fire if melee goes north");
+                                if (!Objects.equals(player.getServerPosition(), bot.getCombatVariables().getN2Tile())) {
+                                    regularPath(bot, player, bot.getCombatVariables().getN2Tile(), true, true);
+                                    return;
+                                } else {
+                                    if(bot.getCombatVariables().getDIMovement() > 0){
+                                        bot.getCombatVariables().setCombatEventCase(0);
+                                        bot.getCombatVariables().setCombatEvent(true);
+                                    }else{
+                                        log.info("Checking for HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER Event.");
+                                        if (HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER.setEvent(bot, player, monsters, nPillar)) return;
+
+                                        log.info("Checking for ATTACK_IN_SIGHT Event.");
+                                        if (ATTACK_IN_SIGHT.setEvent(bot, player, monsters, nPillar)) return;
+                                    }
+                                }
+                            }
+
+                            //Fix east position when meleer is north of us
+                            if(player.getServerPosition().getX() == bot.getCombatVariables().getE2Tile().getX() && bot.getCombatVariables().isNorth()) {
+                                log.info("Checking for HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER Event.");
+                                if (HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER.setEvent(bot, player, monsters, nPillar)) return;
+
+                                log.info("Checking for ATTACK_IN_SIGHT Event.");
+                                if (ATTACK_IN_SIGHT.setEvent(bot, player, monsters, nPillar)) return;
+                            }
+
+                            if(bot.getCombatVariables().isWest()){
+                                log.info("Checking for MAGER_PRIORITY_SOUTH_AND_WEST Event.");
+                                if (PRIORITY_SOUTH_AND_WEST.setEvent(bot, player, monsters, nPillar)) return;
+                            }
+
+                            if(bot.getCombatVariables().isEast()){
+                                log.info("Checking for MAGER_PRIORITY_SOUTH_AND_EAST Event.");
+                                if (PRIORITY_SOUTH_AND_EAST.setEvent(bot, player, monsters, nPillar)) return;
+                            }
+
+                            if(!bot.getCombatVariables().isWest() && !bot.getCombatVariables().isEast()){
+                                log.info("Checking for MAGER_PRIORITY_TWO_SOUTH_OF_NORTH_PILLAR Event.");
+                                if (PRIORITY_TWO_SOUTH_OF_NORTH_PILLAR.setEvent(bot, player, monsters, nPillar)) return;
+                            }
+
+                            if(checkInfernoStartingCase(bot, player) != 3){
+                                log.info("Checking for MOVE_TO_SAFER_TILE Event.");
+                                if (MOVE_TO_SAFER_TILE.setEvent(bot, player, monsters, nPillar)) return;
+                            }
+
+                            if(bot.getCombatVariables().getDIMovement() > 0){
+                                bot.getCombatVariables().setCombatEventCase(0);
+                                bot.getCombatVariables().setCombatEvent(true);
+                            }else{
+                                log.info("Checking for HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER Event.");
+                                if (HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER.setEvent(bot, player, monsters, nPillar)) return;
+
+                                log.info("Checking for ATTACK_IN_SIGHT Event.");
+                                if (ATTACK_IN_SIGHT.setEvent(bot, player, monsters, nPillar)) return;
+                            }
+
+                            if(checkInfernoStartingCase(bot, player) == 0 || checkInfernoStartingCase(bot, player) == 5 || safeHealOrNibblersCheck(monsters, true)){
+                                log.info("Checking for MONSTERS_SOUTH_OR_WEST_OF_NORTH_PILLAR_POSITIONING Event.");
+                                if (MONSTERS_SOUTH_OR_WEST_OF_NORTH_PILLAR_POSITIONING.setEvent(bot, player, monsters, nPillar)) return;
+
+                                if(checkInfernoStartingCase(bot, player) == 5 && !bot.getCombatVariables().getMage().isEmpty() && !bot.getCombatVariables().getRange().isEmpty()){
+                                    ArrayList<Monster> deadlyMonsters = new ArrayList<>(monsters.stream().filter((m) ->jal_zek.test(m) || jal_xil.test(m)).toList());
+                                    for(Monster m : deadlyMonsters){
+                                        if((jal_zek.test(m) && m.getCurrentPos().getX() < nPillar.getPosition().getX() - 4) ||
+                                                (jal_xil.test(m) && m.getCurrentPos().getX() < nPillar.getPosition().getX() - 3)){
+                                            log.info("Checking for HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER Event.");
+                                            if (HEAL_OFF_ONLY_LOS_OR_LAST_MONSTER.setEvent(bot, player, monsters, nPillar)) return;
+
+                                            log.info("Checking for ATTACK_IN_SIGHT Event.");
+                                            if (ATTACK_IN_SIGHT.setEvent(bot, player, monsters, nPillar)) return;
+
+                                            bot.getCombatVariables().setCombatEventCase(0);
+                                            bot.getCombatVariables().setCombatEvent(true);
+                                        }
+                                    }
+                                }
+
+                                if (!bot.getCombatVariables().isEast() && !bot.getCombatVariables().isWest() && bot.getCombatVariables().isSouth()){
+                                    log.info("Checking for MONSTERS_SOUTH_OF_NORTH_PILLAR_PEEK Event.");
+                                    if (!bot.getCombatVariables().isPriorityOverride() && MONSTERS_SOUTH_OF_NORTH_PILLAR_PEEK.setEvent(bot, player, monsters, nPillar)) return;
+
+                                    log.info("Checking for MONSTERS_SOUTH_OF_NORTH_PILLAR_ATTACK Event.");
+                                    if (!bot.getCombatVariables().isPriorityOverride() && MONSTERS_SOUTH_OF_NORTH_PILLAR_ATTACK.setEvent(bot, player, monsters, nPillar)) return;
+                                }
+                            }
+                        }
+                    }
+
+                    if(bot.getCombatVariables().getDIMovement() == 0 && (checkInfernoStartingCase(bot, player) == 2 || checkInfernoStartingCase(bot, player) == 3 || safeHealOrNibblersCheck(monsters, true))){
+                        log.info("Checking for OFF_TICKING Event.");
+                        checkForSameTickDangers(bot, player, player.getServerPosition().getArea().grow(5, 5));
+
+                        log.info("Checking for OFF_TICKING Event.");
+                        if (OFF_TICKING.setEvent(bot, player)) return;
+
+                        if(bot.getCombatVariables().getDIMovement() > 0 || bot.getCombatVariables().getDIEquipment() > 0){
+                            bot.getCombatVariables().setCombatEventCase(0);
+                            bot.getCombatVariables().setCombatEvent(true);
+                        }else {
+                            bot.getCombatVariables().setCombatEventCase(0);
+                            bot.getCombatVariables().setCombatEvent(false);
+                        }
+                    }else{
+                        bot.getCombatVariables().setCombatEventCase(0);
+                        bot.getCombatVariables().setCombatEvent(true);
+                    }
+                }
+            } else if(bot.getCombatVariables().getEventCounter() == 67 || bot.getCombatVariables().getEventCounter() == 68){
+                noCombatEvent(bot);
+            } else if(bot.getCombatVariables().getEventCounter() == 69){
+                log.info("Checking for FOLLOW_ZUK_SHIELD_EVENT Event.");
+                if (FOLLOW_ZUK_SHIELD.setEvent(bot, player, monsters)) return;
+            }
         }
     }
 }

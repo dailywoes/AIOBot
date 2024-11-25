@@ -6,7 +6,11 @@ import com.runemate.game.api.hybrid.entities.Player;
 import com.runemate.game.api.hybrid.region.Players;
 import com.runemate.game.api.script.framework.tree.BranchTask;
 import com.runemate.game.api.script.framework.tree.TreeTask;
+import lombok.AllArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 
+@Log4j2
+@AllArgsConstructor
 public class Pathing extends BranchTask {
     private final Bot bot;
     private final Player player;
@@ -25,7 +29,7 @@ public class Pathing extends BranchTask {
 
     @Override
     public TreeTask successTask() {
-        return new HaveObstacles(bot, player);
+        return new DoWeUseRejuvenationPool(bot, player);
     }
 
     @Override

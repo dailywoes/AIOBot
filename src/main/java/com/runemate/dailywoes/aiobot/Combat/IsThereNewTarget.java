@@ -13,6 +13,7 @@ import lombok.extern.log4j.Log4j2;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Log4j2
 @AllArgsConstructor
@@ -37,10 +38,14 @@ public class IsThereNewTarget extends BranchTask {
     }
 
     private boolean hasValidTarget() {
-        return CombatUtils.attackPriority(bot, player, true, true) ||
-                CombatUtils.attackPriority(bot, player, false, true) ||
-                CombatUtils.attackPriority(bot, player, true, false) ||
-                CombatUtils.attackPriority(bot, player, false, false);
+        if(Objects.equals(bot.getSlayerVariables().getBoss().getKey(), "TZKAL_ZUK")){
+            return CombatUtils.attackPriority(bot, player, true, true) ||
+                    CombatUtils.attackPriority(bot, player, false, true) ||
+                    CombatUtils.attackPriority(bot, player, true, false) ||
+                    CombatUtils.attackPriority(bot, player, false, false);
+        }else{
+            return CombatUtils.attackPriority(bot, player, false, false);
+        }
     }
 
     @Override

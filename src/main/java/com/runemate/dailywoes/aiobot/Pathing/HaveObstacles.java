@@ -13,10 +13,9 @@ public class HaveObstacles extends BranchTask {
     private final Bot bot;
     private final Player player;
 
-
     @Override
     public boolean validate() {
-        return bot.getPathingVariables().getObstacles().size() > 0;
+        return !bot.getPathingVariables().getObstacles().isEmpty();
     }
 
     @Override

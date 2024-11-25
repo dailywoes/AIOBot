@@ -39,7 +39,6 @@ public class DailySlayer extends Bot {
 
         this.getEventDispatcher().addListener(this);
         this.getEventDispatcher().addListener(getNearbyPlayerListener());
-        this.getEventDispatcher().addListener(getDangerListener());
         this.getEventDispatcher().addListener(getSlayerListener());
         this.getEventDispatcher().addListener(getCombatListener());
         this.getEventDispatcher().addListener(getCannonListener());
@@ -52,7 +51,6 @@ public class DailySlayer extends Bot {
     @Override
     public void removeListeners(){
         this.getEventDispatcher().removeListener(getNearbyPlayerListener());
-        this.getEventDispatcher().removeListener(getDangerListener());
         this.getEventDispatcher().removeListener(getSlayerListener());
         this.getEventDispatcher().removeListener(getCombatListener());
         this.getEventDispatcher().removeListener(getCannonListener());

@@ -1,6 +1,8 @@
 package com.runemate.dailywoes.aiobot.Utils;
 
 import com.runemate.dailywoes.Bot;
+import com.runemate.dailywoes.aiobot.BotStates.SlayerStates.SlayerStates;
+import com.runemate.game.api.client.ClientUI;
 import com.runemate.game.api.hybrid.Environment;
 import com.runemate.game.api.hybrid.util.Resources;
 import javafx.beans.property.StringProperty;
@@ -20,6 +22,7 @@ import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Log4j2
 public class InterfaceUtils {

@@ -33,7 +33,7 @@ public class IsRegionObstacle extends BranchTask {
         log.info("Obstacle type is: " + obstacleType);
         if(obstacleType == 1 && GameObjectsData.getGameObject(obstacle).isInstanced()){
             log.info("Obstacle is instanced");
-            String objectName = GameObjectsData.getGameObject(obstacle).getFullName();
+            String objectName = GameObjectsData.getGameObject(obstacle).getName();
             GameObject object = com.runemate.game.api.hybrid.region.GameObjects.newQuery().names(Pattern.compile(objectName)).within(player.getArea().grow(20, 20)).results().nearest();
             if(object != null){
                 obstacleArea = object.getArea();

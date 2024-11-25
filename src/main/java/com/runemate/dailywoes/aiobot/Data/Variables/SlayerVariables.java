@@ -1,8 +1,9 @@
 package com.runemate.dailywoes.aiobot.Data.Variables;
 
 import com.runemate.dailywoes.aiobot.BotStates.SlayerStates.SlayerStates;
-import com.runemate.dailywoes.aiobot.Data.Bosses;
 import com.runemate.dailywoes.Bot;
+import com.runemate.dailywoes.aiobot.Data.GameData.BossesData;
+import com.runemate.dailywoes.aiobot.Data.GameData.SlayerMonsterData;
 import com.runemate.dailywoes.aiobot.Data.SlayerData.SlayerMaster;
 import com.runemate.dailywoes.aiobot.Data.SlayerData.SlayerTask;
 import com.runemate.dailywoes.aiobot.Utils.EquipmentUtils;
@@ -24,6 +25,9 @@ public class SlayerVariables {
 
     private SlayerMaster master;
     private SlayerTask task;
+
+    private SlayerMonsterData.SlayerMonster monster;
+    private BossesData.Boss boss;
     //private String[] masterParameters;
     //private String[] taskParameters;
 
@@ -44,7 +48,6 @@ public class SlayerVariables {
     private boolean raid = false;
 
     private Coordinate logoutLocation;
-    private Bosses boss;
 
     private int raidStep = 0;
 

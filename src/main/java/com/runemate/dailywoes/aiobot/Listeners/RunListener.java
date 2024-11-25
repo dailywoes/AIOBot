@@ -31,7 +31,7 @@ public class RunListener implements EngineListener {
                 //TODO run listener combined with other ? general ?
                 if (!Traversal.isStaminaEnhanced() || Traversal.getRunEnergy() < 10) {
                     if(getEnergyPotion(bot).isEmpty()) return;
-                    String p = ItemsData.getItem(getEnergyPotion(bot)).getFullName();
+                    String p = ItemsData.getItem(getEnergyPotion(bot)).getName();
                     if (havePotion(p)) {
                         if (!Bank.isOpen()) {
                             //TODO change this to sip staminas when banking then deposit stamina?

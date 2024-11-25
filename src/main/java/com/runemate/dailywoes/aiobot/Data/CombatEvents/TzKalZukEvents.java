@@ -15,7 +15,7 @@ public enum TzKalZukEvents {
     FOLLOW_ZUK_SHIELD {
         @Override
         public boolean setEvent(Bot bot, Player player, List <Monster> monsters){
-            Npcs.newQuery().names(GameObjectsData.getGameObject("INFERNO_ANCESTRAL_GLYPH").getFullName()).results().nearest();
+            Npcs.newQuery().names(GameObjectsData.getGameObject("INFERNO_ANCESTRAL_GLYPH").getName()).results().nearest();
 //            Coordinate safeTile = new Coordinate((nPillar.getPosition().getX() + 1), (nPillar.getPosition().getY() + 3), nPillar.getPosition().getPlane());
 //            if (!Objects.equals(player.getServerPosition(), safeTile)) {
 //                return defensivePath(bot, player, monsters, nPillar, safeTile, true);

@@ -1,13 +1,12 @@
 package com.runemate.dailywoes.aiobot.Combat;
 
+import com.runemate.dailywoes.aiobot.Data.GameData.SlayerMonsterData;
 import com.runemate.dailywoes.aiobot.Data.Monster;
-import com.runemate.dailywoes.aiobot.Data.SlayerMonsters;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utils.CombatUtils;
 import com.runemate.game.api.script.framework.tree.BranchTask;
 import com.runemate.game.api.script.framework.tree.TreeTask;
 import com.runemate.game.api.hybrid.entities.Player;
-import com.runemate.game.api.hybrid.region.Npcs;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
@@ -23,22 +22,31 @@ public class IsThereSuperior extends BranchTask {
     public boolean validate() {
         String superior;
         try{
-            SlayerMonsters sm = SlayerMonsters.lookupMonster();
-            superior = sm.getSuperiorName(bot.getSlayerVariables().getTask().getLocation());
+            SlayerMonsterData.SlayerMonster sm = SlayerMonsterData.loadMonster();
+            String location = bot.getSlayerVariables().getTask().getLocation();
+            if(sm == null) return false;
+
+            if(location == null) superior = sm.getSuperiorName();
+            else superior = sm.getSuperiorName(location);
+
+            if(superior == null) return false;
         }catch (NullPointerException e){
             return false;
         }
 
-        log.info("Looking for " + superior);
+        log.info("Looking for {}", superior);
 
         List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
-        monsters.stream().filter(m -> m.getName().equals(superior) &&
-                (m.getNpc().getTarget() == null ||
-                m.getNpc().getTarget() == player)
-        ).findAny().ifPresent(bot.getCombatVariables()::setTarget);
+        monsters.stream().filter(m -> (
+                m.getNpc().getTarget() == null ||
+                m.getNpc().getTarget() == player) &&
+                m.getName().equals(superior)
+                )
+                .findAny()
+                .ifPresent(bot.getCombatVariables()::setTarget);
 
         monsters.stream().filter(m -> m.getName().equals(superior)).findAny().ifPresent(
-                m -> log.info("Found superior: " + m)
+                m -> log.info("Found superior: {}", m)
         );
         return monsters.stream().anyMatch(m ->
                 m.getName().equals(superior) &&

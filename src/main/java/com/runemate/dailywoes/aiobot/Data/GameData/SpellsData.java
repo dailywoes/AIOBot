@@ -21,7 +21,7 @@ public class SpellsData {
         TypeReference<HashMap<String, SpellsData.Spell>> typeRef = new TypeReference<>() {};
         spellsMap = getAndMapContentsFromJson("Spells.json", typeRef);
         for (Map.Entry<String, SpellsData.Spell> entry : spellsMap.entrySet()) {
-            entry.getValue().setName(entry.getKey());
+            entry.getValue().setKey(entry.getKey());
         }
     }
 
@@ -34,9 +34,8 @@ public class SpellsData {
     @Getter
     @Setter
     public static class Spell {
-
+        private String key;
         private String name;
-        private String fullName;
 
         private Magic.Book book;
         private com.runemate.game.api.hybrid.local.Spell spell;

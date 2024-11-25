@@ -53,7 +53,7 @@ public class ItemUtils {
                 .anyMatch(item -> ItemsData.getItemsMap().values().stream()
                 .anyMatch(itemData -> itemData.isFood() &&
                           Objects.equals(
-                                  itemData.getFullName(),
+                                  itemData.getName(),
                                   item.getDefinition().getName()
                           )));
     }
@@ -134,7 +134,7 @@ public class ItemUtils {
 
     public static boolean checkPotion(Bot bot, BooleanSupplier condition, boolean required, boolean necessary, String p, String action) {
         if (p.isEmpty()) return false;
-        String name = ItemsData.getItem(p).getFullName();
+        String name = ItemsData.getItem(p).getName();
         if(name.contains("Divine") && Skill.CONSTITUTION.getCurrentLevel() + 30 <= Skill.CONSTITUTION.getBaseLevel()) return false;
         log.info("Checking if we have {}.", name);
         if (bot.getBankVariables().getPotions().contains(p)) {

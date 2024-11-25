@@ -5,18 +5,15 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.runemate.dailywoes.aiobot.BotStates.PathingStates.PathingStates;
 import com.runemate.dailywoes.aiobot.BotStates.SlayerStates.SlayerStates;
-import com.runemate.dailywoes.aiobot.Data.*;
-import com.runemate.dailywoes.aiobot.Data.GameData.GameObjectsData;
-import com.runemate.dailywoes.aiobot.Data.GameData.NPCsData;
+import com.runemate.dailywoes.aiobot.Data.GameData.*;
 import com.runemate.dailywoes.aiobot.Data.SettingsData.AttackStyles.AttackStyles;
 import com.runemate.dailywoes.aiobot.Data.SlayerData.SlayerMaster;
 import com.runemate.dailywoes.aiobot.Data.SlayerData.SlayerTask;
 import com.runemate.dailywoes.Bot;
-import com.runemate.game.api.client.ClientUI;
-import com.runemate.game.api.hybrid.Environment;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.Npc;
 import com.runemate.game.api.hybrid.entities.Player;
+import com.runemate.game.api.hybrid.input.direct.DirectInput;
 import com.runemate.game.api.hybrid.local.Skill;
 import com.runemate.game.api.hybrid.local.Varps;
 import com.runemate.game.api.hybrid.location.Area;
@@ -31,9 +28,9 @@ import java.io.IOException;
 import java.util.*;
 import java.util.regex.Pattern;
 
+import static com.runemate.dailywoes.aiobot.Data.GameData.BossesData.isReplacedBoss;
 import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.disablePrayers;
-import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.getEquipmentByStyle;
-import static com.runemate.dailywoes.aiobot.Utils.EquipmentUtils.checkForIllegalEquipmentItems;
+import static com.runemate.dailywoes.aiobot.Utils.EquipmentUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.PathingUtils.checkObstacleRequirements;
 import static com.runemate.dailywoes.aiobot.Utils.PathingUtils.isNpcOrObjectOrCoord;
 import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
@@ -47,9 +44,9 @@ public class SlayerUtils {
         return getParametersFromJson(fileName, master);
     }
 
-    public static String lookupTaskIndex(SlayerMonsters monster, SlayerLocations location) {
-        String idMonster = String.format("%03d", monster.getTaskID());
-        String idLocation = (location != null) ? String.format("%02d", location.getLocationID()) : "00";
+    public static String lookupTaskIndex(SlayerMonsterData.SlayerMonster monster, SlayerLocationData.SlayerLocation location) {
+        String idMonster = String.format("%03d", monster.getTaskId());
+        String idLocation = (location != null) ? String.format("%02d", location.getLocationId()) : "00";
         return idLocation + idMonster;
     }
 
@@ -106,7 +103,6 @@ public class SlayerUtils {
         SlayerUtils.setStyle(bot);
         resetSlayerPriorities(bot);
         activateSlayerListeners(bot);
-        deactivateDangerListener(bot);
         bot.getCombatVariables().resetScene(bot);
         ItemUtils.setTaskEquipmentAndInventoryParameters(bot);
         bot.getSlayerVariables().setState(SlayerStates.SLAYING);
@@ -124,19 +120,19 @@ public class SlayerUtils {
 
         setTaskParameters(bot, taskParams);
         bot.resetCombatVariables();
-        isBossTask(bot);
+        isReplacedBoss(bot);
     }
 
     public static String[] lookupSlayerTaskParameters(Bot bot) {
         log.info("Looking up slayer monster.");
-        SlayerMonsters monster = SlayerMonsters.lookupMonster();
-        SlayerLocations location = SlayerLocations.lookupLocation();
+        SlayerMonsterData.SlayerMonster monster = SlayerMonsterData.loadMonster();
+        SlayerLocationData.SlayerLocation location = SlayerLocationData.loadLocation();
         String task;
 
-        if (!Objects.equals(monster, SlayerMonsters.BOSSES)) {
-            task = lookUpRegularTask(monster, location);
+        if (!Objects.equals(Objects.requireNonNull(monster).getKey(), "BOSSES")) {
+            task = lookUpTaskKey(monster, location);
         } else {
-            task = lookUpBossTask();
+            task = lookUpBossTaskKey(bot);
         }
 
         if(task == null) return new String[]{};
@@ -149,7 +145,7 @@ public class SlayerUtils {
     }
 
     public static void lookupMasterParameters(Bot bot) {
-        setMasterParameters(bot, SlayerUtils.getMasterParameters(bot, NPCsData.getNPC(bot.getConfig().SLAYER_MASTER).getName()));
+        setMasterParameters(bot, SlayerUtils.getMasterParameters(bot, NPCsData.getNPC(bot.getConfig().SLAYER_MASTER).getKey()));
     }
 
     //TODO
@@ -174,23 +170,30 @@ public class SlayerUtils {
             log.warn("Missing equipment loadouts.");
         }
 
-        if (getEquipmentByStyle(bot) == null || Arrays.toString(getEquipmentByStyle(bot)).replaceAll(", ", "").replace("[", "").replace("]", "").length() == 0) {
-            ClientUI.showAlert(ClientUI.AlertLevel.WARN, "No equipment set for " + bot.getCombatVariables().getStyle() + " style.");
-            log.warn("No equipment set for " + bot.getCombatVariables().getStyle() + " style");
-            bot.getSlayerVariables().setState(SlayerStates.SLAYING_SETUP);
-            Objects.requireNonNull(Environment.getBot()).pause();
-            return false;
-        }
+        if(getEquipmentByStyle(bot) != null) return true;
+        if(!checkIfEquipmentIsEmpty(bot)) return true;
 
-        return true;
+        String errorMessage = "No equipment set for " + bot.getCombatVariables().getStyle() + " style.";
+        handleErrorMessage(bot, errorMessage);
+
+        bot.getSlayerVariables().setState(SlayerStates.SLAYING_SETUP);
+        return false;
     }
 
-    public static String lookUpRegularTask(SlayerMonsters monster, SlayerLocations location) {
+    public static boolean checkIfEquipmentIsEmpty(Bot bot) {
+        return Arrays.toString(getEquipmentByStyle(bot))
+                .replaceAll(", ", "")
+                .replace("[", "")
+                .replace("]", "")
+                .isEmpty();
+    }
+
+    public static String lookUpTaskKey(SlayerMonsterData.SlayerMonster monster, SlayerLocationData.SlayerLocation location) {
         if (monster == null) return null;
 
-        log.info("Slayer monster is {}", monster.getFullName(null));
+        log.info("Slayer monster is {}", monster.getName());
         if (location != null) {
-            log.info("Slayer location is {}", location.getLocationName());
+            log.info("Slayer location is {}", location.getName());
         } else {
             log.info("No slayer location set.");
         }
@@ -198,39 +201,11 @@ public class SlayerUtils {
         return SlayerUtils.lookupTaskIndex(monster, location);
     }
 
-    public static String lookUpBossTask() {
-        Bosses boss = Bosses.lookupBoss();
+    public static String lookUpBossTaskKey(Bot bot) {
+        BossesData.Boss boss = BossesData.getBoss(bot);
         if(boss == null) return null;
 
-        return String.valueOf(boss.getTaskID());
-    }
-
-    public static void isBossTask(Bot bot) {
-        checkReplacedBossTasks(bot);
-        checkBossTasks(bot);
-
-        log.info("Boss task is: {}", bot.getSlayerVariables().isBossTask());
-    }
-
-    private static void checkReplacedBossTasks(Bot bot) {
-        for (Bosses b : Bosses.values()) {
-            if (b.getName() == null) continue;
-            if (Objects.equals(convertName(b.getName()), bot.getSlayerVariables().getTask().getMonster())) {
-                bot.getSlayerVariables().setBossTask(true);
-                bot.getSlayerVariables().setBoss(b);
-            }
-        }
-    }
-
-    private static void checkBossTasks(Bot bot) {
-        if (bot.getSlayerVariables().getBoss() == null) {
-            if (Objects.equals(SlayerMonsters.lookupMonster(), SlayerMonsters.BOSSES)) {
-                bot.getSlayerVariables().setBoss(Bosses.lookupBoss());
-                bot.getSlayerVariables().setBossTask(true);
-            } else {
-                bot.getSlayerVariables().setBossTask(false);
-            }
-        }
+        return String.valueOf(boss.getTaskId());
     }
 
     public static void setStyle(Bot bot) {
@@ -251,7 +226,6 @@ public class SlayerUtils {
     }
 
     public static void activateSlayerListeners(Bot bot) {
-        activateConsumablesListener(bot);
         activateSlayerListener(bot);
         activateCombatListener(bot);
         activateThrallListener(bot);
@@ -262,10 +236,8 @@ public class SlayerUtils {
         bot.getCombatVariables().setAttacked(false);
         bot.getCombatVariables().setPrefight(true);
         bot.getCombatVariables().setTarget(null);
-        deactivateConsumablesListener(bot);
         deactivateSlayerListener(bot);
         deactivateCombatListener(bot);
-        deactivateDangerListener(bot);
         deactivateCannonListener(bot);
         deactivateThrallListener(bot);
         deactivateRunListener(bot);
@@ -278,7 +250,7 @@ public class SlayerUtils {
         if (taskLocation != null) {
             if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return;
             log.info("Problem finding nearest monster, going to start position.");
-            //DirectInput.sendMovement(taskLocation.getCenter());
+            DirectInput.sendMovement(taskLocation.getCenter());
             Utils.delay(600, 1200);
         }
     }
@@ -286,14 +258,14 @@ public class SlayerUtils {
     public static Area getTheTaskArea(Bot bot) {
         Area taskLocation = null;
         String destination = bot.getSlayerVariables().getTask().getDestination();
-        log.info("Destination is: " + destination);
+        log.info("Destination is: {}", destination);
         int destinationType = isNpcOrObjectOrCoord(destination);
         if (destinationType == -1) {
             log.info("Destination is NOT instanced.");
             taskLocation = createNewArea(destination.split(", "), 25);
         } else if (destinationType == 1) {
             log.info("Destination is instanced.");
-            GameObject object = GameObjects.newQuery().names(GameObjectsData.getGameObject(destination).getFullName()).results().nearest();
+            GameObject object = GameObjects.newQuery().names(GameObjectsData.getGameObject(destination).getName()).results().nearest();
             if (object != null) {
                 if (object.getPosition() != null) {
                     taskLocation = object.getPosition().getArea().grow(50, 50);
@@ -304,7 +276,7 @@ public class SlayerUtils {
     }
 
     public static boolean checkIfWeAreAtMaster(Bot bot) {
-        String npcName = NPCsData.getNPC(bot.getConfig().SLAYER_MASTER).getFullName();
+        String npcName = NPCsData.getNPC(bot.getConfig().SLAYER_MASTER).getName();
         Npc npc = Npcs.newQuery().names(Pattern.compile(npcName)).results().first();
         return npc != null && npc.getServerPosition() != null && npc.getServerPosition().isReachable();
     }
@@ -329,16 +301,14 @@ public class SlayerUtils {
     }
 
     public static void setMasterParameters(Bot bot, String[] masterParameters) {
-        log.info("Slayer master parameters are: " + Arrays.toString(masterParameters));
         bot.getSlayerVariables().setMaster(new SlayerMaster(bot, masterParameters));
-        log.info("Slayer master parameters are " + Arrays.toString(masterParameters));
+        log.info("Slayer master parameters are: {}", Arrays.toString(masterParameters));
     }
 
     public static void setTaskParameters(Bot bot, String[] taskParameters) {
-        log.info("Task params are: " + Arrays.toString(taskParameters));
         checkObstacleRequirements(bot, taskParameters, bot.getSlayerVariables().getItemIndex());
         bot.getSlayerVariables().setTask(new SlayerTask(bot, taskParameters));
-        log.info("Slayer monster parameters are " + Arrays.toString(taskParameters));
+        log.info("Slayer task parameters are {}", Arrays.toString(taskParameters));
     }
 
     public static String[] getParametersFromJson(String fileName, String key) {
@@ -382,10 +352,10 @@ public class SlayerUtils {
         if (bot.getSlayerVariables().isBossTask()) {
             ArrayList<Integer> attackPriority = new ArrayList<>();
             ArrayList<Integer> prayerPriority = new ArrayList<>();
-            for (int i : Bosses.valueOf(bot.getSlayerVariables().getTask().getMonster()).getAttackPriority()) {
+            for (int i : bot.getSlayerVariables().getBoss().getAttackPriority()) {
                 attackPriority.add(i);
             }
-            for (int i : Bosses.valueOf(bot.getSlayerVariables().getTask().getMonster()).getPrayerPriority()) {
+            for (int i : bot.getSlayerVariables().getBoss().getPrayerPriority()) {
                 prayerPriority.add(i);
             }
             bot.getCombatVariables().setAttackPriority(attackPriority);

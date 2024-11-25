@@ -18,7 +18,7 @@ public class RunesData {
         TypeReference<HashMap<String,RunesData.Rune>> typeRef = new TypeReference<>() {};
         runesMap = getAndMapContentsFromJson("Runes.json", typeRef);
         for (java.util.Map.Entry<String, RunesData.Rune> entry : runesMap.entrySet()) {
-            entry.getValue().setName(entry.getKey());
+            entry.getValue().setKey(entry.getKey());
         }
     }
 
@@ -34,9 +34,9 @@ public class RunesData {
 
     @Getter
     @Setter
-    public class Rune {
+    public static class Rune {
+        private String key;
         private String name;
-        private String fullName;
         private int runepouchID;
 
     }

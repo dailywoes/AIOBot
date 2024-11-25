@@ -1,4 +1,4 @@
-package com.runemate.dailywoes.aiobot.Teleport;
+package com.runemate.dailywoes.aiobot.Pathing;
 
 import com.runemate.dailywoes.aiobot.Data.GameData.SpellsData;
 import com.runemate.dailywoes.Bot;

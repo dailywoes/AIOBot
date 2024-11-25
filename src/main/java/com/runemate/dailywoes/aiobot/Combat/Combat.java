@@ -12,7 +12,7 @@ import com.runemate.game.api.hybrid.region.Players;
 import com.runemate.game.api.hybrid.RuneScape;
 import lombok.extern.log4j.Log4j2;
 
-import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.areWeUsingEventEquipment;
+import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.areWeNotUsingEventEquipment;
 
 @Log4j2
 public class Combat extends BranchTask {
@@ -29,7 +29,7 @@ public class Combat extends BranchTask {
         //if(bot.getCombatVariables().isCombatLoop()){
             if(System.currentTimeMillis() - bot.getCombatVariables().getTimer() < 2400){
                 //TODO as of rn this is only inferno jal-ak deaths
-                areWeUsingEventEquipment(bot, AttackStyles.NIBBLER_FREEZE, false);
+                areWeNotUsingEventEquipment(bot, AttackStyles.NIBBLER_FREEZE, false);
                 return false;
             }
             bot.getCombatVariables().setTimer(0);

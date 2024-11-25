@@ -41,7 +41,7 @@ public class CanWeMakeSpace extends BranchTask {
                 }
             }
         }
-        String p = ItemsData.getItem(bot.getBankVariables().getHealing()).getFullName();
+        String p = ItemsData.getItem(bot.getBankVariables().getHealing()).getName();
         return dropFood(bot, p, p);
     }
 

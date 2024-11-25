@@ -343,7 +343,7 @@ public class PathingUtils {
         for (String s : new ArrayList<>(Arrays.asList(params).subList(index, params.length))) {
             if (isNpcOrObjectOrCoord(s) == 1) {
                 if (GameObjectsData.getGameObject(s).getItem(bot) != null) {
-                    String item = GameObjectsData.getGameObject(s).getItem(bot).getName();
+                    String item = GameObjectsData.getGameObject(s).getItem(bot).getKey();
                     log.info("Adding " + item + " to required Items.");
                     if (pathingItems.contains(item)) {
                         pathingItemsCount.set(pathingItems.indexOf(item), pathingItemsCount.get(pathingItems.indexOf(item)) + 1);
@@ -482,12 +482,12 @@ public class PathingUtils {
             return -1;
         }
         for (Map.Entry<String, GameObjectsData.GameObject> entry : GameObjectsData.getGameObjectsMap().entrySet()) {
-            if (entry.getValue().getName().equalsIgnoreCase(s)) {
+            if (entry.getValue().getKey().equalsIgnoreCase(s)) {
                 return 1;
             }
         }
         for (Map.Entry<String, NPCsData.NPC> entry : NPCsData.getNpcsMap().entrySet()) {
-            if (entry.getValue().getName().equalsIgnoreCase(s)) {
+            if (entry.getValue().getKey().equalsIgnoreCase(s)) {
                 return 2;
             }
         }
@@ -519,7 +519,6 @@ public class PathingUtils {
             //activateDangerListener(bot);
         } else {
             deactivateRunListener(bot);
-            deactivateDangerListener(bot);
         }
     }
 
@@ -545,7 +544,7 @@ public class PathingUtils {
 
     public static Coordinate nearestSafeCoordinateAroundDestination(Bot bot, Coordinate dest) {
         Coordinate nearest;
-        if(bot.getSlayerVariables().getBoss() != null && bot.getSlayerVariables().getBoss() == Bosses.VORKATH){
+        if(bot.getSlayerVariables().getBoss() != null && Objects.equals(bot.getSlayerVariables().getBoss().getKey(), "VORKATH")){
             Coordinate pPos = Players.getLocal().getServerPosition();
             if(Coordinate.uninstance(pPos).getX() <= 2270){
                 return new Coordinate(pPos.getX() + 4, pPos.getY(), pPos.getPlane());

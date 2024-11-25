@@ -22,7 +22,7 @@ public class NPCsData {
         };
         npcsMap = getAndMapContentsFromJson("Npcs.json", typeRef);
         for (java.util.Map.Entry<String, NPCsData.NPC> entry : npcsMap.entrySet()) {
-            entry.getValue().setName(entry.getKey());
+            entry.getValue().setKey(entry.getKey());
         }
     }
 
@@ -39,9 +39,8 @@ public class NPCsData {
     @Getter
     @Setter
     public static class NPC {
-
+        private String key;
         private String name;
-        private String fullName;
 
         private String coordinates;
         private String action;

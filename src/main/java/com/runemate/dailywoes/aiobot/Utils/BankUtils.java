@@ -27,7 +27,6 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 
 import static com.runemate.dailywoes.aiobot.Data.SettingsData.Potions.MeleePotions.SUPER_SET;
-import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.getEquipmentByStyle;
 import static com.runemate.dailywoes.aiobot.Utils.EquipmentUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.ItemUtils.setMasterEquipmentAndInventoryParameters;
 import static com.runemate.dailywoes.aiobot.Utils.ItemUtils.setTaskEquipmentAndInventoryParameters;
@@ -46,7 +45,7 @@ public class BankUtils {
             }
         }
         if (!exists) {
-            BankUtils.outOfItem(bot, item.getFullName());
+            BankUtils.outOfItem(bot, item.getName());
         }
     }
 
@@ -409,7 +408,7 @@ public class BankUtils {
     }
 
     public static boolean checkIfItemIsTools(Bot bot, boolean bank, ItemsData.Item item) {
-        if (item.getFullName().equals("axe")) {
+        if (item.getName().equals("axe")) {
             if(bank && Bank.contains("axe")) {
                 tool = getBankUsableAxe(bot);
                 BankUtils.withdrawTools();
@@ -418,7 +417,7 @@ public class BankUtils {
                 return isAxeInInventory();
             }
 
-        } else if (item.getFullName().equals("pickaxe")) {
+        } else if (item.getName().equals("pickaxe")) {
             if(bank && Bank.contains("pickaxe")) {
                 tool = getBankUsablePickaxe(bot);
                 BankUtils.withdrawTools();
@@ -431,8 +430,8 @@ public class BankUtils {
     }
 
     public static boolean checkIfItemIsCoins(Bot bot, ItemsData.Item item) {
-        if (item.getFullName().equals("Coins")) {
-            if (Bank.withdraw(item.getFullName(), 10000)) {
+        if (item.getName().equals("Coins")) {
+            if (Bank.withdraw(item.getName(), 10000)) {
                 return true;
             } else {
                 ClientUI.showAlert(ClientUI.AlertLevel.ERROR, "Not enough coins in bank.");
@@ -445,7 +444,7 @@ public class BankUtils {
     public static boolean checkIfItemIsFood(Bot bot, ItemsData.Item item, int qty) {
         if (item.isFood()) {
             while (Skill.CONSTITUTION.getCurrentLevel() + 5 < Skill.CONSTITUTION.getBaseLevel()) {
-                if (item.getFullName().equals("Saradomin brew(4)")) {
+                if (item.getName().equals("Saradomin brew(4)")) {
                     break;
                     //TODO BREW CASE
 //                    for (int i = 0; i < 3; i++) {
@@ -453,13 +452,13 @@ public class BankUtils {
 //                        Utils.delay(600, 750);
 //                    }
                 } else {
-                    withdraw(bot, item.getFullName(), 1);
+                    withdraw(bot, item.getName(), 1);
                     delayWhileNotIdle(600, 600);
-                    eatFood(item.getFullName());
+                    eatFood(item.getName());
                     delayWhileNotIdle(600, 600);
                 }
             }
-            return withdraw(bot, item.getFullName(), qty);
+            return withdraw(bot, item.getName(), qty);
         }
         return false;
     }
@@ -489,7 +488,7 @@ public class BankUtils {
 
     public static boolean checkIfItemIsAmmunition(Bot bot, ItemsData.Item item) {
         if(item.isAmmunition()){
-            withdraw(bot, item.getFullName(), 2000);
+            withdraw(bot, item.getName(), 2000);
             return true;
         }else{
             return false;
@@ -524,7 +523,7 @@ public class BankUtils {
     public static void addAdditionalItems(Bot bot, String item) {
         log.info("Task specific item is: " + item);
         if (!item.equals("ANTI_FIRE") && !item.equals("ANTI_POISON")) {
-            if (itemOrEquipment(ItemsData.getItem(item).getFullName())) {
+            if (itemOrEquipment(ItemsData.getItem(item).getName())) {
                 replaceEquipment(bot);
             } else {
                 bot.getBankVariables().addAdditionalItems(new ArrayList<>(List.of(item)));
@@ -534,13 +533,13 @@ public class BankUtils {
     }
 
     public static boolean checkIfWeHaveItem(Bot bot, ItemsData.Item item, int qty) {
-        log.info("checking if we have: " + item.getFullName() + ".");
+        log.info("checking if we have: " + item.getName() + ".");
         boolean flag;
 
         if (item.hasVariants()) {
             flag = checkVariantNames(item);
         } else {
-            flag = Inventory.contains(item.getFullName());
+            flag = Inventory.contains(item.getName());
         }
 
         if (!flag) {
@@ -660,7 +659,7 @@ public class BankUtils {
             }
         }
 
-        log.info("we could not find {}.", item.getFullName());
+        log.info("we could not find {}.", item.getName());
         return false;
     }
 
@@ -695,7 +694,7 @@ public class BankUtils {
     }
 
     private static boolean validateToolItem(Bot bot, ItemsData.Item item) {
-        if (checkInventoryPattern(item.getFullName())) return true;
+        if (checkInventoryPattern(item.getName())) return true;
 
         setMissingItem(bot, item, 1);
         return false;
@@ -705,14 +704,14 @@ public class BankUtils {
 
     public static boolean checkIfWeHaveRunes(Bot bot) {
         if (bot.getConfig().RUNE_POUCH != null) {
-            SpriteItem runePouch = Inventory.getItems(ItemsData.getItem(bot.getConfig().RUNE_POUCH).getFullName()).first();
+            SpriteItem runePouch = Inventory.getItems(ItemsData.getItem(bot.getConfig().RUNE_POUCH).getName()).first();
             if (runePouch != null) {
                 Varbit RUNE_POUCH_RUNE1 = Varbits.load(29);
                 Varbit RUNE_POUCH_RUNE2 = Varbits.load(1622);
                 Varbit RUNE_POUCH_RUNE3 = Varbits.load(1623);
                 //public static final int RUNE_POUCH_RUNE4 = 14285;
                 for (String rune : bot.getBankVariables().getSpellRunes()) {
-                    log.info("checking if we have: " + ItemsData.getItem(rune).getFullName() + ".");
+                    log.info("checking if we have: " + ItemsData.getItem(rune).getName() + ".");
                     if(bot.getBankVariables().getSpellRunes().indexOf(rune) > 2){
                         if (!checkIfWeHaveItem(bot, ItemsData.getItem(rune), bot.getBankVariables().getSpellRunesQtys().get(bot.getBankVariables().getSpellRunes().indexOf(rune)))) return false;
                     }else{

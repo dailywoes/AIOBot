@@ -1,20 +1,15 @@
 package com.runemate.dailywoes.aiobot.Combat;
 
 import com.runemate.dailywoes.aiobot.Data.Monster;
-import com.runemate.dailywoes.aiobot.Data.SlayerMonsters;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utils.CombatUtils;
 import com.runemate.dailywoes.aiobot.Utils.SlayerUtils;
 import com.runemate.game.api.script.framework.tree.LeafTask;
 import com.runemate.game.api.hybrid.entities.Player;
-import com.runemate.game.api.hybrid.location.Area;
-import com.runemate.game.api.hybrid.entities.Npc;
-import com.runemate.game.api.hybrid.region.Npcs;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import java.util.List;
-import java.util.Objects;
 
 @Log4j2
 @AllArgsConstructor

@@ -2,8 +2,6 @@ package com.runemate.dailywoes.aiobot.Data.Variables;
 
 import com.runemate.dailywoes.aiobot.Data.Monster;
 import com.runemate.dailywoes.aiobot.Utils.RenderTarget;
-import com.runemate.game.api.hybrid.entities.Actor;
-import com.runemate.game.api.hybrid.entities.Player;
 import com.runemate.game.api.hybrid.location.Coordinate;
 import lombok.Getter;
 import lombok.Setter;
@@ -12,7 +10,6 @@ import lombok.extern.log4j.Log4j2;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.ConcurrentModificationException;
-import java.util.concurrent.Callable;
 
 @Getter
 @Setter
@@ -45,7 +42,7 @@ public class DebugVariables {
             try{
                 for(int i = 0; i < monsters.size(); i++){
                     try{
-                        String mName = monsters.get(i).getMonster().getFullName();
+                        String mName = monsters.get(i).getMonster().getName();
                         int mIndex = monsters.get(i).getIndex();
                         Coordinate mPos = monsters.get(i).getCurrentPos();
                         String mTarget = monsterTargets.get(i);

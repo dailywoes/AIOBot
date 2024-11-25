@@ -9,8 +9,6 @@ import com.runemate.game.api.hybrid.entities.Npc;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import static com.runemate.dailywoes.aiobot.Utils.Utils.activateConsumablesListener;
-
 @Log4j2
 @AllArgsConstructor
 public class AmIAttacking extends BranchTask {

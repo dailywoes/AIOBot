@@ -36,7 +36,7 @@ public class GetSlayerTask extends LeafTask {
     }
 
     private Npc findSlayerMaster() {
-        String masterName = NPCsData.getNPC(bot.getConfig().SLAYER_MASTER).getFullName();
+        String masterName = NPCsData.getNPC(bot.getConfig().SLAYER_MASTER).getName();
         return Npcs.newQuery()
                 .names(Pattern.compile(masterName))
                 .results()
@@ -54,7 +54,7 @@ public class GetSlayerTask extends LeafTask {
     }
 
     private void handleFailedInteraction() {
-        String masterName = NPCsData.getNPC(bot.getConfig().SLAYER_MASTER).getFullName();
+        String masterName = NPCsData.getNPC(bot.getConfig().SLAYER_MASTER).getName();
         log.info("Unable to find {}", masterName);
         retry(bot, "Unable to find " + masterName);
     }

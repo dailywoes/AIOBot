@@ -1,51 +1,45 @@
 package com.runemate.dailywoes.aiobot.Utils;
 
+import com.runemate.dailywoes.aiobot.BotStates.SlayerStates.SlayerStates;
 import com.runemate.dailywoes.aiobot.Data.*;
 import com.runemate.dailywoes.aiobot.Data.GameData.GameObjectsData;
 import com.runemate.dailywoes.aiobot.Data.GameData.ItemsData;
 import com.runemate.dailywoes.aiobot.Data.GameData.NPCsData;
-import com.runemate.dailywoes.aiobot.Listeners.DangerListener;
 import com.runemate.dailywoes.aiobot.Listeners.RunListener;
 import com.runemate.dailywoes.Bot;
 import com.runemate.game.api.client.ClientUI;
+import com.runemate.game.api.hybrid.Environment;
 import com.runemate.game.api.hybrid.GameEvents;
 import com.runemate.game.api.hybrid.RuneScape;
 import com.runemate.game.api.hybrid.Scene;
 import com.runemate.game.api.hybrid.entities.GameObject;
-import com.runemate.game.api.hybrid.entities.GroundItem;
 import com.runemate.game.api.hybrid.entities.Npc;
 import com.runemate.game.api.hybrid.entities.Player;
 import com.runemate.game.api.hybrid.entities.definitions.ItemDefinition;
 import com.runemate.game.api.hybrid.input.Keyboard;
 import com.runemate.game.api.hybrid.input.direct.DirectInput;
 import com.runemate.game.api.hybrid.input.direct.MenuAction;
-import com.runemate.game.api.hybrid.local.Skill;
 import com.runemate.game.api.hybrid.local.Varbit;
 import com.runemate.game.api.hybrid.local.Varbits;
 import com.runemate.game.api.hybrid.local.Varps;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.Area;
 import com.runemate.game.api.hybrid.location.Coordinate;
-import com.runemate.game.api.hybrid.net.GrandExchange;
-import com.runemate.game.api.hybrid.queries.results.LocatableEntityQueryResults;
 import com.runemate.game.api.hybrid.queries.results.SpriteItemQueryResults;
 import com.runemate.game.api.hybrid.region.GameObjects;
-import com.runemate.game.api.hybrid.region.GroundItems;
 import com.runemate.game.api.hybrid.region.Players;
 import com.runemate.game.api.osrs.local.hud.interfaces.OSRSWorldSelect;
 import com.runemate.game.api.osrs.local.hud.interfaces.Prayer;
 import com.runemate.game.api.script.Execution;
-import jakarta.validation.constraints.Null;
+import com.runemate.game.api.script.framework.listeners.events.MessageEvent;
 import lombok.extern.log4j.Log4j2;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 import java.util.*;
-import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
 
+import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.interruptCombatEvent;
+import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.noCombatEvent;
 import static com.runemate.dailywoes.aiobot.Utils.PathingUtils.*;
-import static com.runemate.dailywoes.aiobot.Utils.SlayerUtils.bankTask;
 import static org.apache.commons.lang3.ArrayUtils.contains;
 
 @Log4j2
@@ -141,29 +135,8 @@ public class Utils {
         return false;
     }
 
-//    public static void activatePrayerListener(CombatBot bot) {
-//        if (!bot.getPrayerListener().getActive()) {
-//            activateLog(bot, true, "Turning", "prayer listener");
-//            bot.getPrayerListener().setActive(true);
-//        }
-//    }
-
     public static void activateDefaultPrayer(Bot bot, Prayer prayer) {
         bot.getCombatListener().setPrayers(new ArrayList<>(Collections.singletonList(prayer)));
-    }
-
-    public static void activateConsumablesListener(Bot bot) {
-        if (!bot.getCombatVariables().isConsumablesListener()) {
-            activateLog(bot, true, "Turning", "consumables listener");
-            bot.getCombatVariables().setConsumablesListener(true);
-        }
-    }
-
-    public static void deactivateConsumablesListener(Bot bot) {
-        if (bot.getCombatVariables().isConsumablesListener()) {
-            activateLog(bot, false, "Turning", "consumables listener");
-            bot.getCombatVariables().setConsumablesListener(false);
-        }
     }
 
     public static void activateSlayerListener(Bot bot) {
@@ -191,20 +164,6 @@ public class Utils {
         if (bot.getCombatListener().getActive()) {
             activateLog(bot, false, "Turning", "combat listener");
             //bot.getCombatListener().setActive(false);
-        }
-    }
-
-    public static void activatePlayerListener(Bot bot) {
-        if (!bot.getNearbyPlayerListener().getActive()) {
-            activateLog(bot, true, "Turning", "player listener");
-            bot.getNearbyPlayerListener().setActive(true);
-        }
-    }
-
-    public static void deactivatePlayerListener(Bot bot) {
-        if (bot.getNearbyPlayerListener().getActive()) {
-            activateLog(bot, false, "Turning", "player listener");
-            bot.getNearbyPlayerListener().setActive(false);
         }
     }
 
@@ -284,24 +243,6 @@ public class Utils {
         }
     }
 
-    public static void activateDangerListener(Bot bot) {
-        DangerListener dl = bot.getDangerListener();
-        if (!dl.getActive()) {
-            activateLog(bot, true, "Turning", "danger listener");
-            dl.setActive(true);
-        }
-    }
-
-    public static void deactivateDangerListener(Bot bot) {
-        DangerListener dl = bot.getDangerListener();
-        if (dl.getActive()) {
-            activateLog(bot, false, "Turning", "danger listener");
-            //bot.getPrayerListener().setPrayers(new ArrayList<>());
-            //bot.getPrayerListener().disablePrayers();
-            dl.setActive(false);
-        }
-    }
-
     public static void activateCombat(Bot bot, Monster monster) {
         activateLog(bot, true, "Turning", "combat");
         bot.getCombatVariables().setTarget(monster);
@@ -338,23 +279,6 @@ public class Utils {
         delayWhileIdle(100, 200);
         Keyboard.pressKey(key.getValue());
         delayWhileIdle(1250, 1500);
-    }
-
-    public static Prayer getBuffPrayer(Bot bot) {
-        SpriteItem weapon = Equipment.getItemIn(Equipment.Slot.WEAPON);
-        if (weapon != null) {
-            ItemDefinition wDef = weapon.getDefinition();
-            if (wDef != null) {
-                if (ItemsData.getItem(convertName(wDef.getName())).isRangeWeapon()) {
-                    return bot.getConfig().RANGE_PRAYER;
-                } else if (ItemsData.getItem(convertName(wDef.getName())).isMagicWeapon()) {
-                    return bot.getConfig().MAGIC_PRAYER;
-                } else if (ItemsData.getItem(convertName(wDef.getName())).isMeleeWeapon()) {
-                    return bot.getConfig().MELEE_PRAYER;
-                }
-            }
-        }
-        return null;
     }
 
     public static MenuAction getThrallSpell() {
@@ -418,7 +342,7 @@ public class Utils {
         }
         if (nextObstacleType == 1 && GameObjectsData.getGameObject(nextObstacle).isInstanced()) {
             delayWhileNotIdle(250, 500);
-            String objectName = GameObjectsData.getGameObject(nextObstacle).getFullName();
+            String objectName = GameObjectsData.getGameObject(nextObstacle).getName();
             log.info("Next object name is:" + objectName);
             return checkNextInstanceObject(bot, objectName, var3);
         } else {
@@ -429,7 +353,6 @@ public class Utils {
 
     public static void stop(Bot bot, String msg) {
         bot.getEventDispatcher().removeListener(bot.getNearbyPlayerListener());
-        bot.getEventDispatcher().removeListener(bot.getDangerListener());
         bot.getEventDispatcher().removeListener(bot.getSlayerListener());
         bot.getEventDispatcher().removeListener(bot.getCombatListener());
         bot.getEventDispatcher().removeListener(bot.getCannonListener());
@@ -627,7 +550,7 @@ public class Utils {
         if (cannon != null) {
             if (Inventory.getEmptySlots() < 4) {
                 do {
-                    SpriteItem food = Inventory.getItems(ItemsData.getItem(bot.getBankVariables().getHealing()).getFullName()).first();
+                    SpriteItem food = Inventory.getItems(ItemsData.getItem(bot.getBankVariables().getHealing()).getName()).first();
                     if (food != null) {
                         food.interact("Drop");
                         delayWhileNotIdle(1, 25);
@@ -660,5 +583,162 @@ public class Utils {
         };
     }
 
+    public static void handleErrorMessage(Bot bot, String errorMessage) {
+        log.info(errorMessage);
+        ClientUI.showAlert(ClientUI.AlertLevel.WARN, "Error: " + errorMessage);
+        bot.getSlayerVariables().setState(SlayerStates.SLAYING_SETUP);
+        Objects.requireNonNull(Environment.getBot()).pause();
+    }
 
+    public static void logMessageEvent(MessageEvent messageEvent) {
+        if (messageEvent.getMessage().contains("received a drop")) {
+            log.info("Message is: {}", messageEvent.getMessage().split("received")[1]);
+        } else {
+            log.info("Message is: {}", messageEvent.getMessage());
+        }
+    }
+
+    public static boolean isServerMessage(MessageEvent messageEvent) {
+        return Objects.equals(messageEvent.getType().toString(), "Server");
+    }
+
+    public static void handleServerMessage(Bot bot, String message) {
+        if (isDropMessage(message)) {
+            handleDropMessage(bot);
+        } else if (isWaveMessage(message)) {
+            handleWaveMessage(bot, message);
+        } else if (isDeathMessage(message)) {
+            handleDeathMessage(bot);
+        } else if (isHeartMessage(message)) {
+            handleHeartMessage(bot);
+        } else if (isSuperiorMessage(message)) {
+            handleSuperiorMessage(bot);
+        } else if (isAmmoMessage(message)) {
+            handleAmmoMessage(bot);
+        } else {
+            handleBossSpecificMessages(bot, message);
+        }
+    }
+
+    private static void handleBossSpecificMessages(Bot bot, String message) {
+        if (Objects.equals(bot.getSlayerVariables().getBoss().getKey(), "GROTESQUE_GUARDIANS")) {
+            handleGrotesqueGuardiansMessages(bot, message);
+        } else if (Objects.equals(bot.getSlayerVariables().getBoss().getKey(), "ALCHEMICAL_HYDRA")) {
+            handleHydraMessages(bot, message);
+        } else if (Objects.equals(bot.getSlayerVariables().getBoss().getKey(), "SARACHNIS")) {
+            handleSarachnisMessages(bot, message);
+        } else if (Objects.equals(bot.getSlayerVariables().getBoss().getKey(), "VORKATH")) {
+            if (isVorkathFreezeMessage(message)) {
+                handleVorkathFreeze(bot);
+            } else if (isVorkathUnfreezeMessage(message)) {
+                handleVorkathUnfreeze(bot);
+            }
+        }
+    }
+
+    private static void handleGrotesqueGuardiansMessages(Bot bot, String message) {
+        if (message.equals("You absorb the energy sphere.")) {
+            bot.getCombatVariables().getEventObjects().remove(
+                    GameObjects.newQuery()
+                            .provider(() -> bot.getCombatVariables().getEventObjects())
+                            .results()
+                            .nearest()
+            );
+        } else if (message.equals("Dusk is defending himself with his wing! He absorbs the attack.")) {
+            log.info("Correcting GG P3 mistake.");
+            interruptCombatEvent(bot);
+        }
+    }
+
+    private static void handleHydraMessages(Bot bot, String message) {
+        if (message.equals("The chemicals neutralise the Alchemical Hydra's defences!")) {
+            log.info("Hydra defense event ended.");
+            bot.getCombatVariables().setEventStep(1);
+        }
+    }
+
+    private static void handleSarachnisMessages(Bot bot, String message) {
+        if (message.equals("Sarachnis has webbed you in place!")) {
+            log.info("Sarachnis event started.");
+            bot.getCombatListener().setDurationEvent(6);
+        }
+    }
+
+
+    private static boolean isVorkathFreezeMessage(String message) {
+        return message.equals("You have been frozen!") ||
+                message.equals("The dragon is currently immune to your attacks.");
+    }
+
+    private static void handleVorkathFreeze(Bot bot) {
+        log.info("Vorkath zombie event started.");
+        interruptCombatEvent(bot);
+    }
+
+    private static boolean isVorkathUnfreezeMessage(String message) {
+        return message.equals("The spawn violently explodes, unfreezing you as it does so.") ||
+                message.equals("You become unfrozen as you kill the spawn.");
+    }
+
+    private static void handleVorkathUnfreeze(Bot bot) {
+        log.info("Vorkath zombie event ended.");
+        bot.getCombatVariables().setEventStep(0);
+        noCombatEvent(bot);
+    }
+
+    private static boolean isDropMessage(String message) {
+        return message.contains("received a drop") || message.contains("Wave completed!");
+    }
+
+    private static boolean isWaveMessage(String message) {
+        return message.contains("Wave:");
+    }
+
+    private static boolean isDeathMessage(String message) {
+        return message.equals("Oh dear, you are dead!");
+    }
+
+    private static boolean isHeartMessage(String message) {
+        return message.contains("The heart is still drained of its power.");
+    }
+
+    private static boolean isSuperiorMessage(String message) {
+        return message.equals("A superior foe has appeared...");
+    }
+
+    private static boolean isAmmoMessage(String message) {
+        return message.equals("There is no ammo left in your quiver.");
+    }
+
+    private static void handleDropMessage(Bot bot) {
+        bot.getCombatVariables().setCombatEvent(false);
+    }
+
+    private static void handleWaveMessage(Bot bot, String message) {
+        bot.getCombatVariables().resetScene(bot);
+        log.info("Tracking wave:{}", message.split(" ")[1]);
+        bot.getCombatVariables().setEventCounter(Integer.parseInt(message.split(" ")[1]));
+    }
+
+    private static void handleDeathMessage(Bot bot) {
+        ClientUI.showAlert(ClientUI.AlertLevel.ERROR, "You have died, stopping bot.");
+        stop(bot, "You have died, stopping bot.");
+    }
+
+    private static void handleHeartMessage(Bot bot) {
+        log.info("Saturated heart cooldown");
+        bot.getCombatVariables().setHeartCooldown(30);
+    }
+
+    private static void handleSuperiorMessage(Bot bot) {
+        log.info("Superior creature has spawned");
+        bot.getCombatVariables().setSuperior(true);
+    }
+
+    private static void handleAmmoMessage(Bot bot) {
+        SlayerUtils.bankTask(bot);
+        delay(2000, 2500);
+        ClientUI.showAlert(ClientUI.AlertLevel.ERROR, "Out of ammunition, stopping bot.");
+        stop(bot, "Out of ammunition, stopping bot.");
+    }
 }

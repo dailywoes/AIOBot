@@ -29,7 +29,7 @@ public class HandleObject extends LeafTask {
 
     public HandleObject(Bot bot) {
         objectAction = GameObjectsData.getGameObject(bot.getPathingVariables().getObstacles().get(0)).getAction(bot);
-        objectName = GameObjectsData.getGameObject(bot.getPathingVariables().getObstacles().get(0)).getFullName();
+        objectName = GameObjectsData.getGameObject(bot.getPathingVariables().getObstacles().get(0)).getName();
         this.bot = bot;
         if (objectAction.equals("Use-Item")) {
             objectItem = GameObjectsData.getGameObject(bot.getPathingVariables().getObstacles().get(0)).getItem(bot);
@@ -43,7 +43,7 @@ public class HandleObject extends LeafTask {
         String obstacle = bot.getPathingVariables().getObstacles().get(0);
         GameObject object;
         if (GameObjectsData.getGameObject(obstacle).isInstanced()) {
-            String objectName = GameObjectsData.getGameObject(obstacle).getFullName();
+            String objectName = GameObjectsData.getGameObject(obstacle).getName();
             object = com.runemate.game.api.hybrid.region.GameObjects.newQuery().names(Pattern.compile(objectName)).within(player.getArea().grow(20, 20)).results().nearest();
         } else {
             String[] objectCoords = GameObjectsData.getGameObject(bot.getPathingVariables().getObstacles().get(0)).getCoordinates().split(", ");
@@ -52,7 +52,7 @@ public class HandleObject extends LeafTask {
         if (object != null) {
             if (object.isVisible()) {
                 if (objectAction.equals("Use-Item")) {
-                    SpriteItem item = Inventory.getItems(objectItem.getFullName()).first();
+                    SpriteItem item = Inventory.getItems(objectItem.getName()).first();
                     if (item != null) {
                         if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return;
                         handleUseItemRetries(object, item, 0);
@@ -81,7 +81,7 @@ public class HandleObject extends LeafTask {
     public void handleUseItemRetries(GameObject object, SpriteItem item, int retry){
         if (retry >= 3) return;
         DirectInput.sendItemUseOn(item, object);
-        if(!processAction(bot, "Using item", objectItem.getFullName(), objectName)){
+        if(!processAction(bot, "Using item", objectItem.getName(), objectName)){
             handleUseItemRetries(object, item, retry + 1);
         }
     }

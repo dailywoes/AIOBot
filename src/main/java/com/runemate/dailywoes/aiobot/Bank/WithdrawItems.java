@@ -20,35 +20,35 @@ public class WithdrawItems extends LeafTask {
 
     @Override
     public void execute() {
-        log.info("Withdrawing " + item.getFullName());
+        log.info("Withdrawing " + item.getName());
 
         if(BankUtils.checkIfItemIsTools(bot, true, item)) return;
         if(BankUtils.checkIfItemIsAmmunition(bot, item)) return;
         if(BankUtils.checkIfItemIsFood(bot, item, qty)) return;
         if(BankUtils.checkIfItemIsCoins(bot, item)) return;
 
-        if (Bank.contains(item.getFullName())) {
-            if (item.getFullName().contains("teleport")) {
-                BankUtils.withdraw(bot, item.getFullName(), 10);
-            } else if (item.getFullName().equals("Cannonball")) {
-                BankUtils.withdraw(bot, item.getFullName(), 1000);
+        if (Bank.contains(item.getName())) {
+            if (item.getName().contains("teleport")) {
+                BankUtils.withdraw(bot, item.getName(), 10);
+            } else if (item.getName().equals("Cannonball")) {
+                BankUtils.withdraw(bot, item.getName(), 1000);
             } else {
-                BankUtils.withdraw(bot, item.getFullName(), qty);
+                BankUtils.withdraw(bot, item.getName(), qty);
             }
         }
-        else if (item.getFullName().contains("(") || item.getFullName().contains(")")) {
+        else if (item.getName().contains("(") || item.getName().contains(")")) {
             if (item.hasVariants()) {
                 BankUtils.withdrawItemWithVersions(bot, item, qty);
             } else {
                 log.info("case 1");
-                BankUtils.outOfItem(bot, item.getFullName());
+                BankUtils.outOfItem(bot, item.getName());
             }
         }
         else if (item.hasVariants()) {
             BankUtils.withdrawItemWithVersions(bot, item, qty);
         } else {
             log.info("case 2");
-            BankUtils.outOfItem(bot, item.getFullName());
+            BankUtils.outOfItem(bot, item.getName());
         }
         Execution.delay(50, 150);
     }

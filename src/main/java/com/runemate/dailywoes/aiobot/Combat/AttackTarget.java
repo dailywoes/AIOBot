@@ -24,6 +24,7 @@ public class AttackTarget extends LeafTask {
 
     @Override
     public void execute() {
+        log.info("Attacking target.");
         CombatUtils.attackingFlow(bot, player, bot.getCombatVariables().getTarget());
     }
 }

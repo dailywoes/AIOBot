@@ -1,9 +1,7 @@
-package com.runemate.dailywoes.aiobot.Teleport;
+package com.runemate.dailywoes.aiobot.Pathing;
 
 import com.runemate.dailywoes.aiobot.Data.GameData.SpellsData;
-import com.runemate.dailywoes.aiobot.Data.TeleportLocations;
 import com.runemate.dailywoes.Bot;
-import com.runemate.dailywoes.aiobot.Utility.DoNothing;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.Player;
 import com.runemate.game.api.hybrid.region.GameObjects;
@@ -12,20 +10,23 @@ import com.runemate.game.api.hybrid.util.calculations.Distance;
 import com.runemate.game.api.osrs.local.hud.interfaces.Magic;
 import com.runemate.game.api.script.framework.tree.BranchTask;
 import com.runemate.game.api.script.framework.tree.TreeTask;
+import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import java.util.Objects;
 import java.util.regex.Pattern;
 
 @Log4j2
+@AllArgsConstructor
 public class DoWeUseSpellbookAltar extends BranchTask {
-    private final TeleportLocations teleport;
     private final Bot bot;
+    private final Player player;
+
     private GameObject spellbookAltar;
 
-    public DoWeUseSpellbookAltar(Bot bot, TeleportLocations teleport){
-        this.teleport = teleport;
+    public DoWeUseSpellbookAltar(Bot bot, Player player){
         this.bot = bot;
+        this.player = player;
     }
 
     @Override
@@ -49,12 +50,12 @@ public class DoWeUseSpellbookAltar extends BranchTask {
         if(!Objects.equals(currentBook, requiredBook)){
             return new UseSpellbookAltar(bot);
         }else{
-            return new DoNothing();
+            return new HaveObstacles(bot, player);
         }
     }
 
     @Override
     public TreeTask failureTask() {
-        return new DoNothing();
+        return new HaveObstacles(bot, player);
     }
 }

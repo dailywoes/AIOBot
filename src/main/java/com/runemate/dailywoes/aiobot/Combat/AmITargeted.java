@@ -1,28 +1,18 @@
 package com.runemate.dailywoes.aiobot.Combat;
 
+import com.runemate.dailywoes.aiobot.Data.GameData.SlayerMonsterData;
 import com.runemate.dailywoes.aiobot.Data.Monster;
-import com.runemate.dailywoes.aiobot.Data.SlayerMonsters;
 import com.runemate.dailywoes.Bot;
-import com.runemate.dailywoes.aiobot.Data.Bosses;
 import com.runemate.dailywoes.aiobot.Utils.CombatUtils;
-import com.runemate.game.api.hybrid.entities.definitions.NpcDefinition;
 
-import com.runemate.game.api.hybrid.region.Npcs;
-import com.runemate.game.api.hybrid.region.Players;
 import com.runemate.game.api.script.framework.tree.BranchTask;
 import com.runemate.game.api.script.framework.tree.TreeTask;
 import com.runemate.game.api.hybrid.entities.Player;
-import com.runemate.game.api.hybrid.entities.Actor;
-import com.runemate.game.api.hybrid.local.Varbits;
-import com.runemate.game.api.hybrid.local.Varbit;
-import com.runemate.game.api.hybrid.entities.Npc;
 import lombok.extern.log4j.Log4j2;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import static com.runemate.dailywoes.aiobot.Utils.Utils.activateConsumablesListener;
 
 @Log4j2
 public class AmITargeted extends BranchTask {
@@ -45,9 +35,9 @@ public class AmITargeted extends BranchTask {
                 log.info("Monster does have line of sight");
                 boolean flag;
                 if (bot.getSlayerVariables().isBossTask()) {
-                    flag = Objects.equals(m.getMonster().getFullName(), Bosses.valueOf(bot.getSlayerVariables().getTask().getMonster()).getName());
+                    flag = Objects.equals(m.getMonster().getName(), bot.getSlayerVariables().getBoss().getName());
                 } else {
-                    flag = Objects.equals(m.getMonster().getFullName(), SlayerMonsters.valueOf(bot.getSlayerVariables().getTask().getMonster()).getFullName(bot.getSlayerVariables().getTask().getLocation()));
+                    flag = Objects.equals(m.getMonster().getName(), bot.getSlayerVariables().getMonster().getName());
                 }
                 if (flag) {
                     this.monster = m;

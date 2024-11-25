@@ -23,7 +23,7 @@ public class HandleNPC extends LeafTask {
     public HandleNPC(Bot bot) {
         this.bot = bot;
         npcAction = NPCsData.getNPC(bot.getPathingVariables().getObstacles().get(0)).getAction();
-        npcName = NPCsData.getNPC(bot.getPathingVariables().getObstacles().get(0)).getFullName();
+        npcName = NPCsData.getNPC(bot.getPathingVariables().getObstacles().get(0)).getName();
     }
 
     @Override

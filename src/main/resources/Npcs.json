@@ -1,222 +1,222 @@
 {
   "CAPTAIN_BARNABY": {
-    "fullName": "Captain Barnaby",
+    "name": "Captain Barnaby",
     "coordinates": "2680, 3275, 0",
     "action": "Brimhaven",
     "hasDialog": false
   },
   "BARGE_GUARD": {
-    "fullName": "Barge guard",
+    "name": "Barge guard",
     "coordinates": "3362, 3445, 0",
     "action": "Quick-Travel",
     "hasDialog": false
   },
   "DOOR_SUPPORT_WATERBIRTH": {
-    "fullName": "Door-support",
+    "name": "Door-support",
     "coordinates": "2543, 10143, 0",
     "action": "Destroy",
     "hasDialog": false
   },
   "JARVALD": {
-    "fullName": "Jarvald",
+    "name": "Jarvald",
     "coordinates": "2544, 3761, 0",
     "action": "Rellekka",
     "hasDialog": false
   },
   "TORFINN": {
-    "fullName": "Torfinn",
+    "name": "Torfinn",
     "coordinates": "2640, 3696, 0",
     "action": "Ungael",
     "hasDialog": false
   },
   "JARDRIC": {
-    "fullName": "Jardric",
+    "name": "Jardric",
     "coordinates": "3663, 3849, 0",
     "action": "Travel",
     "hasDialog": false
   },
   "VANNAKA": {
-    "fullName": "Vannaka",
+    "name": "Vannaka",
     "coordinates": "3145, 9914, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "KONAR_QUO_MATEN": {
-    "fullName": "Konar quo Maten",
+    "name": "Konar quo Maten",
     "coordinates": "1308, 3784, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "NIEVE": {
-    "fullName": "Nieve",
+    "name": "Nieve",
     "coordinates": "2433, 3423, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "STEVE": {
-    "fullName": "Steve",
+    "name": "Steve",
     "coordinates": "2433, 3423, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "DURADEL": {
-    "fullName": "Duradel",
+    "name": "Duradel",
     "coordinates": "2869, 3981, 1",
     "action": "Talk-to",
     "hasDialog": false
   },
   "KURADEL": {
-    "fullName": "Kuradel",
+    "name": "Kuradel",
     "coordinates": "2869, 3981, 1",
     "action": "Talk-to",
     "hasDialog": false
   },
   "BRAMBRICKLE": {
-    "fullName": "Brambrickle",
+    "name": "Brambrickle",
     "coordinates": "2785, 3862, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "LUMBRIDGE_GUIDE": {
-    "fullName": "Lumbridge Guide",
+    "name": "Lumbridge Guide",
     "coordinates": "3238, 3220, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "BOLKOY": {
-    "fullName": "Bolkoy",
+    "name": "Bolkoy",
     "coordinates": "2527, 3162, 1",
     "action": "Talk-to",
     "hasDialog": false
   },
   "GNOME_COACH": {
-    "fullName": "Gnome Coach",
+    "name": "Gnome Coach",
     "coordinates": "2396, 3481, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "PROSPECTOR_PERCY": {
-    "fullName": "Prospector Percy",
+    "name": "Prospector Percy",
     "coordinates": "3757, 5667, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "DAER_KRAND": {
-    "fullName": "Daer Krand",
+    "name": "Daer Krand",
     "coordinates": "3821, 9778, 2",
     "action": "Talk-to",
     "hasDialog": false
   },
   "DARK_MAGE": {
-    "fullName": "Dark Mage",
+    "name": "Dark Mage",
     "coordinates": "3107, 3558, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "DOOMSAYER": {
-    "fullName": "Doomsayer",
+    "name": "Doomsayer",
     "coordinates": "3232, 3223, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "STRANGE_OLD_MAN": {
-    "fullName": "Strange Old Man",
+    "name": "Strange Old Man",
     "coordinates": "3565, 3289, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "DRUNKEN_DWARF": {
-    "fullName": "Drunken Dwarf",
+    "name": "Drunken Dwarf",
     "coordinates": "2913, 10221, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "BROTHER_OMAD": {
-    "fullName": "Brother Omad",
+    "name": "Brother Omad",
     "coordinates": "2606, 3210, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "LAMMY_LANGLE": {
-    "fullName": "Lammy Langle",
+    "name": "Lammy Langle",
     "coordinates": "1693, 3540, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "CAPN_IZZY_NO_BEARD": {
-    "fullName": "Cap'n Izzy no Beard",
+    "name": "Cap'n Izzy no Beard",
     "coordinates": "2808, 3192, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "BROTHER_TRANQUILITY": {
-    "fullName": "Brother Tranquility",
+    "name": "Brother Tranquility",
     "coordinates": "3788, 2824, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "MARTIN_THWAIT": {
-    "fullName": "Martin Thwait",
+    "name": "Martin Thwait",
     "coordinates": "3048, 4975, 1",
     "action": "Talk-to",
     "hasDialog": false
   },
   "WISE_OLD_MAN": {
-    "fullName": "Wise Old Man",
+    "name": "Wise Old Man",
     "coordinates": "3088, 3255, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "EVIL_DAVE": {
-    "fullName": "Evil Dave",
+    "name": "Evil Dave",
     "coordinates": "3080, 9890, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "KING_AWOWOGEI": {
-    "fullName": "King Awowogei",
+    "name": "King Awowogei",
     "coordinates": "2802, 2765, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "FAIRY_QUEEN": {
-    "fullName": "",
+    "name": "",
     "coordinates": "FAIRY_QUEEN",
     "action": "Talk-to",
     "hasDialog": false
   },
   "FAIRY_GODFATHER": {
-    "fullName": "Fairy Godfather",
+    "name": "Fairy Godfather",
     "coordinates": "2446, 4428, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "ELUNED": {
-    "fullName": "Eluned",
+    "name": "Eluned",
     "coordinates": "3229, 6062, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "OTTO_GODBLESSED": {
-    "fullName": "Otto Godblessed",
+    "name": "Otto Godblessed",
     "coordinates": "2503, 3488, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "KING_PERCIVAL": {
-    "fullName": "King Percival",
+    "name": "King Percival",
     "coordinates": "2633, 4688, 1",
     "action": "Talk-to",
     "hasDialog": false
   },
   "WEIRD_OLD_MAN": {
-    "fullName": "Weird Old Man",
+    "name": "Weird Old Man",
     "coordinates": "3227, 3110, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "PIRATE_PETE": {
-    "fullName": "Pirate Pete",
+    "name": "Pirate Pete",
     "coordinates": "3680, 3536, 0",
     "action": "Talk-to",
     "hasDialog": true,
@@ -235,19 +235,19 @@
     ]
   },
   "GUNNJORN": {
-    "fullName": "Gunnjorn",
+    "name": "Gunnjorn",
     "coordinates": "2540, 3546, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "ARNOLD_LYDSPOR": {
-    "fullName": "Arnold Lydspor",
+    "name": "Arnold Lydspor",
     "coordinates": "2333, 3689, 0",
     "action": "Talk-to",
     "hasDialog": false
   },
   "TZHAAR_KET_RAK": {
-    "fullName": "TzHaar-Ket-Rak",
+    "name": "TzHaar-Ket-Rak",
     "coordinates": "2544, 5111, 0",
     "action": "Challenge",
     "hasDialog": true,

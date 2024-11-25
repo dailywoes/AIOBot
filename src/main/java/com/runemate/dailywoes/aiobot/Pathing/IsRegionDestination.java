@@ -27,7 +27,7 @@ public class IsRegionDestination extends BranchTask {
             //TODO ensure testing is fullproof
         } else if (bot.getPathingVariables().getDestinationType() == 1) {
             //Destination is instanced, check if we're within bounds of an object area
-            GameObject object = com.runemate.game.api.hybrid.region.GameObjects.newQuery().names(GameObjectsData.getGameObject(bot.getSlayerVariables().getTask().getDestination()).getFullName()).results().first();
+            GameObject object = com.runemate.game.api.hybrid.region.GameObjects.newQuery().names(GameObjectsData.getGameObject(bot.getSlayerVariables().getTask().getDestination()).getName()).results().first();
             if (object != null) {
                 Coordinate objectPos = object.getPosition();
                 if (objectPos != null) {

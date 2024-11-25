@@ -1,6 +1,6 @@
 {
   "WIND_STRIKE": {
-    "fullName": "Wind Strike",
+    "name": "Wind Strike",
     "book": "STANDARD",
     "skillReq": 1,
     "baseXp": 5.5,
@@ -14,7 +14,7 @@
     ]
   },
   "CONFUSE": {
-    "fullName": "Confuse",
+    "name": "Confuse",
     "book": "STANDARD",
     "skillReq": 3,
     "baseXp": 13,
@@ -30,7 +30,7 @@
     ]
   },
   "ENCHANT_CROSSBOW_BOLT": {
-    "fullName": "Enchant Crossbow Bolt",
+    "name": "Enchant Crossbow Bolt",
     "book": "STANDARD",
     "skillReq": 4,
     "baseXp": 9,
@@ -44,7 +44,7 @@
     ]
   },
   "WATER_STRIKE": {
-    "fullName": "Water Strike",
+    "name": "Water Strike",
     "book": "STANDARD",
     "skillReq": 5,
     "baseXp": 7.5,
@@ -60,7 +60,7 @@
     ]
   },
   "EARTH_STRIKE": {
-    "fullName": "Earth Strike",
+    "name": "Earth Strike",
     "book": "STANDARD",
     "skillReq": 9,
     "baseXp": 9.5,
@@ -76,7 +76,7 @@
     ]
   },
   "WEAKEN": {
-    "fullName": "Weaken",
+    "name": "Weaken",
     "book": "STANDARD",
     "skillReq": 11,
     "baseXp": 21,
@@ -92,7 +92,7 @@
     ]
   },
   "FIRE_STRIKE": {
-    "fullName": "Fire Strike",
+    "name": "Fire Strike",
     "book": "STANDARD",
     "skillReq": 13,
     "baseXp": 11.5,
@@ -108,7 +108,7 @@
     ]
   },
   "BONES_TO_BANANAS": {
-    "fullName": "Bones to Bananas",
+    "name": "Bones to Bananas",
     "book": "STANDARD",
     "skillReq": 15,
     "baseXp": 25,
@@ -124,7 +124,7 @@
     ]
   },
   "WIND_BOLT": {
-    "fullName": "Wind Bolt",
+    "name": "Wind Bolt",
     "book": "STANDARD",
     "skillReq": 17,
     "baseXp": 13.5,
@@ -138,7 +138,7 @@
     ]
   },
   "DRAYNOR_MANOR_TELEPORT": {
-    "fullName": "Draynor Manor Teleport",
+    "name": "Draynor Manor Teleport",
     "book": "ARCEUUS",
     "skillReq": 17,
     "baseXp": 16,
@@ -152,7 +152,7 @@
     ]
   },
   "CURSE": {
-    "fullName": "Curse",
+    "name": "Curse",
     "book": "STANDARD",
     "skillReq": 19,
     "baseXp": 29,
@@ -168,7 +168,7 @@
     ]
   },
   "BIND": {
-    "fullName": "Bind",
+    "name": "Bind",
     "book": "STANDARD",
     "skillReq": 20,
     "baseXp": 30,
@@ -184,7 +184,7 @@
     ]
   },
   "LOW_LEVEL_ALCHEMY": {
-    "fullName": "Low Level Alchemy",
+    "name": "Low Level Alchemy",
     "book": "STANDARD",
     "skillReq": 21,
     "baseXp": 31,
@@ -198,7 +198,7 @@
     ]
   },
   "WATER_BOLT": {
-    "fullName": "Water Bolt",
+    "name": "Water Bolt",
     "book": "STANDARD",
     "skillReq": 23,
     "baseXp": 16.5,
@@ -214,7 +214,7 @@
     ]
   },
   "BATTLEFRONT_TELEPORT": {
-    "fullName": "Battlefront Teleport",
+    "name": "Battlefront Teleport",
     "book": "ARCEUUS",
     "skillReq": 23,
     "baseXp": 19,
@@ -228,7 +228,7 @@
     ]
   },
   "VARROCK_TELEPORT": {
-    "fullName": "Varrock Teleport",
+    "name": "Varrock Teleport",
     "book": "STANDARD",
     "skillReq": 25,
     "baseXp": 35,
@@ -244,7 +244,7 @@
     ]
   },
   "MIND_ALTAR_TELEPORT": {
-    "fullName": "Mind Altar Teleport",
+    "name": "Mind Altar Teleport",
     "book": "ARCEUUS",
     "skillReq": 28,
     "baseXp": 22,
@@ -258,7 +258,7 @@
     ]
   },
   "EARTH_BOLT": {
-    "fullName": "Earth Bolt",
+    "name": "Earth Bolt",
     "book": "STANDARD",
     "skillReq": 29,
     "baseXp": 19.5,
@@ -274,7 +274,7 @@
     ]
   },
   "LUMBRIDGE_TELEPORT": {
-    "fullName": "Lumbridge Teleport",
+    "name": "Lumbridge Teleport",
     "book": "STANDARD",
     "skillReq": 31,
     "baseXp": 41,
@@ -290,7 +290,7 @@
     ]
   },
   "TELEKINETIC_GRAB": {
-    "fullName": "Telekinetic Grab",
+    "name": "Telekinetic Grab",
     "book": "STANDARD",
     "skillReq": 33,
     "baseXp": 43,
@@ -304,7 +304,7 @@
     ]
   },
   "RESPAWN_TELEPORT": {
-    "fullName": "Respawn Teleport",
+    "name": "Respawn Teleport",
     "book": "ARCEUUS",
     "skillReq": 34,
     "baseXp": 27,
@@ -318,7 +318,7 @@
     ]
   },
   "FIRE_BOLT": {
-    "fullName": "Fire Bolt",
+    "name": "Fire Bolt",
     "book": "STANDARD",
     "skillReq": 35,
     "baseXp": 22.5,
@@ -334,7 +334,7 @@
     ]
   },
   "FALADOR_TELEPORT": {
-    "fullName": "Falador Teleport",
+    "name": "Falador Teleport",
     "book": "STANDARD",
     "skillReq": 37,
     "baseXp": 47,
@@ -350,7 +350,7 @@
     ]
   },
   "CRUMBLE_UNDEAD": {
-    "fullName": "Crumble Undead",
+    "name": "Crumble Undead",
     "book": "STANDARD",
     "skillReq": 39,
     "baseXp": 24.5,
@@ -366,7 +366,7 @@
     ]
   },
   "TELEPORT_TO_HOUSE": {
-    "fullName": "Teleport to House",
+    "name": "Teleport to House",
     "book": "STANDARD",
     "skillReq": 40,
     "baseXp": 30,
@@ -382,7 +382,7 @@
     ]
   },
   "SALVE_GRAVEYARD_TELEPORT": {
-    "fullName": "Salve Graveyard Teleport",
+    "name": "Salve Graveyard Teleport",
     "book": "ARCEUUS",
     "skillReq": 40,
     "baseXp": 30,
@@ -396,7 +396,7 @@
     ]
   },
   "WIND_BLAST": {
-    "fullName": "Wind Blast",
+    "name": "Wind Blast",
     "book": "STANDARD",
     "skillReq": 41,
     "baseXp": 25.5,
@@ -410,7 +410,7 @@
     ]
   },
   "SUPERHEAT_ITEM": {
-    "fullName": "Superheat Item",
+    "name": "Superheat Item",
     "book": "STANDARD",
     "skillReq": 43,
     "baseXp": 53,
@@ -424,7 +424,7 @@
     ]
   },
   "CAMELOT_TELEPORT": {
-    "fullName": "Camelot Teleport",
+    "name": "Camelot Teleport",
     "book": "STANDARD",
     "skillReq": 45,
     "baseXp": 55.5,
@@ -438,7 +438,7 @@
     ]
   },
   "WATER_BLAST": {
-    "fullName": "Water Blast",
+    "name": "Water Blast",
     "book": "STANDARD",
     "skillReq": 47,
     "baseXp": 28.5,
@@ -454,7 +454,7 @@
     ]
   },
   "FENKENSTRAINS_CASTLE_TELEPORT": {
-    "fullName": "Frankenstein's Castle Teleport",
+    "name": "Frankenstein's Castle Teleport",
     "book": "ARCEUUS",
     "skillReq": 48,
     "baseXp": 50,
@@ -468,7 +468,7 @@
     ]
   },
   "KOUREND_CASTLE_TELEPORT": {
-    "fullName": "Teleport to Kourend",
+    "name": "Teleport to Kourend",
     "book": "STANDARD",
     "skillReq": 48,
     "baseXp": 58,
@@ -482,7 +482,7 @@
     ]
   },
   "LVL_3_ENCHANT": {
-    "fullName": "Lvl-3 Enchant",
+    "name": "Lvl-3 Enchant",
     "book": "STANDARD",
     "skillReq": 49,
     "baseXp": 59,
@@ -496,7 +496,7 @@
     ]
   },
   "IBAN_BLAST": {
-    "fullName": "Iban's Blast",
+    "name": "Iban's Blast",
     "book": "STANDARD",
     "skillReq": 50,
     "baseXp": 30,
@@ -510,7 +510,7 @@
     ]
   },
   "MAGIC_DART": {
-    "fullName": "Magic Dart",
+    "name": "Magic Dart",
     "book": "STANDARD",
     "skillReq": 50,
     "baseXp": 30,
@@ -524,7 +524,7 @@
     ]
   },
   "SMOKE_RUSH": {
-    "fullName": "Smoke Rush",
+    "name": "Smoke Rush",
     "book": "ANCIENT",
     "skillReq": 50,
     "baseXp": 30,
@@ -542,7 +542,7 @@
     ]
   },
   "SNARE": {
-    "fullName": "Snare",
+    "name": "Snare",
     "book": "STANDARD",
     "skillReq": 50,
     "baseXp": 60,
@@ -558,7 +558,7 @@
     ]
   },
   "ARDOUGNE_TELEPORT": {
-    "fullName": "Ardougne Teleport",
+    "name": "Ardougne Teleport",
     "book": "STANDARD",
     "skillReq": 51,
     "baseXp": 61,
@@ -574,7 +574,7 @@
     ]
   },
   "SHADOW_RUSH": {
-    "fullName": "Shadow Rush",
+    "name": "Shadow Rush",
     "book": "ANCIENT",
     "skillReq": 52,
     "baseXp": 32,
@@ -592,7 +592,7 @@
     ]
   },
   "EARTH_BLAST": {
-    "fullName": "Earth Blast",
+    "name": "Earth Blast",
     "book": "STANDARD",
     "skillReq": 53,
     "baseXp": 31.5,
@@ -608,7 +608,7 @@
     ]
   },
   "PADDEWWA_TELEPORT": {
-    "fullName": "Paddewwa Teleport",
+    "name": "Paddewwa Teleport",
     "book": "ANCIENT",
     "skillReq": 54,
     "baseXp": 64,
@@ -624,7 +624,7 @@
     ]
   },
   "HIGH_LEVEL_ALCHEMY": {
-    "fullName": "High Level Alchemy",
+    "name": "High Level Alchemy",
     "book": "STANDARD",
     "skillReq": 55,
     "baseXp": 65,
@@ -638,7 +638,7 @@
     ]
   },
   "BLOOD_RUSH": {
-    "fullName": "Blood Rush",
+    "name": "Blood Rush",
     "book": "ANCIENT",
     "skillReq": 56,
     "baseXp": 33,
@@ -656,7 +656,7 @@
     ]
   },
   "CHARGE_WATER_ORB": {
-    "fullName": "Charge Water Orb",
+    "name": "Charge Water Orb",
     "book": "STANDARD",
     "skillReq": 56,
     "baseXp": 56,
@@ -670,7 +670,7 @@
     ]
   },
   "LVL_4_ENCHANT": {
-    "fullName": "Lvl-4 Enchant",
+    "name": "Lvl-4 Enchant",
     "book": "STANDARD",
     "skillReq": 57,
     "baseXp": 67,
@@ -684,7 +684,7 @@
     ]
   },
   "ICE_RUSH": {
-    "fullName": "Ice Rush",
+    "name": "Ice Rush",
     "book": "ANCIENT",
     "skillReq": 58,
     "baseXp": 34,
@@ -702,7 +702,7 @@
     ]
   },
   "WATCHTOWER_TELEPORT": {
-    "fullName": "Watchtower Teleport",
+    "name": "Watchtower Teleport",
     "book": "STANDARD",
     "skillReq": 58,
     "baseXp": 68,
@@ -718,7 +718,7 @@
     ]
   },
   "FIRE_BLAST": {
-    "fullName": "Fire Blast",
+    "name": "Fire Blast",
     "book": "STANDARD",
     "skillReq": 59,
     "baseXp": 34.5,
@@ -734,7 +734,7 @@
     ]
   },
   "BONES_TO_PEACHES": {
-    "fullName": "Bones to Peaches",
+    "name": "Bones to Peaches",
     "book": "STANDARD",
     "skillReq": 60,
     "baseXp": 65,
@@ -750,7 +750,7 @@
     ]
   },
   "CHARGE_EARTH_ORB": {
-    "fullName": "Charge Earth Orb",
+    "name": "Charge Earth Orb",
     "book": "STANDARD",
     "skillReq": 60,
     "baseXp": 70,
@@ -764,7 +764,7 @@
     ]
   },
   "SARADOMIN_STRIKE": {
-    "fullName": "Saradomin Strike",
+    "name": "Saradomin Strike",
     "book": "STANDARD",
     "skillReq": 60,
     "baseXp": 35,
@@ -780,7 +780,7 @@
     ]
   },
   "FLAMES_OF_ZAMORAK": {
-    "fullName": "Flames of Zamorak",
+    "name": "Flames of Zamorak",
     "book": "STANDARD",
     "skillReq": 60,
     "baseXp": 35,
@@ -796,7 +796,7 @@
     ]
   },
   "CLAWS_OF_GUTHIX": {
-    "fullName": "Claws of Guthix",
+    "name": "Claws of Guthix",
     "book": "STANDARD",
     "skillReq": 60,
     "baseXp": 35,
@@ -812,7 +812,7 @@
     ]
   },
   "SENNTISTEN_TELEPORT": {
-    "fullName": "Senntisten Teleport",
+    "name": "Senntisten Teleport",
     "book": "ANCIENT",
     "skillReq": 60,
     "baseXp": 70,
@@ -828,7 +828,7 @@
     ]
   },
   "TROLLHEIM_TELEPORT": {
-    "fullName": "Trollheim Teleport",
+    "name": "Trollheim Teleport",
     "book": "STANDARD",
     "skillReq": 61,
     "baseXp": 68,
@@ -844,7 +844,7 @@
     ]
   },
   "WEST_ARDOUGNE_TELEPORT": {
-    "fullName": "West Ardougne Teleport",
+    "name": "West Ardougne Teleport",
     "book": "ARCEUUS",
     "skillReq": 61,
     "baseXp": 68,
@@ -860,7 +860,7 @@
     ]
   },
   "SMOKE_BURST": {
-    "fullName": "Smoke Burst",
+    "name": "Smoke Burst",
     "book": "ANCIENT",
     "skillReq": 62,
     "baseXp": 36,
@@ -878,7 +878,7 @@
     ]
   },
   "WIND_WAVE": {
-    "fullName": "Wind Wave",
+    "name": "Wind Wave",
     "book": "STANDARD",
     "skillReq": 62,
     "baseXp": 36,
@@ -892,7 +892,7 @@
     ]
   },
   "CHARGE_FIRE_ORB": {
-    "fullName": "Charge Fire Orb",
+    "name": "Charge Fire Orb",
     "book": "STANDARD",
     "skillReq": 63,
     "baseXp": 73,
@@ -906,7 +906,7 @@
     ]
   },
   "SHADOW_BURST": {
-    "fullName": "Shadow Burst",
+    "name": "Shadow Burst",
     "book": "ANCIENT",
     "skillReq": 64,
     "baseXp": 37,
@@ -924,7 +924,7 @@
     ]
   },
   "BAKE_PIE": {
-    "fullName": "Bake Pie",
+    "name": "Bake Pie",
     "book": "LUNAR",
     "skillReq": 65,
     "baseXp": 60,
@@ -940,7 +940,7 @@
     ]
   },
   "GEOMANCY": {
-    "fullName": "Geomancy",
+    "name": "Geomancy",
     "book": "LUNAR",
     "skillReq": 65,
     "baseXp": 60,
@@ -956,7 +956,7 @@
     ]
   },
   "WATER_WAVE": {
-    "fullName": "Water Wave",
+    "name": "Water Wave",
     "book": "STANDARD",
     "skillReq": 65,
     "baseXp": 37.5,
@@ -972,7 +972,7 @@
     ]
   },
   "HARMONY_ISLAND_TELEPORT": {
-    "fullName": "Harmony Island Teleport",
+    "name": "Harmony Island Teleport",
     "book": "ARCEUUS",
     "skillReq": 65,
     "baseXp": 75,
@@ -988,7 +988,7 @@
     ]
   },
   "CHARGE_AIR_ORB": {
-    "fullName": "Charge Air Orb",
+    "name": "Charge Air Orb",
     "book": "STANDARD",
     "skillReq": 66,
     "baseXp": 76,
@@ -1002,7 +1002,7 @@
     ]
   },
   "CURE_PLANT": {
-    "fullName": "Cure Plant",
+    "name": "Cure Plant",
     "book": "LUNAR",
     "skillReq": 66,
     "baseXp": 60,
@@ -1018,7 +1018,7 @@
     ]
   },
   "KHARYRLL_TELEPORT": {
-    "fullName": "Kharyrll Teleport",
+    "name": "Kharyrll Teleport",
     "book": "ANCIENT",
     "skillReq": 66,
     "baseXp": 76,
@@ -1034,7 +1034,7 @@
     ]
   },
   "VULNERABILITY": {
-    "fullName": "Vulnerability",
+    "name": "Vulnerability",
     "book": "STANDARD",
     "skillReq": 66,
     "baseXp": 76,
@@ -1050,7 +1050,7 @@
     ]
   },
   "MONSTER_EXAMINE": {
-    "fullName": "Monster Examine",
+    "name": "Monster Examine",
     "book": "LUNAR",
     "skillReq": 66,
     "baseXp": 61,
@@ -1066,7 +1066,7 @@
     ]
   },
   "NPC_CONTACT": {
-    "fullName": "NPC Contact",
+    "name": "NPC Contact",
     "book": "LUNAR",
     "skillReq": 67,
     "baseXp": 63,
@@ -1082,7 +1082,7 @@
     ]
   },
   "BLOOD_BURST": {
-    "fullName": "Blood Burst",
+    "name": "Blood Burst",
     "book": "ANCIENT",
     "skillReq": 68,
     "baseXp": 39,
@@ -1100,7 +1100,7 @@
     ]
   },
   "CURE_OTHER": {
-    "fullName": "Cure Other",
+    "name": "Cure Other",
     "book": "LUNAR",
     "skillReq": 68,
     "baseXp": 65,
@@ -1116,7 +1116,7 @@
     ]
   },
   "HUMIDIFY": {
-    "fullName": "Humidify",
+    "name": "Humidify",
     "book": "LUNAR",
     "skillReq": 68,
     "baseXp": 65,
@@ -1132,7 +1132,7 @@
     ]
   },
   "MOONCLAN_TELEPORT": {
-    "fullName": "Moonclan Teleport",
+    "name": "Moonclan Teleport",
     "book": "LUNAR",
     "skillReq": 69,
     "baseXp": 66,
@@ -1148,7 +1148,7 @@
     ]
   },
   "EARTH_WAVE": {
-    "fullName": "Earth Wave",
+    "name": "Earth Wave",
     "book": "STANDARD",
     "skillReq": 70,
     "baseXp": 40,
@@ -1164,7 +1164,7 @@
     ]
   },
   "ICE_BURST": {
-    "fullName": "Ice Burst",
+    "name": "Ice Burst",
     "book": "ANCIENT",
     "skillReq": 70,
     "baseXp": 40,
@@ -1182,7 +1182,7 @@
     ]
   },
   "TELE_GROUP_MOONCLAN": {
-    "fullName": "Tele Group Moonclan",
+    "name": "Tele Group Moonclan",
     "book": "LUNAR",
     "skillReq": 70,
     "baseXp": 67,
@@ -1198,7 +1198,7 @@
     ]
   },
   "CURE_ME": {
-    "fullName": "Cure Me",
+    "name": "Cure Me",
     "book": "LUNAR",
     "skillReq": 71,
     "baseXp": 69,
@@ -1214,7 +1214,7 @@
     ]
   },
   "HUNTER_KIT": {
-    "fullName": "Hunter Kit",
+    "name": "Hunter Kit",
     "book": "LUNAR",
     "skillReq": 71,
     "baseXp": 70,
@@ -1228,7 +1228,7 @@
     ]
   },
   "CEMETERY_TELEPORT": {
-    "fullName": "Cemetery Teleport",
+    "name": "Cemetery Teleport",
     "book": "ARCEUUS",
     "skillReq": 71,
     "baseXp": 82,
@@ -1244,7 +1244,7 @@
     ]
   },
   "OURANIA_TELEPORT": {
-    "fullName": "Ourania Teleport",
+    "name": "Ourania Teleport",
     "book": "LUNAR",
     "skillReq": 71,
     "baseXp": 69,
@@ -1260,7 +1260,7 @@
     ]
   },
   "LASSAR_TELEPORT": {
-    "fullName": "Lassar Teleport",
+    "name": "Lassar Teleport",
     "book": "ANCIENT",
     "skillReq": 72,
     "baseXp": 82,
@@ -1274,7 +1274,7 @@
     ]
   },
   "WATERBIRTH_TELEPORT": {
-    "fullName": "Waterbirth Teleport",
+    "name": "Waterbirth Teleport",
     "book": "LUNAR",
     "skillReq": 72,
     "baseXp": 71,
@@ -1290,7 +1290,7 @@
     ]
   },
   "ENFEEBLE": {
-    "fullName": "Enfeeble",
+    "name": "Enfeeble",
     "book": "STANDARD",
     "skillReq": 73,
     "baseXp": 83,
@@ -1306,7 +1306,7 @@
     ]
   },
   "TELE_GROUP_WATERBIRTH": {
-    "fullName": "Tele Group Waterbirth",
+    "name": "Tele Group Waterbirth",
     "book": "LUNAR",
     "skillReq": 73,
     "baseXp": 72,
@@ -1322,7 +1322,7 @@
     ]
   },
   "CURE_GROUP": {
-    "fullName": "Cure Group",
+    "name": "Cure Group",
     "book": "LUNAR",
     "skillReq": 74,
     "baseXp": 74,
@@ -1338,7 +1338,7 @@
     ]
   },
   "SMOKE_BLITZ": {
-    "fullName": "Smoke Blitz",
+    "name": "Smoke Blitz",
     "book": "ANCIENT",
     "skillReq": 74,
     "baseXp": 42,
@@ -1356,7 +1356,7 @@
     ]
   },
   "TELEOTHER_LUMBRIDGE": {
-    "fullName": "Teleother Lumbridge",
+    "name": "Teleother Lumbridge",
     "book": "STANDARD",
     "skillReq": 74,
     "baseXp": 84,
@@ -1372,7 +1372,7 @@
     ]
   },
   "BARBARIAN_TELEPORT": {
-    "fullName": "Barbarian Teleport",
+    "name": "Barbarian Teleport",
     "book": "LUNAR",
     "skillReq": 75,
     "baseXp": 76,
@@ -1388,7 +1388,7 @@
     ]
   },
   "FIRE_WAVE": {
-    "fullName": "Fire Wave",
+    "name": "Fire Wave",
     "book": "STANDARD",
     "skillReq": 75,
     "baseXp": 42.5,
@@ -1404,7 +1404,7 @@
     ]
   },
   "STAT_SPY": {
-    "fullName": "Stat Spy",
+    "name": "Stat Spy",
     "book": "LUNAR",
     "skillReq": 75,
     "baseXp": 76,
@@ -1420,7 +1420,7 @@
     ]
   },
   "SPIN_FLAX": {
-    "fullName": "Spin Flax",
+    "name": "Spin Flax",
     "book": "LUNAR",
     "skillReq": 76,
     "baseXp": 75,
@@ -1436,7 +1436,7 @@
     ]
   },
   "TELE_GROUP_BARBARIAN": {
-    "fullName": "Tele Group Barbarian",
+    "name": "Tele Group Barbarian",
     "book": "LUNAR",
     "skillReq": 76,
     "baseXp": 77,
@@ -1452,7 +1452,7 @@
     ]
   },
   "SHADOW_BLITZ": {
-    "fullName": "Shadow Blitz",
+    "name": "Shadow Blitz",
     "book": "ANCIENT",
     "skillReq": 76,
     "baseXp": 43,
@@ -1470,7 +1470,7 @@
     ]
   },
   "SUPERGLASS_MAKE": {
-    "fullName": "Superglass Make",
+    "name": "Superglass Make",
     "book": "LUNAR",
     "skillReq": 77,
     "baseXp": 78,
@@ -1486,7 +1486,7 @@
     ]
   },
   "DAREEYAK_TELEPORT": {
-    "fullName": "Dareeyak Teleport",
+    "name": "Dareeyak Teleport",
     "book": "ANCIENT",
     "skillReq": 78,
     "baseXp": 88,
@@ -1502,7 +1502,7 @@
     ]
   },
   "KHAZARD_TELEPORT": {
-    "fullName": "Khazard Teleport",
+    "name": "Khazard Teleport",
     "book": "LUNAR",
     "skillReq": 78,
     "baseXp": 80,
@@ -1518,7 +1518,7 @@
     ]
   },
   "TAN_LEATHER": {
-    "fullName": "Tan Leather",
+    "name": "Tan Leather",
     "book": "LUNAR",
     "skillReq": 78,
     "baseXp": 81,
@@ -1534,7 +1534,7 @@
     ]
   },
   "RESURRECT_CROPS": {
-    "fullName": "Resurrect Crops",
+    "name": "Resurrect Crops",
     "book": "ARCEUUS",
     "skillReq": 78,
     "baseXp": 90,
@@ -1552,7 +1552,7 @@
     ]
   },
   "ENTANGLE": {
-    "fullName": "Entangle",
+    "name": "Entangle",
     "book": "STANDARD",
     "skillReq": 79,
     "baseXp": 89,
@@ -1568,7 +1568,7 @@
     ]
   },
   "TELE_GROUP_KHAZARD": {
-    "fullName": "Tele Group Khazard",
+    "name": "Tele Group Khazard",
     "book": "LUNAR",
     "skillReq": 79,
     "baseXp": 81,
@@ -1584,7 +1584,7 @@
     ]
   },
   "DREAM": {
-    "fullName": "Dream",
+    "name": "Dream",
     "book": "LUNAR",
     "skillReq": 79,
     "baseXp": 82,
@@ -1600,7 +1600,7 @@
     ]
   },
   "BLOOD_BLITZ": {
-    "fullName": "Blood Blitz",
+    "name": "Blood Blitz",
     "book": "ANCIENT",
     "skillReq": 80,
     "baseXp": 45,
@@ -1614,7 +1614,7 @@
     ]
   },
   "STUN": {
-    "fullName": "Stun",
+    "name": "Stun",
     "book": "STANDARD",
     "skillReq": 80,
     "baseXp": 90,
@@ -1630,7 +1630,7 @@
     ]
   },
   "STRING_JEWELRY": {
-    "fullName": "String Jewelry",
+    "name": "String Jewelry",
     "book": "LUNAR",
     "skillReq": 80,
     "baseXp": 83,
@@ -1646,7 +1646,7 @@
     ]
   },
   "CHARGE": {
-    "fullName": "Charge",
+    "name": "Charge",
     "book": "STANDARD",
     "skillReq": 80,
     "baseXp": 180,
@@ -1662,7 +1662,7 @@
     ]
   },
   "STAT_RESTORE_POT_SHARE": {
-    "fullName": "Stat Restore Pot Share",
+    "name": "Stat Restore Pot Share",
     "book": "LUNAR",
     "skillReq": 81,
     "baseXp": 84,
@@ -1678,7 +1678,7 @@
     ]
   },
   "WIND_SURGE": {
-    "fullName": "Wind Surge",
+    "name": "Wind Surge",
     "book": "STANDARD",
     "skillReq": 81,
     "baseXp": 44.5,
@@ -1692,7 +1692,7 @@
     ]
   },
   "ICE_BLITZ": {
-    "fullName": "Ice Blitz",
+    "name": "Ice Blitz",
     "book": "ANCIENT",
     "skillReq": 82,
     "baseXp": 46,
@@ -1708,7 +1708,7 @@
     ]
   },
   "MAGIC_IMBUE": {
-    "fullName": "Magic Imbue",
+    "name": "Magic Imbue",
     "book": "LUNAR",
     "skillReq": 82,
     "baseXp": 86,
@@ -1724,7 +1724,7 @@
     ]
   },
   "TELEOTHER_FALADOR": {
-    "fullName": "Teleother Falador",
+    "name": "Teleother Falador",
     "book": "STANDARD",
     "skillReq": 82,
     "baseXp": 92,
@@ -1740,7 +1740,7 @@
     ]
   },
   "FERTILE_SOIL": {
-    "fullName": "Fertile Soil",
+    "name": "Fertile Soil",
     "book": "LUNAR",
     "skillReq": 83,
     "baseXp": 87,
@@ -1756,7 +1756,7 @@
     ]
   },
   "BARROWS_TELEPORT": {
-    "fullName": "Barrows Teleport",
+    "name": "Barrows Teleport",
     "book": "ARCEUUS",
     "skillReq": 83,
     "baseXp": 90,
@@ -1772,7 +1772,7 @@
     ]
   },
   "BOOST_POTION_SHARE": {
-    "fullName": "Boost Potion Share",
+    "name": "Boost Potion Share",
     "book": "LUNAR",
     "skillReq": 84,
     "baseXp": 88,
@@ -1788,7 +1788,7 @@
     ]
   },
   "CARRALLANGAR_TELEPORT": {
-    "fullName": "Carrallangar Teleport",
+    "name": "Carrallangar Teleport",
     "book": "ANCIENT",
     "skillReq": 84,
     "baseXp": 82,
@@ -1802,7 +1802,7 @@
     ]
   },
   "TELE_BLOCK": {
-    "fullName": "Tele Block",
+    "name": "Tele Block",
     "book": "STANDARD",
     "skillReq": 85,
     "baseXp": 80,
@@ -1818,7 +1818,7 @@
     ]
   },
   "WATER_SURGE": {
-    "fullName": "Water Surge",
+    "name": "Water Surge",
     "book": "STANDARD",
     "skillReq": 85,
     "baseXp": 46.5,
@@ -1834,7 +1834,7 @@
     ]
   },
   "FISHING_GUILD_TELEPORT": {
-    "fullName": "Fishing Guild Teleport",
+    "name": "Fishing Guild Teleport",
     "book": "LUNAR",
     "skillReq": 85,
     "baseXp": 89,
@@ -1850,7 +1850,7 @@
     ]
   },
   "SMOKE_BARRAGE": {
-    "fullName": "Smoke Barrage",
+    "name": "Smoke Barrage",
     "book": "ANCIENT",
     "skillReq": 86,
     "baseXp": 48,
@@ -1868,7 +1868,7 @@
     ]
   },
   "TELE_GROUP_FISHING_GUILD": {
-    "fullName": "Tele Group Fishing Guild",
+    "name": "Tele Group Fishing Guild",
     "book": "LUNAR",
     "skillReq": 86,
     "baseXp": 90,
@@ -1884,7 +1884,7 @@
     ]
   },
   "PLANK_MAKE": {
-    "fullName": "Plank Make",
+    "name": "Plank Make",
     "book": "LUNAR",
     "skillReq": 86,
     "baseXp": 90,
@@ -1900,7 +1900,7 @@
     ]
   },
   "CATHERBY_TELEPORT": {
-    "fullName": "Catherby Teleport",
+    "name": "Catherby Teleport",
     "book": "LUNAR",
     "skillReq": 87,
     "baseXp": 92,
@@ -1916,7 +1916,7 @@
     ]
   },
   "SHADOW_BARRAGE": {
-    "fullName": "Shadow Barrage",
+    "name": "Shadow Barrage",
     "book": "ANCIENT",
     "skillReq": 88,
     "baseXp": 48,
@@ -1934,7 +1934,7 @@
     ]
   },
   "TELE_GROUP_CATHERBY": {
-    "fullName": "Tele Group Catherby",
+    "name": "Tele Group Catherby",
     "book": "LUNAR",
     "skillReq": 88,
     "baseXp": 93,
@@ -1950,7 +1950,7 @@
     ]
   },
   "ICE_PLATEAU_TELEPORT": {
-    "fullName": "Ice Plateau Teleport",
+    "name": "Ice Plateau Teleport",
     "book": "LUNAR",
     "skillReq": 89,
     "baseXp": 96,
@@ -1966,7 +1966,7 @@
     ]
   },
   "RECHARGE_DRAGONSTONE": {
-    "fullName": "Recharge Dragonstone",
+    "name": "Recharge Dragonstone",
     "book": "LUNAR",
     "skillReq": 89,
     "baseXp": 97.5,
@@ -1982,7 +1982,7 @@
     ]
   },
   "ANNAKARL_TELEPORT": {
-    "fullName": "Annakarl Teleport",
+    "name": "Annakarl Teleport",
     "book": "ANCIENT",
     "skillReq": 90,
     "baseXp": 100,
@@ -1996,7 +1996,7 @@
     ]
   },
   "TELEOTHER_CAMELOT": {
-    "fullName": "Teleother Camelot",
+    "name": "Teleother Camelot",
     "book": "STANDARD",
     "skillReq": 90,
     "baseXp": 100,
@@ -2010,7 +2010,7 @@
     ]
   },
   "TELE_GROUP_ICE_PLATEAU": {
-    "fullName": "Tele Group Ice Plateau",
+    "name": "Tele Group Ice Plateau",
     "book": "LUNAR",
     "skillReq": 90,
     "baseXp": 99,
@@ -2026,7 +2026,7 @@
     ]
   },
   "EARTH_SURGE": {
-    "fullName": "Earth Surge",
+    "name": "Earth Surge",
     "book": "STANDARD",
     "skillReq": 90,
     "baseXp": 48.5,
@@ -2042,7 +2042,7 @@
     ]
   },
   "APE_ATOLL_TELEPORT": {
-    "fullName": "Ape Atoll Teleport",
+    "name": "Ape Atoll Teleport",
     "book": "ARCEUUS",
     "skillReq": 90,
     "baseXp": 100,
@@ -2058,7 +2058,7 @@
     ]
   },
   "ENERGY_TRANSFER": {
-    "fullName": "Energy Transfer",
+    "name": "Energy Transfer",
     "book": "LUNAR",
     "skillReq": 91,
     "baseXp": 100,
@@ -2074,7 +2074,7 @@
     ]
   },
   "BLOOD_BARRAGE": {
-    "fullName": "Blood Barrage",
+    "name": "Blood Barrage",
     "book": "ANCIENT",
     "skillReq": 92,
     "baseXp": 51,
@@ -2090,7 +2090,7 @@
     ]
   },
   "HEAL_OTHER": {
-    "fullName": "Heal Other",
+    "name": "Heal Other",
     "book": "LUNAR",
     "skillReq": 92,
     "baseXp": 101,
@@ -2106,7 +2106,7 @@
     ]
   },
   "VENGEANCE_OTHER": {
-    "fullName": "Vengeance Other",
+    "name": "Vengeance Other",
     "book": "LUNAR",
     "skillReq": 93,
     "baseXp": 108,
@@ -2122,7 +2122,7 @@
     ]
   },
   "ICE_BARRAGE": {
-    "fullName": "Ice Barrage",
+    "name": "Ice Barrage",
     "book": "ANCIENT",
     "skillReq": 94,
     "baseXp": 52,
@@ -2138,7 +2138,7 @@
     ]
   },
   "VENGEANCE": {
-    "fullName": "Vengeance",
+    "name": "Vengeance",
     "book": "LUNAR",
     "skillReq": 94,
     "baseXp": 112,
@@ -2154,7 +2154,7 @@
     ]
   },
   "HEAL_GROUP": {
-    "fullName": "Heal Group",
+    "name": "Heal Group",
     "book": "LUNAR",
     "skillReq": 95,
     "baseXp": 124,
@@ -2170,7 +2170,7 @@
     ]
   },
   "FIRE_SURGE": {
-    "fullName": "Fire Surge",
+    "name": "Fire Surge",
     "book": "STANDARD",
     "skillReq": 95,
     "baseXp": 50.5,
@@ -2186,7 +2186,7 @@
     ]
   },
   "GHORROCK_TELEPORT": {
-    "fullName": "Ghorrock Teleport",
+    "name": "Ghorrock Teleport",
     "book": "ANCIENT",
     "skillReq": 96,
     "baseXp": 106,
@@ -2200,7 +2200,7 @@
     ]
   },
   "SPELLBOOK_SWAP": {
-    "fullName": "Spellbook Swap",
+    "name": "Spellbook Swap",
     "book": "LUNAR",
     "skillReq": 96,
     "baseXp": 130,

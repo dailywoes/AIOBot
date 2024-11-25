@@ -32,7 +32,7 @@ public class SkipSlayerTask extends LeafTask {
     public void execute() {
         Player player = Players.getLocal();
         //TODO
-        String npcName = NPCsData.getNPC(bot.getConfig().SLAYER_MASTER).getFullName();
+        String npcName = NPCsData.getNPC(bot.getConfig().SLAYER_MASTER).getName();
         Npc npc = Npcs.newQuery().names(Pattern.compile(npcName)).results().first();
         if (player != null && npc != null) {
             if (npc.isVisible()) {

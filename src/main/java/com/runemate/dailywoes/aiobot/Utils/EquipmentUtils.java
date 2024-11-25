@@ -1,10 +1,8 @@
 package com.runemate.dailywoes.aiobot.Utils;
 
-import com.runemate.dailywoes.aiobot.BotStates.SlayerStates.SlayerStates;
 import com.runemate.dailywoes.aiobot.Data.GameData.ItemsData;
 import com.runemate.dailywoes.Bot;
-import com.runemate.game.api.client.ClientUI;
-import com.runemate.game.api.hybrid.Environment;
+import com.runemate.dailywoes.aiobot.Data.SettingsData.AttackStyles.AttackStyles;
 import com.runemate.game.api.hybrid.entities.definitions.ItemDefinition;
 import com.runemate.game.api.hybrid.input.direct.DirectInput;
 import com.runemate.game.api.hybrid.input.direct.MenuAction;
@@ -18,7 +16,6 @@ import lombok.extern.log4j.Log4j2;
 import java.util.*;
 import java.util.stream.Stream;
 
-import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.getEquipmentByStyle;
 import static com.runemate.dailywoes.aiobot.Utils.SlayerUtils.bankTask;
 import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
 
@@ -26,16 +23,16 @@ import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
 public class EquipmentUtils {
 
     public static void equipFairyRingStaff(Bot bot) {
-        if (Equipment.contains(ItemsData.getItem("DRAMEN_STAFF").getFullName()) ||
-                Equipment.contains(ItemsData.getItem("LUNAR_STAFF").getFullName())) {
+        if (Equipment.contains(ItemsData.getItem("DRAMEN_STAFF").getName()) ||
+                Equipment.contains(ItemsData.getItem("LUNAR_STAFF").getName())) {
             return;
         }
 
-        String staffToEquip = Inventory.contains(ItemsData.getItem("DRAMEN_STAFF").getFullName())
+        String staffToEquip = Inventory.contains(ItemsData.getItem("DRAMEN_STAFF").getName())
                 ? "DRAMEN_STAFF"
                 : "LUNAR_STAFF";
 
-        equipItem(bot, ItemsData.getItem(staffToEquip).getFullName(), true);
+        equipItem(bot, ItemsData.getItem(staffToEquip).getName(), true);
         Utils.delay(600, 600);
     }
 
@@ -66,7 +63,7 @@ public class EquipmentUtils {
             return !hasAnyVariantEquipped(item);
         }
 
-        return !Equipment.contains(item.getFullName());
+        return !Equipment.contains(item.getName());
     }
 
     public static boolean equipItemOrVariant(Bot bot, String itemName) {
@@ -78,7 +75,7 @@ public class EquipmentUtils {
             return equipFirstAvailableVariant(bot, item);
         }
 
-        return equipItem(bot, item.getFullName(), true);
+        return equipItem(bot, item.getName(), true);
     }
 
 
@@ -153,7 +150,7 @@ public class EquipmentUtils {
             try {
                 if (isItemIllegal(itemName)) return false;
             } catch (IllegalArgumentException e) {
-                handleIllegalItem(bot, e);
+                logItemException(bot, e);
                 return false;
             }
         }
@@ -171,17 +168,6 @@ public class EquipmentUtils {
 
     private static String getAnyVariantInInventory(ItemsData.Item item) {
         return Stream.of(item.getVariantNames()).filter(Inventory::contains).findFirst().orElse(null);
-    }
-
-    private static void handleIllegalItem(Bot bot, IllegalArgumentException e) {
-        String[] invalidItemTrace = String.valueOf(e).split("\\.");
-        String invalidItem = invalidItemTrace[invalidItemTrace.length - 1];
-        String errorMessage = "Illegal item not supported: " + invalidItem + ", try using something different.";
-
-        log.info(errorMessage);
-        ClientUI.showAlert(ClientUI.AlertLevel.WARN, "Error: " + errorMessage);
-        bot.getSlayerVariables().setState(SlayerStates.SLAYING_SETUP);
-        Objects.requireNonNull(Environment.getBot()).pause();
     }
 
     public static boolean checkIfWeHaveEquipment(Bot bot, ArrayList<String> equipment) {
@@ -253,7 +239,7 @@ public class EquipmentUtils {
         }
 
         if (itemDef.isTwoHanded() && Inventory.isFull()) {
-            String foodName = ItemsData.getItem(bot.getBankVariables().getHealing()).getFullName();
+            String foodName = ItemsData.getItem(bot.getBankVariables().getHealing()).getName();
             dropFood(bot, foodName, foodName);
         }
     }
@@ -328,11 +314,11 @@ public class EquipmentUtils {
 
         if (Arrays.asList(equipment).contains(replacementItem)) return;
         try {
-            ItemDefinition replacementItemDef = ItemDefinition.get(getItemID(ItemsData.getItem(replacementItem).getFullName()));
+            ItemDefinition replacementItemDef = ItemDefinition.get(getItemID(ItemsData.getItem(replacementItem).getName()));
             if (replacementItemDef == null) return;
 
             for (String equipmentItem : equipment) {
-                ItemDefinition equipmentItemDef = ItemDefinition.get(getItemID(ItemsData.getItem(equipmentItem).getFullName()));
+                ItemDefinition equipmentItemDef = ItemDefinition.get(getItemID(ItemsData.getItem(equipmentItem).getName()));
                 if (equipmentItemDef == null) return;
 
                 if (replacementItemDef.getEquipmentSlot() == equipmentItemDef.getEquipmentSlot()) {
@@ -390,5 +376,160 @@ public class EquipmentUtils {
         if (level >= 6  && Inventory.contains("Steel pickaxe")) return true;
         if (level >= 1  && Inventory.contains("Iron pickaxe")) return true;
         return level >= 1 && Inventory.contains("Bronze pickaxe");
+    }
+
+    public static String[] getEquipmentByStyle(Bot bot) {
+        if (bot.getCombatVariables().getStyle() == null) {
+            bot.getCombatVariables().setStyle(AttackStyles.MELEE);
+        }
+
+        return switch (bot.getCombatVariables().getStyle()) {
+            case MELEE -> handleMeleeEquipment(bot);
+            case RANGE -> handleRangeEquipment(bot);
+            case MAGIC -> handleMagicEquipment(bot);
+            case KALPHITE -> handleKalphiteEquipment(bot);
+            case KALPHITE_QUEEN_P1 -> handleKalphiteQueenP1Equipment(bot);
+            case KALPHITE_QUEEN_P2 -> handleKalphiteQueenP2Equipment(bot);
+            case DRAGON -> handleDragonEquipment(bot);
+            case DAGANNOTH_SUPREME -> handleDagannothSupremeEquipment(bot);
+            case DAGANNOTH_PRIME -> handleDagannothPrimeEquipment(bot);
+            case DAGANNOTH_REX -> handleDagannothRexEquipment(bot);
+            case DUSK -> handleDuskEquipment(bot);
+            case DAWN -> handleDawnEquipment(bot);
+            case VORKATH -> handleVorkathEquipment(bot);
+            case KRAKEN -> handleKrakenEquipment(bot);
+            case CERBERUS -> handleCerberusEquipment(bot);
+            case THERMY -> handleThermyEquipment(bot);
+            case HYDRA -> handleHydraEquipment(bot);
+            case FIGHT_CAVES -> handleFightCavesEquipment(bot);
+            case INFERNO -> handleInfernoEquipment(bot);
+            case NIBBLER_FREEZE -> handleNibblerFreezeEquipment(bot);
+            case INFERNO_DEFENSIVE -> handleInfernoDefensiveEquipment(bot);
+            case INFERNO_HYBRID -> handleInfernoHybridEquipment(bot);
+            case TEKTON -> handleTektonEquipment(bot);
+        };
+    }
+
+    private static String[] handleMeleeEquipment(Bot bot) {
+        bot.getBankVariables().setMelee(true);
+        return bot.getConfig().MELEE_EQUIPMENT;
+    }
+
+    private static String[] handleRangeEquipment(Bot bot) {
+        bot.getBankVariables().setRange(true);
+        return bot.getConfig().RANGE_EQUIPMENT;
+    }
+
+    private static String[] handleMagicEquipment(Bot bot) {
+        bot.getBankVariables().setMagic(true);
+        return bot.getConfig().MAGIC_EQUIPMENT;
+    }
+
+    private static String[] handleKalphiteEquipment(Bot bot) {
+        bot.getBankVariables().setMelee(true);
+        return bot.getConfig().KALPHITE_EQUIPMENT;
+    }
+
+    private static String[] handleKalphiteQueenP1Equipment(Bot bot) {
+        bot.getBankVariables().setMelee(true);
+        return bot.getConfig().KALPHITE_QUEEN_P1_EQUIPMENT;
+    }
+
+    private static String[] handleKalphiteQueenP2Equipment(Bot bot) {
+        bot.getBankVariables().setRange(true);
+        return bot.getConfig().KALPHITE_QUEEN_P2_EQUIPMENT;
+    }
+
+    private static String[] handleDragonEquipment(Bot bot) {
+        if (bot.getConfig().DRAGON_STYLE.equals("MELEE")) {
+            bot.getBankVariables().setMelee(true);
+        } else {
+            bot.getBankVariables().setRange(true);
+        }
+        return bot.getConfig().DRAGON_EQUIPMENT;
+    }
+
+    private static String[] handleDagannothSupremeEquipment(Bot bot) {
+        bot.getBankVariables().setMelee(true);
+        return bot.getConfig().DAGANNOTH_SUPREME_EQUIPMENT;
+    }
+
+    private static String[] handleDagannothPrimeEquipment(Bot bot) {
+        bot.getBankVariables().setRange(true);
+        return bot.getConfig().DAGANNOTH_PRIME_EQUIPMENT;
+    }
+
+    private static String[] handleDagannothRexEquipment(Bot bot) {
+        bot.getBankVariables().setMagic(true);
+        return bot.getConfig().DAGANNOTH_REX_EQUIPMENT;
+    }
+
+    private static String[] handleDuskEquipment(Bot bot) {
+        bot.getBankVariables().setMelee(true);
+        return bot.getConfig().DUSK_EQUIPMENT;
+    }
+
+    private static String[] handleDawnEquipment(Bot bot) {
+        bot.getBankVariables().setRange(true);
+        return bot.getConfig().DAWN_EQUIPMENT;
+    }
+
+    private static String[] handleVorkathEquipment(Bot bot) {
+        if (bot.getConfig().DRAGON_STYLE.equals("MELEE")) {
+            bot.getBankVariables().setMelee(true);
+        } else {
+            bot.getBankVariables().setRange(true);
+        }
+        return bot.getConfig().VORKATH_EQUIPMENT;
+    }
+
+    private static String[] handleKrakenEquipment(Bot bot) {
+        bot.getBankVariables().setMagic(true);
+        return bot.getConfig().KRAKEN_EQUIPMENT;
+    }
+
+    private static String[] handleCerberusEquipment(Bot bot) {
+        bot.getBankVariables().setMelee(true);
+        return bot.getConfig().CERBERUS_EQUIPMENT;
+    }
+
+    private static String[] handleThermyEquipment(Bot bot) {
+        bot.getBankVariables().setMelee(true);
+        return bot.getConfig().THERMY_EQUIPMENT;
+    }
+
+    private static String[] handleHydraEquipment(Bot bot) {
+        bot.getBankVariables().setRange(true);
+        return bot.getConfig().HYDRA_EQUIPMENT;
+    }
+
+    private static String[] handleFightCavesEquipment(Bot bot) {
+        bot.getBankVariables().setRange(true);
+        return bot.getConfig().FIGHT_CAVES_EQUIPMENT;
+    }
+
+    private static String[] handleInfernoEquipment(Bot bot) {
+        bot.getBankVariables().setRange(true);
+        return bot.getConfig().INFERNO_EQUIPMENT;
+    }
+
+    private static String[] handleNibblerFreezeEquipment(Bot bot) {
+        bot.getBankVariables().setMagic(true);
+        return bot.getConfig().NIBBLER_FREEZE_EQUIPMENT;
+    }
+
+    private static String[] handleInfernoDefensiveEquipment(Bot bot) {
+        bot.getBankVariables().setMagic(true);
+        return bot.getConfig().INFERNO_DEFENSIVE_EQUIPMENT;
+    }
+
+    private static String[] handleInfernoHybridEquipment(Bot bot) {
+        bot.getBankVariables().setMagic(true);
+        return bot.getConfig().INFERNO_HYBRID_EQUIPMENT;
+    }
+
+    private static String[] handleTektonEquipment(Bot bot) {
+        bot.getBankVariables().setMelee(true);
+        return bot.getConfig().TEKTON_EQUIPMENT;
     }
 }
