@@ -355,7 +355,7 @@ public enum InfernoEvents {
             Area.Rectangular safe = new Area.Rectangular(bottomLeft, topRight);
 
             List<Monster> nibblers = new ArrayList<>(monsters.stream().filter((m) -> m.getMonster() != null && m.getId() == 7691 && safe.contains(m.getCurrentPos())).toList());
-            if(nibblers.size() > 0){
+            if(!nibblers.isEmpty()){
                 List<Coordinate> nibblerCoords = new ArrayList<>();
                 for(Monster n : nibblers){
                     nibblerCoords.add(n.getCurrentPos());
@@ -369,15 +369,15 @@ public enum InfernoEvents {
                 for(Coordinate c : nibblerCoords){
                     if(c.getY() == nPillar.getPosition().getY() - 6) continue;
                     int nibblerCount = 0;
-                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()-1, c.getY()-1, c.getPlane()))).count();
-                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()-1, c.getY(), c.getPlane()))).count();
-                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()-1, c.getY()+1, c.getPlane()))).count();
-                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX(), c.getY()-1, c.getPlane()))).count();
-                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX(), c.getY(), c.getPlane()))).count();
-                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX(), c.getY()+1, c.getPlane()))).count();
-                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()+1, c.getY()-1, c.getPlane()))).count();
-                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()+1, c.getY(), c.getPlane()))).count();
-                    nibblerCount += nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()+1, c.getY()+1, c.getPlane()))).count();
+                    nibblerCount += (int) nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()-1, c.getY()-1, c.getPlane()))).count();
+                    nibblerCount += (int) nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()-1, c.getY(), c.getPlane()))).count();
+                    nibblerCount += (int) nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()-1, c.getY()+1, c.getPlane()))).count();
+                    nibblerCount += (int) nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX(), c.getY()-1, c.getPlane()))).count();
+                    nibblerCount += (int) nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX(), c.getY(), c.getPlane()))).count();
+                    nibblerCount += (int) nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX(), c.getY()+1, c.getPlane()))).count();
+                    nibblerCount += (int) nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()+1, c.getY()-1, c.getPlane()))).count();
+                    nibblerCount += (int) nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()+1, c.getY(), c.getPlane()))).count();
+                    nibblerCount += (int) nibblerCoords.stream().filter((c2) -> Objects.equals(c2, new Coordinate(c.getX()+1, c.getY()+1, c.getPlane()))).count();
                     if(nibblerCount == 1) indexOneCount = nibblerCoords.indexOf(c);
                     if(nibblerCount == 2) indexTwoCount = nibblerCoords.indexOf(c);
                     if(nibblerCount == 3) indexThreeCount = nibblerCoords.indexOf(c);
@@ -408,7 +408,7 @@ public enum InfernoEvents {
                 minisMonsters = monsters.stream().filter(jal_ak_mini).toList();
             }else{
                 List<Npc> minis = Npcs.newQuery().ids(7694, 7695, 7696).results().stream().toList();
-                if(minis.size() > 0){
+                if(!minis.isEmpty()){
                     for(Npc mini : minis){
                         try{
                             minisMonsters.add(createNewMonster(mini));
@@ -419,7 +419,7 @@ public enum InfernoEvents {
                 }
             }
 
-            if(minisMonsters.size() != 0){
+            if(!minisMonsters.isEmpty()){
                 boolean triple = false;
                 for(Monster m : minisMonsters) {
                     Coordinate mPos = m.getCurrentPos();
@@ -736,7 +736,7 @@ public enum InfernoEvents {
 
             }
 
-            log.info("Safe tile is: " + safeTile);
+            log.info("Safe tile is: {}", safeTile);
             if (areWeNotUsingEventEquipment(bot, AttackStyles.INFERNO, false)) {
                 bot.getCombatVariables().setCombatEvent(true);
                 bot.getCombatVariables().setCombatEventCase(0);
@@ -1012,7 +1012,7 @@ public enum InfernoEvents {
                 }
             }
         }
-        log.info("spell is: " + spell);
+        log.info("spell is: {}", spell);
         AttackStyles attackStyle = AttackStyles.NIBBLER_FREEZE;
         if(hard_nibblers.contains(bot.getCombatVariables().getEventCounter()) && monster.getId() == 7691){
             attackStyle = AttackStyles.INFERNO_HYBRID;
@@ -1068,8 +1068,8 @@ public enum InfernoEvents {
             }
         }
 
-        log.info("Target is: " + target);
-        log.info("Waiting is: " + bot.getCombatVariables().getWaiting());
+        log.info("Target is: {}", target);
+        log.info("Waiting is: {}", bot.getCombatVariables().getWaiting());
 
         //if there is no target we wait until there is one
         bot.getCombatVariables().setCombatEventCase(0);
@@ -1166,7 +1166,7 @@ public enum InfernoEvents {
             }
         }
 
-        log.info("Safe tile is: " + safeTile);
+        log.info("Safe tile is: {}", safeTile);
         if(
                 !bot.getCombatVariables().isDurationEvent() &&
                 (!(multipleStacked && (blobNearest || mager2ndNearest)) && (!(Objects.equals(player.getServerPosition(), peekTile) || Objects.equals(player.getServerPosition(), batTile)))) ||
@@ -1251,13 +1251,7 @@ public enum InfernoEvents {
                 }
 
                 if (!monsters.isEmpty()) {
-                    log.info("Starting Case: " + checkInfernoStartingCase(bot, player) +
-                            ", Bat Spawn: " + bot.getCombatVariables().getBat() +
-                            ", Blob Spawn: " + bot.getCombatVariables().getBlob() +
-                            ", Melee Spawn: " + bot.getCombatVariables().getMelee() +
-                            ", Range Spawn: " + bot.getCombatVariables().getRange() +
-                            ", Mage Spawn: " + bot.getCombatVariables().getMage()
-                    );
+                    log.info("Starting Case: {}, Bat Spawn: {}, Blob Spawn: {}, Melee Spawn: {}, Range Spawn: {}, Mage Spawn: {}", checkInfernoStartingCase(bot, player), bot.getCombatVariables().getBat(), bot.getCombatVariables().getBlob(), bot.getCombatVariables().getMelee(), bot.getCombatVariables().getRange(), bot.getCombatVariables().getMage());
                     if(!safeHealOrNibblersCheck(monsters, true)) {
                         if (new ArrayList<>(Arrays.asList(0, 1, 2, 3, 4, 5)).contains(bot.getCombatVariables().getWaveTicks())) {
                             //default case
@@ -1463,7 +1457,7 @@ public enum InfernoEvents {
                             regularPath(bot, player, bot.getCombatVariables().getN2Tile(), true, true);
                         }
 
-                        if (monsters.stream().anyMatch((m) -> jal_ak_mini.test(m) && m.isAlive()) || Npcs.newQuery().ids(7694, 7695, 7696).results().stream().toList().size() > 0) {
+                        if (monsters.stream().anyMatch((m) -> jal_ak_mini.test(m) && m.isAlive()) || !Npcs.newQuery().ids(7694, 7695, 7696).results().stream().toList().isEmpty()) {
                             log.info("Checking for MINIS_CLUMPED Event.");
                             if (JAL_AK_MINI_CLUMPED.setEvent(bot, player, monsters, nPillar)) return;
                         }

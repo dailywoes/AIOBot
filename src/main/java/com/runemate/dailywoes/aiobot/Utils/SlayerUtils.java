@@ -25,6 +25,7 @@ import lombok.extern.log4j.Log4j2;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.regex.Pattern;
 
@@ -38,8 +39,8 @@ import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
 @Log4j2
 public class SlayerUtils {
 
-    public static String[] getMasterParameters(Bot bot, String master) {
-        log.info("Slayer master is " + master);
+    public static String[] getMasterParameters(String master) {
+        log.info("Slayer master is {}", master);
         String fileName = "slayerMasters.json";
         return getParametersFromJson(fileName, master);
     }
@@ -52,7 +53,7 @@ public class SlayerUtils {
 
     public static String[] getTaskParameters(Bot bot, String index) {
         String fileName = "slayerTasks.json";
-        log.info("Slayer task index is " + index);
+        log.info("Slayer task index is {}", index);
         log.info(getParametersFromJson(fileName, "4578"));
         if(index.equals("00025") && bot.getConfig().VORKATH) return getParametersFromJson(fileName, "4578");
         if(index.equals("00027") && bot.getConfig().KING_BLACK_DRAGON) return getParametersFromJson(fileName, "4563");
@@ -145,7 +146,7 @@ public class SlayerUtils {
     }
 
     public static void lookupMasterParameters(Bot bot) {
-        setMasterParameters(bot, SlayerUtils.getMasterParameters(bot, NPCsData.getNPC(bot.getConfig().SLAYER_MASTER).getKey()));
+        setMasterParameters(bot, SlayerUtils.getMasterParameters(NPCsData.getNPC(bot.getConfig().SLAYER_MASTER).getKey()));
     }
 
     //TODO
@@ -226,6 +227,7 @@ public class SlayerUtils {
     }
 
     public static void activateSlayerListeners(Bot bot) {
+        activateConsumablesListener(bot);
         activateSlayerListener(bot);
         activateCombatListener(bot);
         activateThrallListener(bot);
@@ -236,6 +238,7 @@ public class SlayerUtils {
         bot.getCombatVariables().setAttacked(false);
         bot.getCombatVariables().setPrefight(true);
         bot.getCombatVariables().setTarget(null);
+        deactivateConsumablesListener(bot);
         deactivateSlayerListener(bot);
         deactivateCombatListener(bot);
         deactivateCannonListener(bot);
@@ -325,7 +328,7 @@ public class SlayerUtils {
                 return taskParameters;
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            log.info("Error is: {}", e.getMessage());
         }
         return new String[]{};
     }
@@ -334,17 +337,16 @@ public class SlayerUtils {
         HashMap<String, T> map = new HashMap<>();
         ObjectMapper objectMapper = new ObjectMapper();
         String data = InterfaceUtils.loadCommonData(fileName);
-        //log.info("Data is: {}", data);
         try {
+            if(data == null) throw new Exception("Data is null");
             map = objectMapper.readValue(
-                    new ByteArrayInputStream(data.getBytes("UTF-8")),
+                    new ByteArrayInputStream(data.getBytes(StandardCharsets.UTF_8)),
                     typeRef
             );
         } catch (Exception e) {
             log.info("Error reading JSON file.");
             log.info("Error is: {}", e.getMessage());
         }
-        //log.info("Map contents are: {}", map);
         return map;
     }
 
@@ -360,8 +362,6 @@ public class SlayerUtils {
             }
             bot.getCombatVariables().setAttackPriority(attackPriority);
             bot.getCombatVariables().setPrayerPriority(prayerPriority);
-//            log.info("Attack priority is: " + bot.getCombatVariables().getAttackPriority());
-//            log.info("Prayer priority is: " + bot.getCombatVariables().getPrayerPriority());
         }
     }
 }

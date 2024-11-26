@@ -32,7 +32,7 @@ public class StartFight extends LeafTask {
         log.info("Doing starting action.");
         int obstacleType = PathingUtils.isNpcOrObjectOrCoord(obstacle);
         if (obstacleType == -1) {
-            log.info("Walking to " + obstacle);
+            log.info("Walking to {}", obstacle);
             Coordinate start = Utils.createNewCoordinate(obstacle.split(", "));
             if (!Objects.equals(player.getServerPosition(), start)) {
                 if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return;
@@ -45,7 +45,7 @@ public class StartFight extends LeafTask {
                 }
             }
         } else if (obstacleType == 1) {
-            log.info("Using " + obstacle);
+            log.info("Using {}", obstacle);
             String objectName = GameObjectsData.getGameObject(obstacle).getName();
             String objectAction = GameObjectsData.getGameObject(obstacle).getAction(bot);
             GameObject object = GameObjects.newQuery().names(Pattern.compile(objectName)).actions(objectAction).within(player.getArea().grow(20, 20)).results().nearest();

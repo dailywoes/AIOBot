@@ -133,7 +133,7 @@ public class GeneralController extends GeneralView {
             }
         }
 
-        if(generalSettings.size() == 0) return;
+        if(generalSettings.isEmpty()) return;
 
         for(int i = 0; i < generalSettings.size(); i++) {
             if (generalSettings.get(i).equals(" ")) break;

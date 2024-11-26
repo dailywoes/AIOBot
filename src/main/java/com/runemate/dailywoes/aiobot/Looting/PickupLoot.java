@@ -4,6 +4,8 @@ import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utils.SlayerUtils;
 import com.runemate.game.api.hybrid.entities.GroundItem;
 import com.runemate.game.api.hybrid.entities.definitions.ItemDefinition;
+import com.runemate.game.api.hybrid.input.direct.DirectInput;
+import com.runemate.game.api.hybrid.input.direct.MenuAction;
 import com.runemate.game.api.hybrid.local.hud.interfaces.Inventory;
 import com.runemate.game.api.script.framework.tree.LeafTask;
 import lombok.AllArgsConstructor;
@@ -22,9 +24,9 @@ public class PickupLoot extends LeafTask {
         if (groundItem != null) {
             ItemDefinition iDef = groundItem.getDefinition();
             if (iDef != null) {
-                log.info("Picking up " + groundItem.getDefinition().getName() + " on the floor");
-                //DirectInput.send(MenuAction.forGroundItem(item, "Take"));
-                groundItem.take();
+                log.info("Picking up {} on the floor", groundItem.getDefinition().getName());
+                DirectInput.send(MenuAction.forGroundItem(groundItem, "Take"));
+                //groundItem.take();
                 delay(150, 200);
                 delayWhileMoving(600, 600);
                 delay(600, 600);

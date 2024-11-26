@@ -1,7 +1,6 @@
 package com.runemate.dailywoes.aiobot.Combat;
 
 import com.runemate.dailywoes.Bot;
-import com.runemate.dailywoes.aiobot.Utils.PathingUtils;
 import com.runemate.game.api.hybrid.entities.Player;
 import com.runemate.game.api.hybrid.location.Area;
 import com.runemate.game.api.hybrid.location.Coordinate;
@@ -11,10 +10,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.log4j.Log4j2;
 
-import java.util.List;
-
 import static com.runemate.dailywoes.aiobot.Utils.PathingUtils.walkToNearestSafeCoordinate;
-import static com.runemate.dailywoes.aiobot.Utils.Utils.delay;
 
 @Getter
 @Setter

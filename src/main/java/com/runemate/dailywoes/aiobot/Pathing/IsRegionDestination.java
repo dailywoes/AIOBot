@@ -44,7 +44,6 @@ public class IsRegionDestination extends BranchTask {
     public TreeTask successTask() {
         log.info("Player is at destination location.");
         bot.getPathingVariables().resetPath();
-        bot.getPathingVariables().resetWebPath();
         return new DonePathing(bot);
     }
 

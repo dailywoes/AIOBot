@@ -3,7 +3,8 @@ package com.runemate.dailywoes.scripts;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Data.*;
 import com.runemate.dailywoes.aiobot.Data.Variables.*;
-import com.runemate.dailywoes.aiobot.Utils.RenderTarget;
+import com.runemate.dailywoes.aiobot.Debug.RenderTarget;
+import com.runemate.dailywoes.aiobot.Utils.Utils;
 import com.runemate.game.api.script.framework.listeners.events.MenuInteractionEvent;
 import com.runemate.game.api.script.framework.tree.TreeTask;
 import lombok.Getter;
@@ -36,27 +37,12 @@ public class DailyGrotesqueGuardians extends Bot {
         //1 doesn't bank when empty
         params[2] = "0";
 
-        this.getEventDispatcher().addListener(this);
-        this.getEventDispatcher().addListener(getNearbyPlayerListener());
-        this.getEventDispatcher().addListener(getSlayerListener());
-        this.getEventDispatcher().addListener(getCombatListener());
-        this.getEventDispatcher().addListener(getCannonListener());
-        this.getEventDispatcher().addListener(getThrallListener());
-        this.getEventDispatcher().addListener(getDebugListener());
-        this.getEventDispatcher().addListener(getStuckListener());
-        this.getEventDispatcher().addListener(getRunListener());
+        Utils.attachListeners(this);
     }
 
     @Override
     public void removeListeners(){
-        this.getEventDispatcher().removeListener(getNearbyPlayerListener());
-        this.getEventDispatcher().removeListener(getSlayerListener());
-        this.getEventDispatcher().removeListener(getCombatListener());
-        this.getEventDispatcher().removeListener(getCannonListener());
-        this.getEventDispatcher().removeListener(getThrallListener());
-        this.getEventDispatcher().removeListener(getStuckListener());
-        this.getEventDispatcher().removeListener(getDebugListener());
-        this.getEventDispatcher().removeListener(getRunListener());
+        Utils.removeListeners(this);
     }
 
     @Override
@@ -64,6 +50,7 @@ public class DailyGrotesqueGuardians extends Bot {
         return new RootTask<>(this);
     }
 
+    @SuppressWarnings("TrailingWhitespacesInTextBlock")
     @Override
     public String[] instructionsSettings() {
         return new String[]{

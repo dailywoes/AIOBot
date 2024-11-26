@@ -1,4 +1,4 @@
-package com.runemate.dailywoes.aiobot.Utils;
+package com.runemate.dailywoes.aiobot.Debug;
 
 import javafx.beans.InvalidationListener;
 import javafx.collections.FXCollections;

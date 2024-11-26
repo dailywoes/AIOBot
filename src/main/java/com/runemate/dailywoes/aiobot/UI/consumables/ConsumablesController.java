@@ -115,7 +115,7 @@ public class ConsumablesController extends ConsumablesView {
             }
         }
 
-        if(consumablesSettings.size() == 0) return;
+        if(consumablesSettings.isEmpty()) return;
 
         for(int i = 0; i < consumablesSettings.size(); i++){
             if(consumablesSettings.get(i).equals(" ")) break;

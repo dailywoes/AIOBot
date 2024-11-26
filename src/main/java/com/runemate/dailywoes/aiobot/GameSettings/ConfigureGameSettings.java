@@ -42,12 +42,12 @@ public class ConfigureGameSettings extends BranchTask {
         alchWarningSet = alchWarningValue() >= 200000;
         attackOptionsSet = OptionsTab.getNpcAttackOption() == OptionsTab.AttackOption.ALWAYS_RIGHT_CLICK;
         autoRetaliateOff = Varps.getAt(172).getValue() != 0;
-        log.info("POH Door Rendering is set: " + doorRenderOff);
-        log.info("Npc attack options set: " + attackOptionsSet);
-        log.info("Auto retaliate set: " + autoRetaliateOff);
-        log.info("Hide roofs is set: " + roofRenderOff);
-        log.info("Alch warning set: " + alchWarningSet);
-        log.info("Camera zoom set: " + cameraZoomSet);
+        log.info("POH Door Rendering is set: {}", doorRenderOff);
+        log.info("Npc attack options set: {}", attackOptionsSet);
+        log.info("Auto retaliate set: {}", autoRetaliateOff);
+        log.info("Hide roofs is set: {}", roofRenderOff);
+        log.info("Alch warning set: {}", alchWarningSet);
+        log.info("Camera zoom set: {}", cameraZoomSet);
         return (cameraZoomSet) && (doorRenderOff) && (roofRenderOff) &&
                 (alchWarningSet) && (attackOptionsSet) && (autoRetaliateOff);
     }

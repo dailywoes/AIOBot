@@ -1,6 +1,5 @@
 package com.runemate.dailywoes.aiobot.Combat;
 
-import com.runemate.dailywoes.aiobot.Data.GameData.SlayerMonsterData;
 import com.runemate.dailywoes.aiobot.Data.Monster;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Utils.CombatUtils;

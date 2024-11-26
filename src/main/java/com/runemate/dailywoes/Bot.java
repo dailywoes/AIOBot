@@ -2,9 +2,10 @@ package com.runemate.dailywoes;
 
 import com.runemate.dailywoes.aiobot.Data.*;
 import com.runemate.dailywoes.aiobot.Data.Variables.*;
+import com.runemate.dailywoes.aiobot.Debug.DebugListener;
+import com.runemate.dailywoes.aiobot.Debug.DebugVariables;
 import com.runemate.dailywoes.aiobot.Listeners.*;
 import com.runemate.dailywoes.aiobot.UI.*;
-import com.runemate.dailywoes.aiobot.UI.UserInterface;
 import com.runemate.dailywoes.aiobot.UI.bosses.BossesController;
 import com.runemate.dailywoes.aiobot.UI.consumables.ConsumablesController;
 import com.runemate.dailywoes.aiobot.UI.equipment.EquipmentController;
@@ -12,9 +13,9 @@ import com.runemate.dailywoes.aiobot.UI.general.GeneralController;
 import com.runemate.dailywoes.aiobot.UI.instructions.InstructionsController;
 import com.runemate.dailywoes.aiobot.UI.traversal.TraversalController;
 import com.runemate.dailywoes.aiobot.Utils.CombatPathing;
-import com.runemate.dailywoes.aiobot.Utils.Overlay;
-import com.runemate.dailywoes.aiobot.Utils.OverlayRenderSource;
-import com.runemate.dailywoes.aiobot.Utils.RenderTarget;
+import com.runemate.dailywoes.aiobot.Debug.Overlay;
+import com.runemate.dailywoes.aiobot.Debug.OverlayRenderSource;
+import com.runemate.dailywoes.aiobot.Debug.RenderTarget;
 import com.runemate.game.api.client.ClientUI;
 import com.runemate.game.api.client.embeddable.EmbeddableUI;
 import com.runemate.game.api.hybrid.Environment;
@@ -28,9 +29,7 @@ import lombok.extern.log4j.Log4j2;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.Callable;
 
 @Log4j2
 @Getter
@@ -109,7 +108,7 @@ public abstract class Bot extends TreeBot implements EmbeddableUI, MenuInteracti
         setStart(false);
         setEmbeddableUI(this);
         getEventDispatcher().addListener(this);
-        log.info("Variant is: " + this.getMetadata().getVariantName());
+        log.info("Variant is: {}", this.getMetadata().getVariantName());
         if (Environment.isDevMode()) {
             Platform.runLater(() -> {
                 try {
@@ -177,7 +176,7 @@ public abstract class Bot extends TreeBot implements EmbeddableUI, MenuInteracti
 
     public SettingsBox[] setSettingsVBox() {
         List<SettingsBox> boxes = new ArrayList<>();
-        //todo implement this
+        //todo implement this IMPLEMENT WHAT?
         if(isEnableInstructions())
             boxes.add(getInstructions());
         if(isEnableGeneral())

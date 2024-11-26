@@ -37,7 +37,7 @@ public class SkipSlayerTask extends LeafTask {
         if (player != null && npc != null) {
             if (npc.isVisible()) {
                 if (npc.interact("Rewards")) {
-                    log.info("Doing action " + "Rewards" + " on " + npcName);
+                    log.info("Doing action Rewards on {}", npcName);
                     delay(2000, 2500);
                     //(Task Tab)
                     DirectInput.send(MenuAction.builder().identifier(1).param0(6).param1(27918348).opcode(57).build());
@@ -62,7 +62,7 @@ public class SkipSlayerTask extends LeafTask {
                 Camera.turnTo(npc);
             }
         }
-        log.info("Unable to find " + npcName);
+        log.info("Unable to find {}", npcName);
         retry(bot, "Unable to find " + npcName);
         SlayerUtils.bankTask(bot);
         //SlayerUtils.completeTask(bot);

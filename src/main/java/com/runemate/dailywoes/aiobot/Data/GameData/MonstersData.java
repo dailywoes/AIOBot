@@ -61,7 +61,7 @@ public class MonstersData {
         }
 
         public Prayer getPrayerStyle(Bot bot, int id){
-            log.info("Prayer style is: " + this.prayerStyle);
+            log.info("Prayer style is: {}", this.prayerStyle);
             if(this.getKey().equals("SPAWN_OF_SARACHNIS") && id == 8715){
                 return Prayer.PROTECT_FROM_MAGIC;
             }else if(this.getKey().equals("SPAWN_OF_SARACHNIS")){

@@ -58,7 +58,7 @@ public class SlayerVariables {
             SlayerUtils.setStyle(bot);
             EquipmentUtils.doWeNeedToChangeEquipment(bot, false);
         }
-        log.info("Switching slayer step state to " + state);
+        log.info("Switching slayer step state to {}", state);
         this.state = state;
     }
 

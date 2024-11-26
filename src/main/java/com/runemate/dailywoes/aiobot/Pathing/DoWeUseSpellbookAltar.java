@@ -45,8 +45,8 @@ public class DoWeUseSpellbookAltar extends BranchTask {
         Magic.Book currentBook = Magic.Book.getCurrent();
         Magic.Book requiredBook = SpellsData.getSpell(bot.getSlayerVariables().getTask().getSpell()).getBook();
 
-        log.info("Current spellbook is: " + currentBook.toString());
-        log.info("Required spellbook is: " + requiredBook.toString());
+        log.info("Current spellbook is: {}", currentBook.toString());
+        log.info("Required spellbook is: {}", requiredBook.toString());
         if(!Objects.equals(currentBook, requiredBook)){
             return new UseSpellbookAltar(bot);
         }else{

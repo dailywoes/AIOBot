@@ -1,4 +1,4 @@
-package com.runemate.dailywoes.aiobot.Utils;
+package com.runemate.dailywoes.aiobot.Debug;
 
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
@@ -13,15 +13,18 @@ import lombok.experimental.*;
 public class RenderTarget {
 
     private final Object target;
+    private final boolean label;
     private final Paint paint;
 
     public RenderTarget(final Object target, final Paint paint) {
         this.target = target;
+        this.label = false;
         this.paint = paint;
     }
 
-    public RenderTarget(final Object target) {
+    public RenderTarget(final Object target, boolean label) {
         this.target = target;
+        this.label = label;
         this.paint = defaultPaint(target);
     }
 

@@ -2,6 +2,7 @@ package com.runemate.dailywoes.aiobot.Data.CombatEvents;
 
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Data.GameData.GameObjectsData;
+import com.runemate.dailywoes.aiobot.Utils.CombatUtils;
 import com.runemate.dailywoes.aiobot.Utils.PathingUtils;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.Npc;
@@ -27,32 +28,28 @@ public enum GrotesqueGuardiansEvents {
 
     P1_POSITION {
         @Override
-        public boolean setEvent(Bot bot, Player player) {
-            if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return false;
+        public void setEvent(Bot bot, Player player) {
+            if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return;
             GameObject o = GameObjects.newQuery().names(GameObjectsData.getGameObject("THE_CLOISTER_BELL").getName()).results().nearest();
-            if(o == null) return false;
+            if(o == null) return;
             Coordinate c = new Coordinate(o.getPosition().getX() + 2, o.getPosition().getY() - 9, o.getPosition().getPlane());
             if(!c.getArea().grow(3, 3).contains(player)){
                 PathingUtils.generateAndWalkPath(bot, player.getServerPosition(), c, false, true);
-                return false;
+                return;
             }
             bot.getCombatVariables().setCombatEventToggle(false);
             bot.getCombatVariables().setCombatEvent(false);
             bot.getCombatVariables().setEventStep(0);
-            return false;
         }
     },
 
     DAWN_P3 {
         @Override
-        public boolean setEvent(Bot bot, Player player) {
-            if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return false;
-            if (checkDawnHealth()) return false;
-            if (checkDawnSpheres(bot)) return false;
-            bot.getCombatVariables().setCombatEventToggle(false);
-            bot.getCombatVariables().setCombatEvent(false);
-            bot.getCombatVariables().setEventStep(0);
-            return false;
+        public void setEvent(Bot bot, Player player) {
+            if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return;
+            if (checkDawnHealth()) return;
+            if (checkDawnSpheres(bot)) return;
+            CombatUtils.noCombatEvent(bot);
         }
 
         public boolean checkDawnHealth() {
@@ -73,14 +70,14 @@ public enum GrotesqueGuardiansEvents {
             if (bot.getCombatVariables().getEventStep() == 1) {
                 GameObject o = GameObjects.newQuery().provider(() -> bot.getCombatVariables().getEventObjects()).results().nearest();
                 if (o != null) {
-                    do {
+                    //do {
                         log.info("Attempting to click Energy Sphere.");
                         DirectInput.send(MenuAction.forGameObject(o, "Absorb"));
                         delay(250, 300);
                         delayWhileMoving(250, 300);
                         delay(250, 300);
                         o = GameObjects.newQuery().names("Energy Sphere").results().nearest();
-                    } while (o != null);
+                    //} while (o != null);
                     return true;
                 }
             }
@@ -88,16 +85,13 @@ public enum GrotesqueGuardiansEvents {
         }
     },
 
-    DUSK_EVENTS {
+    DUSK_P4 {
         @Override
-        public boolean setEvent(Bot bot, Player player) {
-            if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return false;
-            if (checkDuskHealth()) return false;
-            if (checkDuskSpecial(bot)) return false;
-            bot.getCombatVariables().setCombatEventToggle(false);
-            bot.getCombatVariables().setCombatEvent(false);
-            bot.getCombatVariables().setEventStep(0);
-            return false;
+        public void setEvent(Bot bot, Player player) {
+            if(bot.getCombatVariables().getDICounter() >= bot.getConfig().DI_COUNTER_THRESHOLD) return;
+            if (checkDuskSpecial(bot)) return;
+            if (checkDuskHealth()) return;
+            CombatUtils.noCombatEvent(bot);
         }
 
         public boolean checkDuskHealth() {
@@ -117,21 +111,47 @@ public enum GrotesqueGuardiansEvents {
         public boolean checkDuskSpecial(Bot bot) {
             Coordinate pPos = bot.getCombatVariables().getPPos();
             int[][] collisionFlags = bot.getCombatVariables().getCollisionFlags();
-            ArrayList<Coordinate> ring = new ArrayList<>(pPos.getArea().grow(1, 1).getSurroundingCoordinates());
+            ArrayList<Coordinate> ring = new ArrayList<>(pPos.getArea().grow(16, 16).getCoordinates());
 
-            int flags;
-            int count = 0;
             Coordinate dest = null;
+            int flags;
+
+            int minX = 99999;
+            int minY = 99999;
+            int maxX = 0;
+            int maxY = 0;
             for (Coordinate c : ring) {
                 flags = collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY()];
-                if (checkDanger(flags, 29)) {
-                    count++;
-                } else {
-                    dest = c;
+                if (checkDanger(flags, 28)) {
+                    if(c.getSceneOffset().getX() < minX) minX = c.getSceneOffset().getX();
+                    if(c.getSceneOffset().getX() > maxX) maxX = c.getSceneOffset().getX();
+                    if(c.getSceneOffset().getY() < minY) minY = c.getSceneOffset().getY();
+                    if(c.getSceneOffset().getY() > maxY) maxY = c.getSceneOffset().getY();
                 }
             }
 
-            if (dest != null && count >= 14) {
+            log.info("minX: {}, minY: {}, maxX: {}, maxY: {}", minX, minY, maxX, maxY);
+
+            for (Coordinate c : ring) {
+                flags = collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY()];
+                if((c.getSceneOffset().getX() == minX || c.getSceneOffset().getX() == maxX)
+                && (c.getSceneOffset().getY() > minY && c.getSceneOffset().getY() < maxY)) {
+                    if (!checkDanger(flags, 28)) {
+                        dest = c;
+                    }else {
+                        log.info("Not this tile, we should see 11 of these");
+                    }
+                }else if((c.getSceneOffset().getY() == minY || c.getSceneOffset().getY() == maxY)
+                && (c.getSceneOffset().getX() > minX && c.getSceneOffset().getX() < maxX)) {
+                    if (!checkDanger(flags, 28)) {
+                        dest = c;
+                    }else {
+                        log.info("Not this tile, we should see 11 of these");
+                    }
+                }
+            }
+
+            if (dest != null) {
                 log.info("Attempting to escape dusk special.");
                 DirectInput.sendMovement(dest);
                 delay(250, 300);
@@ -143,5 +163,5 @@ public enum GrotesqueGuardiansEvents {
         }
     };
 
-    public abstract boolean setEvent(Bot bot, Player player);
+    public abstract void setEvent(Bot bot, Player player);
 }

@@ -16,12 +16,12 @@ public class GeneralVariables {
     int retry;
 
     public void setPathingState(PathingStates pathingState) {
-        log.info("Switching pathing step state to " + pathingState);
+        log.info("Switching pathing step state to {}", pathingState);
         this.pathingState = pathingState;
     }
 
     public void setState(MainStates state) {
-        log.info("Switching main bot state to " + state);
+        log.info("Switching main bot state to {}", state);
         this.state = state;
     }
 }

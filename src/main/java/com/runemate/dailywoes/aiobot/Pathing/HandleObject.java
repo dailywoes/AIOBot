@@ -73,7 +73,7 @@ public class HandleObject extends LeafTask {
             }
         } else {
             bot.getSlayerVariables().setState(SlayerStates.PATHING_SETUP);
-            log.info("Unable to find " + objectName);
+            log.info("Unable to find {}", objectName);
             retry(bot, "Unable to find " + objectName);
         }
     }

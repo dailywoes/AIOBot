@@ -1,7 +1,6 @@
 package com.runemate.dailywoes.aiobot.Combat;
 
 import com.runemate.dailywoes.Bot;
-import com.runemate.game.api.hybrid.local.Varbit;
 import com.runemate.game.api.script.framework.tree.BranchTask;
 import com.runemate.game.api.script.framework.tree.TreeTask;
 import com.runemate.game.api.hybrid.entities.Player;

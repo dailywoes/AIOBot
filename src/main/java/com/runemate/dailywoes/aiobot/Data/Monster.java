@@ -8,6 +8,7 @@ import com.runemate.game.api.hybrid.location.Coordinate;
 import com.runemate.game.api.osrs.local.hud.interfaces.Prayer;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.extern.log4j.Log4j2;
 
 import java.util.Objects;
 
@@ -15,6 +16,7 @@ import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.dusk;
 
 @Getter
 @Setter
+@Log4j2
 public class Monster {
 
     //Data
@@ -44,24 +46,33 @@ public class Monster {
     private int alternate;
 
     private boolean tag;
+    private boolean LOS;//
+    private boolean alive;//
+    private boolean stuck;
     private boolean tagged;
     private boolean ignore;
-    private boolean delay;//
-    private boolean LOS;//
-    private boolean stuck;
     private boolean moving;
     private boolean frozen;
-    private boolean alive;//
-    private boolean riskyMelee;
+    private boolean doubleAttack;
     private Prayer prayerOverride;//
 
     public void resetAttackTicks(int animationId) {
+        log.info("animation ID: {}", animationId);
+        log.info("attack IDs: {}", this.monster.getAttackIds());
         if (this.monster.getAttackIds().contains(animationId)) {
             if(animationId == 7601){
                 this.setTicks(this.monster.getAttackSpeed() + 5);
             }if(animationId == 7611){
                 this.setTicks(this.monster.getAttackSpeed() + 4);
-            }else{
+            }if((animationId == 7775 || animationId == 7801)){
+                if(!this.doubleAttack){
+                    this.setTicks(this.monster.getAttackSpeed());
+                    this.setDoubleAttack(true);
+                }else{
+                    this.setDoubleAttack(false);
+                }
+            }
+            else{
                 this.setTicks(this.monster.getAttackSpeed());
             }
             this.setPrayerOverride(null);
@@ -69,7 +80,6 @@ public class Monster {
         else if (this.getTicks() == 0 && this.monster.getFlinchId() == animationId) {
             this.setTicks(this.monster.getAttackSpeed());
             this.setPrayerOverride(null);
-            this.setDelay(false);
         }
     }
 

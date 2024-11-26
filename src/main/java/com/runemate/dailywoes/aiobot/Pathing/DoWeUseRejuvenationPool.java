@@ -1,6 +1,5 @@
 package com.runemate.dailywoes.aiobot.Pathing;
 
-import com.runemate.dailywoes.aiobot.Data.TeleportLocations;
 import com.runemate.dailywoes.Bot;
 import com.runemate.game.api.hybrid.location.navigation.Traversal;
 import com.runemate.game.api.hybrid.util.calculations.Distance;

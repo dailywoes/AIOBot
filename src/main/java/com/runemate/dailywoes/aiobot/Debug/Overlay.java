@@ -1,4 +1,4 @@
-package com.runemate.dailywoes.aiobot.Utils;
+package com.runemate.dailywoes.aiobot.Debug;
 
 import static javafx.scene.paint.Color.*;
 
@@ -333,44 +333,34 @@ public class Overlay {
                     updatedHashes.add(hash);
                     shapes.putRectangle(hash, bounds, target.paint());
                 } else if (renderable instanceof Coordinate) {
-                    final Label label = new Label();
-                    label.setFont(new Font(10));
-                    label.setTextFill(target.paint());
                     final Coordinate component = (Coordinate) renderable;
                     final Polygon bounds = projectCoordinate(component);
                     if (bounds == null) {
                         return;
                     }
 
-                    String pos =
-                            "x: " + (String.format("%05d", ((Coordinate) renderable).getPosition().getX())).replaceAll("0", " ") + "\n" +
-                            "y: " + (String.format("%05d", ((Coordinate) renderable).getPosition().getY())).replaceAll("0", " ") + "\n" +
-                            "z: " + (String.format("%05d", ((Coordinate) renderable).getPosition().getPlane())).replaceAll("0", " ");
-
-                    label.textProperty().set(pos);
-
-                    label.setWrapText(true);
-                    label.setAlignment(Pos.CENTER);
-                    label.setTextAlignment(TextAlignment.CENTER);
-                    label.setPrefWidth(bounds.getBounds().getWidth());
-                    label.setPrefHeight(bounds.getBounds().getHeight());
-                    label.setLayoutX(bounds.getBounds().getCenterX() - (label.getPrefWidth() / 2));
-                    label.setLayoutY(bounds.getBounds().getCenterY() - (label.getPrefHeight() / 2));
-
-                    //log.info(label.prefWidth(-1));
-
                     updatedHashes.add(hash);
 
-                    //TilePane panel = new TilePane();
-                    //panel.setTileAlignment(Pos.CENTER_LEFT);
+                    if(target.label()){
+                        final Label label = new Label();
+                        label.setFont(new Font(10));
+                        label.setTextFill(target.paint());
+                        String pos =
+                                "x: " + (String.format("%05d", ((Coordinate) renderable).getPosition().getX())).replaceAll("0", " ") + "\n" +
+                                        "y: " + (String.format("%05d", ((Coordinate) renderable).getPosition().getY())).replaceAll("0", " ") + "\n" +
+                                        "z: " + (String.format("%05d", ((Coordinate) renderable).getPosition().getPlane())).replaceAll("0", " ");
 
+                        label.textProperty().set(pos);
+                        label.setWrapText(true);
+                        label.setAlignment(Pos.CENTER);
+                        label.setTextAlignment(TextAlignment.CENTER);
+                        label.setPrefWidth(bounds.getBounds().getWidth());
+                        label.setPrefHeight(bounds.getBounds().getHeight());
+                        label.setLayoutX(bounds.getBounds().getCenterX() - (label.getPrefWidth() / 2));
+                        label.setLayoutY(bounds.getBounds().getCenterY() - (label.getPrefHeight() / 2));
+                        labels.put(hash, label);
+                    }
 
-                    //vBox.setFillWidth(true);
-
-                   //vBox.getChildren().add(label);
-
-                    labels.put(hash, label);
-                    //containers.put(hash, vBox);
                     shapes.putPolygon(hash, bounds, target.paint());
                 } else if (renderable instanceof Path) {
                     for (var locatable : ((Path) renderable).getVertices()) {

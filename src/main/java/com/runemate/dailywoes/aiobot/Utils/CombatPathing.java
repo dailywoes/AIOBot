@@ -298,7 +298,7 @@ public class CombatPathing {
             doWeChangeDirection(1, xOffset, yOffset);
             shortPath.add(pathCoords.get(pathCoords.size() - 1));
 
-            log.info("Initial path is: " + pathCoords);
+            log.info("Initial path is: {}", pathCoords);
 
             if(!bot.getCombatVariables().isSingleStep()){
                 if(Players.getLocal().getServerPosition().getArea().grow(2, 2).contains(goal) && shortPath.size() == 2){
@@ -306,7 +306,7 @@ public class CombatPathing {
                 }
             }
 
-            log.info("Short path is: " + shortPath);
+            log.info("Short path is: {}", shortPath);
 
             return shortPath;
         }else{

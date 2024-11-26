@@ -3,7 +3,7 @@ package com.runemate.dailywoes.scripts;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Data.*;
 import com.runemate.dailywoes.aiobot.Data.Variables.*;
-import com.runemate.dailywoes.aiobot.Utils.RenderTarget;
+import com.runemate.dailywoes.aiobot.Debug.RenderTarget;
 import com.runemate.game.api.script.framework.listeners.events.MenuInteractionEvent;
 import com.runemate.game.api.script.framework.tree.TreeTask;
 import lombok.Getter;
@@ -11,7 +11,6 @@ import lombok.Setter;
 import lombok.extern.log4j.Log4j2;
 
 import java.util.Collection;
-import java.util.concurrent.Callable;
 
 @Getter
 @Setter
@@ -65,6 +64,7 @@ public class DailySlayer extends Bot {
         return new RootTask<>(this);
     }
 
+    @SuppressWarnings("TrailingWhitespacesInTextBlock")
     @Override
     public String[] instructionsSettings() {
         return new String[]{

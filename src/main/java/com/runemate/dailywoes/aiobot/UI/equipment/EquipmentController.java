@@ -154,7 +154,7 @@ public class EquipmentController extends EquipmentView {
         }
 
         boolean[] es = bot.equipSettings();
-        if(equipmentSettings.size() == 0) return;
+        if(equipmentSettings.isEmpty()) return;
 
         int offset = 0;
         for (int i = 0; i < es.length; i++) {

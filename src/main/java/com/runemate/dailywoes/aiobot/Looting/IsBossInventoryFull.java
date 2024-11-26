@@ -60,7 +60,7 @@ public class IsBossInventoryFull extends BranchTask {
     public TreeTask failureTask() {
         ItemDefinition iDef = groundItem.getDefinition();
         if (iDef != null) {
-            log.info("Picking up " + iDef.getName());
+            log.info("Picking up {}", iDef.getName());
         }
         return new PickupLoot(bot, groundItem);
     }

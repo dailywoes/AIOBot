@@ -66,11 +66,11 @@ public class ItemUtils {
                     GrandExchange.Item geItem = null;
                     //TODO Special case for coins
                     //TODO Special case list that are weird, 13474 (big bones?), 995 (coins?),
-                    if(item.getId() == 13501) log.info("Weird item: " + item.getDefinition().getName());
+                    if(item.getId() == 13501) log.info("Weird item: {}", item.getDefinition().getName());
                     try{
                         if(item.getId() != 995 && item.getId() != 13474) geItem = GrandExchange.lookup(item.getId());
                     }catch(Exception e){
-                        log.info("Weird item: " + item.getDefinition().getName());
+                        log.info("Weird item: {}", item.getDefinition().getName());
                         return 0;
                     }
                     if (geItem == null) {
@@ -146,7 +146,7 @@ public class ItemUtils {
                     log.info("Run out of {}, banking on next kill.", name);
                     bot.getCombatVariables().setBankSupplies(true);
                 } else {
-                    log.info("Drinking " + name + ".");
+                    log.info("Drinking {}.", name);
                     bot.getCombatVariables().setDIConsumable(2);
                     useItem(bot, name, name, action);
                 }
@@ -163,7 +163,7 @@ public class ItemUtils {
     public static void drinkPotion(Bot bot, String p, String name) {
         String substring = p.substring(0, p.length() - 3);
         if (Inventory.contains(Pattern.compile(substring))) {
-            log.info("Drinking " + name + ".");
+            log.info("Drinking {}.", name);
             SpriteItem potion = Inventory.getItems(Pattern.compile(substring)).first();
             if (potion != null) {
                 //potion.click();
@@ -177,7 +177,7 @@ public class ItemUtils {
     public static void useItem(Bot bot, String p, String var1, String var2) {
         String substring = p.substring(0, p.length() - 3);
         if (Inventory.contains(Pattern.compile(substring))) {
-            log.info("Using " + var1);
+            log.info("Using {}", var1);
             SpriteItem item = Inventory.getItems(Pattern.compile(substring)).first();
             if (item != null) {
                 //item.click();

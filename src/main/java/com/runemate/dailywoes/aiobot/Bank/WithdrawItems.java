@@ -20,7 +20,7 @@ public class WithdrawItems extends LeafTask {
 
     @Override
     public void execute() {
-        log.info("Withdrawing " + item.getName());
+        log.info("Withdrawing {}", item.getName());
 
         if(BankUtils.checkIfItemIsTools(bot, true, item)) return;
         if(BankUtils.checkIfItemIsAmmunition(bot, item)) return;

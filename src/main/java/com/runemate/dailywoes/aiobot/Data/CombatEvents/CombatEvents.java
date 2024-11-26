@@ -94,7 +94,7 @@ public enum CombatEvents {
             Monster target = null;
             SpellsData.Spell spell;
 
-            if(healers.size() != 0){
+            if(!healers.isEmpty()){
                 boolean heal = false;
                 for(Monster m : healers) {
                     Coordinate mPos = m.getCurrentPos();

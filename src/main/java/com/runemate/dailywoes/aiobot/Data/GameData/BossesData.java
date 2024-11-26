@@ -34,7 +34,6 @@ import static com.runemate.dailywoes.aiobot.Utils.PathingUtils.compareYPositions
 import static com.runemate.dailywoes.aiobot.Utils.SlayerUtils.bankTask;
 import static com.runemate.dailywoes.aiobot.Utils.SlayerUtils.getAndMapContentsFromJson;
 import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
-import static com.runemate.dailywoes.aiobot.Utils.Utils.delay;
 
 @Log4j2
 public class BossesData {
@@ -137,7 +136,7 @@ public class BossesData {
     }
 
     public static void sendStartingActionOn(MenuAction menuAction, String action, String object) {
-        log.info("Using " + action + " on " + object);
+        log.info("Using {} on {}", action, object);
         DirectInput.send(menuAction);
         delay(250, 500);
         delayWhileMoving(250, 500);
@@ -388,7 +387,7 @@ public class BossesData {
         if (player.getPosition() != null && object != null && object.getPosition() != null) {
             Coordinate dest;
             if(!bot.getCombatVariables().isWaveStart()){
-                log.info("about to start wave: " + (bot.getCombatVariables().getEventCounter() + 1));
+                log.info("about to start wave: {}", bot.getCombatVariables().getEventCounter() + 1);
                 //if(hard_nibblers.contains(bot.getCombatVariables().getEventCounter() + 1)){
                 dest = new Coordinate(object.getPosition().getX(), object.getPosition().getY() + 4, object.getPosition().getPlane());
                 if(Objects.equals(player.getServerPosition(), dest)){

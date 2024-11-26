@@ -75,7 +75,7 @@ public class BossesController extends BossesView {
             }
         }
 
-        if(bossSettings.size() == 0) return;
+        if(bossSettings.isEmpty()) return;
 
         getProps().getKalphite().setValue(Boolean.valueOf(bossSettings.get(0).split(":")[1]));
         getProps().getKbd().setValue(Boolean.valueOf(bossSettings.get(1).split(":")[1]));

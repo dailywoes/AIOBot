@@ -139,6 +139,20 @@ public class Utils {
         bot.getCombatListener().setPrayers(new ArrayList<>(Collections.singletonList(prayer)));
     }
 
+    public static void activateConsumablesListener(Bot bot) {
+        if (!bot.getCombatVariables().isConsumablesListener()) {
+            activateLog(bot, true, "Turning", "consumables listener");
+            bot.getCombatVariables().setConsumablesListener(true);
+        }
+    }
+
+    public static void deactivateConsumablesListener(Bot bot) {
+        if (bot.getCombatVariables().isConsumablesListener()) {
+            activateLog(bot, false, "Turning", "consumables listener");
+            bot.getCombatVariables().setConsumablesListener(false);
+        }
+    }
+
     public static void activateSlayerListener(Bot bot) {
         if (!bot.getSlayerListener().getActive()) {
             activateLog(bot, true, "Turning", "slayer listener");
@@ -258,9 +272,9 @@ public class Utils {
 
     public static void activateLog(Bot bot, boolean flag, String var1, String var2) {
         if (flag) {
-            log.info(var1 + " on " + var2);
+            log.info("{} on {}", var1, var2);
         } else {
-            log.info(var1 + " off " + var2);
+            log.info("{} off {}", var1, var2);
         }
     }
 
@@ -343,7 +357,7 @@ public class Utils {
         if (nextObstacleType == 1 && GameObjectsData.getGameObject(nextObstacle).isInstanced()) {
             delayWhileNotIdle(250, 500);
             String objectName = GameObjectsData.getGameObject(nextObstacle).getName();
-            log.info("Next object name is:" + objectName);
+            log.info("Next object name is:{}", objectName);
             return checkNextInstanceObject(bot, objectName, var3);
         } else {
             String[] coords = getObstacleCoord(bot, nextObstacle, nextObstacleType);
@@ -413,7 +427,7 @@ public class Utils {
 
     public static void eatFood(String p) {
         if (Inventory.contains(p)) {
-            log.info("Eating " + p);
+            log.info("Eating {}", p);
             SpriteItem food = Inventory.getItems(p).first();
             if (food != null && food.getDefinition() != null) {
                 Utils.delay(200, 300);
@@ -429,7 +443,7 @@ public class Utils {
 
     public static boolean dropFood(Bot bot, String p, String var1) {
         if (Inventory.contains(p)) {
-            log.info("Dropping " + var1);
+            log.info("Dropping {}", var1);
             SpriteItem food = Inventory.getItems(p).first();
             if (food != null) {
                 //food.interact("Drop");
@@ -449,7 +463,7 @@ public class Utils {
 
     public static void logItemException(Bot bot, IllegalArgumentException e){
         String[] invalidItemTrace = String.valueOf(e).split("\\.");
-        log.info("Illegal item not supported: " + invalidItemTrace[invalidItemTrace.length - 1]);
+        log.info("Illegal item not supported: {}", invalidItemTrace[invalidItemTrace.length - 1]);
         ClientUI.showAlert(ClientUI.AlertLevel.ERROR, "Error: Illegal item not supported: " + invalidItemTrace[invalidItemTrace.length - 1]);
         stop(bot, "Illegal item not supported: " + invalidItemTrace[invalidItemTrace.length - 1]);
     }
@@ -532,7 +546,7 @@ public class Utils {
 
 
     public static void setupCannon(Bot bot, Coordinate location) {
-        log.info("Walking to cannon point: " + location.toString());
+        log.info("Walking to cannon point: {}", location.toString());
         location.click();
         delayWhileNotIdle(750, 1000);
         SpriteItem cannonBase = Inventory.getItems("Cannon base").first();
@@ -647,6 +661,9 @@ public class Utils {
         } else if (message.equals("Dusk is defending himself with his wing! He absorbs the attack.")) {
             log.info("Correcting GG P3 mistake.");
             interruptCombatEvent(bot);
+        } else if (message.equals("Arghhh!")) {
+            log.info("Dusk Ring Attack Incoming");
+            bot.getCombatVariables().resetScene(bot);
         }
     }
 
@@ -682,7 +699,6 @@ public class Utils {
 
     private static void handleVorkathUnfreeze(Bot bot) {
         log.info("Vorkath zombie event ended.");
-        bot.getCombatVariables().setEventStep(0);
         noCombatEvent(bot);
     }
 
@@ -740,5 +756,28 @@ public class Utils {
         delay(2000, 2500);
         ClientUI.showAlert(ClientUI.AlertLevel.ERROR, "Out of ammunition, stopping bot.");
         stop(bot, "Out of ammunition, stopping bot.");
+    }
+
+    public static void attachListeners(Bot bot){
+        bot.getEventDispatcher().addListener(bot);
+        bot.getEventDispatcher().addListener(bot.getNearbyPlayerListener());
+        bot.getEventDispatcher().addListener(bot.getSlayerListener());
+        bot.getEventDispatcher().addListener(bot.getCombatListener());
+        bot.getEventDispatcher().addListener(bot.getCannonListener());
+        bot.getEventDispatcher().addListener(bot.getThrallListener());
+        bot.getEventDispatcher().addListener(bot.getDebugListener());
+        bot.getEventDispatcher().addListener(bot.getStuckListener());
+        bot.getEventDispatcher().addListener(bot.getRunListener());
+    }
+
+    public static void removeListeners(Bot bot){
+        bot.getEventDispatcher().removeListener(bot.getNearbyPlayerListener());
+        bot.getEventDispatcher().removeListener(bot.getSlayerListener());
+        bot.getEventDispatcher().removeListener(bot.getCombatListener());
+        bot.getEventDispatcher().removeListener(bot.getCannonListener());
+        bot.getEventDispatcher().removeListener(bot.getThrallListener());
+        bot.getEventDispatcher().removeListener(bot.getStuckListener());
+        bot.getEventDispatcher().removeListener(bot.getDebugListener());
+        bot.getEventDispatcher().removeListener(bot.getRunListener());
     }
 }

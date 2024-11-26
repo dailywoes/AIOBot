@@ -3,7 +3,6 @@ package com.runemate.dailywoes.aiobot.Listeners;
 import com.runemate.dailywoes.aiobot.Data.*;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Data.GameData.ItemsData;
-import com.runemate.dailywoes.aiobot.Data.Monster;
 import com.runemate.dailywoes.aiobot.Data.GameData.MonstersData;
 import com.runemate.dailywoes.aiobot.Data.SettingsData.AttackStyles.AttackStyles;
 import com.runemate.dailywoes.aiobot.Utils.*;
@@ -33,7 +32,6 @@ import com.runemate.game.api.script.framework.listeners.events.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.log4j.Log4j2;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +42,6 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.*;
-import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.getBuffPrayer;
 import static com.runemate.dailywoes.aiobot.Utils.ItemUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.PathingUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.SlayerUtils.bankTask;
@@ -97,10 +94,7 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
 
                 //Idle event
                 if(projectileType == 3) {
-                    DirectInput.sendMovement(bot.getCombatVariables().getPPos());
-                    bot.getCombatVariables().setPendingAction(true);
-                    bot.getCombatVariables().setEventStep(1);
-                    bot.getCombatVariables().setTarget(null);
+                    interruptCombatEvent(bot);
                 }
             }
         }catch(Exception e){
@@ -119,7 +113,7 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
     }
 
     public void onGameObjectSpawned(GameObjectSpawnEvent event) {
-        if (debug) log.info("GAMEOBJECT SPAWNED: id:" + event.getEventObject().getId() + " " + event);
+        if (debug) log.info("GAMEOBJECT SPAWNED: id:{} {}", event.getEventObject().getId(), event);
         try{
             if (event.getEventObject().getId() == 31686 ||
                     event.getEventObject().getId() == 31687 ||
@@ -254,12 +248,15 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
             List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
             Npc source = (Npc) event.getSource();
             for (Monster monster : monsters) {
-                if (!source.equals(monster.getMonster())) continue;
+                log.info("monster index: {} - source index: {}", monster.getIndex(), source.getIndex());
+                if (source.getIndex() != monster.getIndex()) continue;
                 String name = convertName(monster.getName());
                 isAOEAttack(monster, event.getAnimationId());
-                isDelayedAttack(monsters.indexOf(monster), event.getAnimationId());
                 isSpecialAttack(event.getAnimationId());
+
+                isDelayedAttack(monsters.indexOf(monster), event.getAnimationId());
                 isAlternatingAttack(name, monsters.indexOf(monster), event.getAnimationId());
+                log.info("resetting animation ticks");
                 monster.resetAttackTicks(event.getAnimationId());
             }
         }catch(Exception e){
@@ -377,7 +374,7 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
     }
 
     public void monsterDeathEvent(Monster monster){
-        log.info(monster.getName() + " has died.");
+        log.info("{} has died.", monster.getName());
         if(Objects.equals(convertName(monster.getName()), "JAL_MEJRAH")){
             bot.getCombatVariables().getBat().clear();
         }else if(Objects.equals(convertName(monster.getName()), "JAL_AK")){
@@ -462,13 +459,13 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
         switch (animationId) {
             case 7581 -> {if (Objects.equals(name, "JAL_AK")) log.info("Jal-Ak Mage Attack");}
             case 7583 -> {if (Objects.equals(name, "JAL_AK")) log.info("Jal-Ak Range Attack");}
-            case 7797 -> {
+            case 7800 -> {
                 log.info("Dusk P4 Melee Attack");
-                bot.getCombatVariables().getMonsters().get(i).setAlternate(2);
+                bot.getCombatVariables().getMonsters().get(i).setAlternate(1);
             }
             case 7801 -> {
                 log.info("Dusk P4 Range Attack");
-                bot.getCombatVariables().getMonsters().get(i).setAlternate(1);
+                bot.getCombatVariables().getMonsters().get(i).setAlternate(2);
             }
             case 8235, 8242, 8249, 8255 -> {
                 log.info("Hydra Range Attack");
@@ -649,7 +646,7 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
             int wave = bot.getCombatVariables().getEventCounter();
             if (wave >= 25) {
                 Utils.stop(bot, "Thanks for trying out the trial version, please use premium to get further");
-            } else if (monsters.size() > 0 && monsters.stream().filter(jal_zek).toList().size() > 0) {
+            } else if (!monsters.isEmpty() && !monsters.stream().filter(jal_zek).toList().isEmpty()) {
                 Utils.stop(bot, "Thanks for trying out the trial version, please use premium to get further");
             }
         }
@@ -673,13 +670,14 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
         if (abstractBot != null && !abstractBot.isPaused()) {
             if (isActive) {
                 if (player != null) {
-
                     activatePrayers();
                     checkForTrialVersion();
                     decrementCooldownsAndResetDICount();
                     bot.getCombatVariables().setPPos(player.getServerPosition());
                     if(bot.getCombatVariables().isConsumablesListener()) checkConsumables();
-                    checkSurroundings();
+
+                    checkForMonsters();
+
                     if (!bot.getCombatVariables().getMonsters().isEmpty()) {
                         bot.getCombatVariables().setWaveTicks(bot.getCombatVariables().getWaveTicks() + 1);
                         bot.getCombatVariables().setPendingAttack(false);
@@ -688,6 +686,7 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
                         target = null;
                         checkForLOS(false, false, null, false);
                         if (bot.getSlayerVariables().isBossTask()) {
+                            checkMonstersId();
                             checkMonstersPos();
                             checkMonstersArea();
                             checkForMonsterTiles();
@@ -861,7 +860,7 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
             } else {
                 if (!haveFood(p) && bot.getParams()[2].equals("0")) {
                     //check for food on ground first
-                    log.info("Run out of " + p + ", banking.");
+                    log.info("Run out of {}, banking.", p);
                     bankTask(bot);
                 } else {
                     eatFood(p);
@@ -980,11 +979,6 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
         return checkPotion(bot, condition, bot.getParams()[2].equals("0"), bot.getParams()[2].equals("0"), p, "Drink");
     }
 
-    public void checkSurroundings() {
-        checkForMonsters();
-        log.info("1.5");
-    }
-
     public void checkMonstersArea() {
         List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
         for (Monster monster : monsters) {
@@ -996,6 +990,13 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
         List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
         for (Monster monster : monsters) {
             monster.setMoving(monster.getNpc().isMoving());
+        }
+    }
+
+    public void checkMonstersId() {
+        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
+        for (Monster monster : monsters) {
+            monster.setId(monster.getNpc().getId());
         }
     }
 
@@ -1072,8 +1073,7 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
     public void checkPrayerPriority(boolean movedEvent, boolean futureMovement, Coordinate futurePos) {
         if(bot.getSlayerVariables().isBossTask()){
             checkForAttacks(movedEvent, futureMovement, futurePos);
-        }
-        else{
+        }else{
             checkForDefaultPrayer();
         }
         handlePrayers();
@@ -1115,7 +1115,7 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
                     //log.info("monster might see us next tick, turning on LOS");
                     monster.setLOS(true);
                 }else{
-                    //log.info("monster wont see us next tick, turning off LOS");
+                    //log.info("monster won't see us next tick, turning off LOS");
                     monster.setLOS(false);
                 }
             } else if (!monsterInRange || !monsterHasLOS(bot, monster, mNextArea, pPos)) {
@@ -1324,10 +1324,17 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
     }
 
     private void addNewMonsters() {
+        Player player = Players.getLocal();
+        if(player == null) return;
+
         ArrayList<Npc> newMonsters = new ArrayList<>(Npcs.newQuery()
                 .actions("Disturb", "Attack")
                 .within(Players.getLocal().getServerPosition().getArea().grow(40, 40))
                 .results());
+
+        for (Npc newMonster : newMonsters) {
+            log.info("new monster: {}, monster Id: {}", newMonster.getName(), newMonster.getId());
+        }
 
         List<Integer> existingMonsterIndexes = getMonsterIndexes(bot.getCombatVariables().getMonsters());
         List<Integer> deadMonsterIndexes = getMonsterIndexes(bot.getCombatVariables().getDeadMonsters());
@@ -1378,10 +1385,8 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
     public void checkForMonsterTiles() {
         ArrayList<Coordinate> bit25Coordinates = new ArrayList<>();
         ArrayList<Coordinate> bit26Coordinates = new ArrayList<>();
-        log.info("1.6");
         //TODO check if this interferes with GG
         List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
-        log.info("1.7");
         for (Monster monster : monsters) {
             int mTicks = monster.getTicks();
             bit25Coordinates.addAll(monster.getArea().getCoordinates());
@@ -1394,7 +1399,6 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
                 bit26Coordinates.addAll(monster.getArea().getCoordinates());
             }
         }
-        log.info("1.8");
         ArrayList<Coordinate> sceneCoords = new ArrayList<>(bot.getCombatVariables().getSceneCoords());
         for (Coordinate c : sceneCoords) {
             addOrRemoveCollisionFlags(c, 25, bit25Coordinates.contains(c));
@@ -1500,13 +1504,31 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
     }
 
     private void findPrimaryPrayerTarget(List<Monster> monsters, Coordinate playerPos, boolean movedEvent) {
-        int targetID = 0;
         List<Integer> prayerPriority = bot.getCombatVariables().getPrayerPriority();
+        int targetID = 0;
 
         for (Monster monster : monsters) {
             if (shouldSkipMonster(monster)) continue;
 
             if (isMonsterInAttackRange(monster, playerPos, movedEvent)) {
+                targetID = updatePrayerTarget(monster, targetID, prayerPriority);
+            }
+        }
+    }
+
+    private void findSecondaryPrayerTarget(List<Monster> monsters) {
+        List<Integer> prayerPriority = bot.getCombatVariables().getPrayerPriority();
+        int targetID = 0;
+
+        for (Monster monster : monsters) {
+            if (shouldSkipMonster(monster)) continue;
+
+            if (
+                    //COMMENTING THIS OUT FOR DUSK/DAWN TESTING
+                    //!Objects.equals(bot.getSlayerVariables().getBoss().getKey(), "TZKAL_ZUK") ||
+                    (Objects.equals(convertName(monster.getName()), "JAL_AK") &&
+                    monster.getLastLOSTicks() <= 2)
+            ) {
                 targetID = updatePrayerTarget(monster, targetID, prayerPriority);
             }
         }
@@ -1604,21 +1626,12 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
         return monster.isLOS() && (monster.getTicks() == 1 || monster.getTicks() < 0);
     }
 
-    private void findSecondaryPrayerTarget(List<Monster> monsters) {
-        for (Monster monster : monsters) {
-            if (Objects.equals(convertName(monster.getName()), "JAL_AK") &&
-                    monster.getLastLOSTicks() <= 2) {
-                updatePrayerTarget(monster, 0, bot.getCombatVariables().getPrayerPriority());
-            }
-        }
-    }
-
     public void checkForDefaultPrayer() {
         log.info("Checking for default prayer target");
         List<Monster> monsters = CombatUtils.getAvailableMonstersTargetingPlayer(bot, Players.getLocal());
-        monsters = monsters.stream().filter((m) -> !jal_nib.test(m) && !jal_mejRah.test(m) &&
-                !jal_ak.test(m) && !jal_ak_mini.test(m) && !jal_imKot.test(m) && !yt_hurKot.test(m)).toList();
-        log.info("Monsters targeting player: " + monsters.size());
+//        monsters = monsters.stream().filter((m) -> !jal_nib.test(m) && !jal_mejRah.test(m) &&
+//                !jal_ak.test(m) && !jal_ak_mini.test(m) && !jal_imKot.test(m) && !yt_hurKot.test(m)).toList();
+        log.info("Monsters targeting player: {}", monsters.size());
         if(!monsters.isEmpty()){
             prayerTarget = monsters.get(0).getNpc();
         }

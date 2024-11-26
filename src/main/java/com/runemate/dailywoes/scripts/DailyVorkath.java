@@ -62,6 +62,7 @@ public class DailyVorkath extends Bot {
         return new RootTask<>(this);
     }
 
+    @SuppressWarnings("TrailingWhitespacesInTextBlock")
     @Override
     public String[] instructionsSettings() {
         return new String[]{

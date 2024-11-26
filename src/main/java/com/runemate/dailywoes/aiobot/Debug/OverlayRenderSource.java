@@ -1,7 +1,6 @@
-package com.runemate.dailywoes.aiobot.Utils;
+package com.runemate.dailywoes.aiobot.Debug;
 
 import java.util.*;
-import java.util.concurrent.*;
 
 public interface OverlayRenderSource {
 

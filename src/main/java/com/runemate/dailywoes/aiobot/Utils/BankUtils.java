@@ -346,8 +346,8 @@ public class BankUtils {
                 );
             }
         }
-        log.info("Spell runes are: " + bot.getBankVariables().getSpellRunes());
-        log.info("Spell runes qtys are: " + bot.getBankVariables().getSpellRunesQtys());
+        log.info("Spell runes are: {}", bot.getBankVariables().getSpellRunes());
+        log.info("Spell runes qtys are: {}", bot.getBankVariables().getSpellRunesQtys());
     }
 
     private static String tool = "";
@@ -466,7 +466,7 @@ public class BankUtils {
     public static boolean withdraw(Bot bot, String i, int qty) {
         if (Bank.contains(i)) {
             if (!Inventory.isFull()) {
-                log.info("quantity: " + qty);
+                log.info("quantity: {}", qty);
                 return Bank.withdraw(i, qty);
             } else {
                 log.info("Inventory is somehow full, resetting banking.");
@@ -521,7 +521,7 @@ public class BankUtils {
     }
 
     public static void addAdditionalItems(Bot bot, String item) {
-        log.info("Task specific item is: " + item);
+        log.info("Task specific item is: {}", item);
         if (!item.equals("ANTI_FIRE") && !item.equals("ANTI_POISON")) {
             if (itemOrEquipment(ItemsData.getItem(item).getName())) {
                 replaceEquipment(bot);
@@ -533,7 +533,7 @@ public class BankUtils {
     }
 
     public static boolean checkIfWeHaveItem(Bot bot, ItemsData.Item item, int qty) {
-        log.info("checking if we have: " + item.getName() + ".");
+        log.info("checking if we have: {}.", item.getName());
         boolean flag;
 
         if (item.hasVariants()) {
@@ -711,7 +711,7 @@ public class BankUtils {
                 Varbit RUNE_POUCH_RUNE3 = Varbits.load(1623);
                 //public static final int RUNE_POUCH_RUNE4 = 14285;
                 for (String rune : bot.getBankVariables().getSpellRunes()) {
-                    log.info("checking if we have: " + ItemsData.getItem(rune).getName() + ".");
+                    log.info("checking if we have: {}.", ItemsData.getItem(rune).getName());
                     if(bot.getBankVariables().getSpellRunes().indexOf(rune) > 2){
                         if (!checkIfWeHaveItem(bot, ItemsData.getItem(rune), bot.getBankVariables().getSpellRunesQtys().get(bot.getBankVariables().getSpellRunes().indexOf(rune)))) return false;
                     }else{
@@ -744,10 +744,10 @@ public class BankUtils {
         //TODO case for divine rune pouch
         if(bot.getBankVariables().getSpellRunes().size() > 3){
             for (String rune : bot.getBankVariables().getSpellRunes().subList(0, 3)) {
-                log.info("Rune id is: " + RunesData.getRune(rune).getRunepouchID());
-                log.info("Rune id is: " + RUNE_POUCH_RUNE1.getValue());
-                log.info("Rune id is: " + RUNE_POUCH_RUNE2.getValue());
-                log.info("Rune id is: " + RUNE_POUCH_RUNE3.getValue());
+                log.info("Rune id is: {}", RunesData.getRune(rune).getRunepouchID());
+                log.info("Rune id is: {}", RUNE_POUCH_RUNE1.getValue());
+                log.info("Rune id is: {}", RUNE_POUCH_RUNE2.getValue());
+                log.info("Rune id is: {}", RUNE_POUCH_RUNE3.getValue());
                 if(!(
                         RunesData.getRune(rune).getRunepouchID() == RUNE_POUCH_RUNE1.getValue() ||
                                 RunesData.getRune(rune).getRunepouchID() == RUNE_POUCH_RUNE2.getValue() ||

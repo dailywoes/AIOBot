@@ -37,7 +37,7 @@ public class HandleNPC extends LeafTask {
             }
         } else {
             bot.getSlayerVariables().setState(SlayerStates.PATHING_SETUP);
-            log.info("Unable to find " + npcName);
+            log.info("Unable to find {}", npcName);
             retry(bot, "Unable to find " + npcName);
         }
     }

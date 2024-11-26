@@ -92,7 +92,7 @@ public class TraversalController extends TraversalView {
             }
         }
 
-        if(traversalSettings.size() == 0) return;
+        if(traversalSettings.isEmpty()) return;
 
         try {
             getProps().getPohFairyRing().setValue(Boolean.valueOf(traversalSettings.get(0).split(":")[1]));

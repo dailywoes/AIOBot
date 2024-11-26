@@ -2,14 +2,10 @@ package com.runemate.dailywoes.aiobot.Data;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.runemate.dailywoes.Bot;
-import com.runemate.dailywoes.aiobot.Data.GameData.ItemsData;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.Map;
-
-import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.dusk;
 
 public class AddTag {
 

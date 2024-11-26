@@ -171,7 +171,7 @@ public class EquipmentUtils {
     }
 
     public static boolean checkIfWeHaveEquipment(Bot bot, ArrayList<String> equipment) {
-        log.info("Check equipment items: " + equipment);
+        log.info("Check equipment items: {}", equipment);
         if (equipment.isEmpty()) return true;
 
         for (String itemName : equipment) {
@@ -186,7 +186,7 @@ public class EquipmentUtils {
     }
 
     public static ArrayList<Integer> getMissingEquipment(Bot bot, ArrayList<String> equipment) {
-        log.info("Check equipment items: " + equipment);
+        log.info("Check equipment items: {}", equipment);
         ArrayList<Integer> missingIndexes = new ArrayList<>();
         if (equipment.isEmpty()) return missingIndexes;
 
@@ -209,21 +209,25 @@ public class EquipmentUtils {
     public static boolean equipItem(Bot bot, String itemName, boolean useDI) {
         if (Equipment.contains(itemName)) return true;
 
-
         SpriteItem item = Inventory.newQuery().names(itemName).results().first();
-        if (item == null) return handleMissingItem(bot, itemName);
+        if (item == null) {
+            handleMissingItem(bot, itemName);
+            return false;
+        }
 
         if (!Bank.isOpen()) handleTwoHandedWeapon(bot, item);
 
         return attemptEquip(bot, item, itemName, useDI);
     }
 
-    private static boolean handleMissingItem(Bot bot, String itemName) {
-        if (convertName(itemName).equals("DRAMEN_STAFF") ||
-                convertName(itemName).equals("LUNAR_STAFF")) {
-            bankTask(bot);
-        }
-        return false;
+    private static void handleMissingItem(Bot bot, String itemName) {
+//        if (convertName(itemName).equals("DRAMEN_STAFF") ||
+//                convertName(itemName).equals("LUNAR_STAFF")) {
+//            bankTask(bot);
+//        }
+//        return false;
+        log.info("Item not found: {}, banking.", itemName);
+        bankTask(bot);
     }
 
     private static void handleTwoHandedWeapon(Bot bot, SpriteItem item) {

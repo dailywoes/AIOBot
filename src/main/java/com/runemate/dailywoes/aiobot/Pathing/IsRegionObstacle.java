@@ -30,7 +30,7 @@ public class IsRegionObstacle extends BranchTask {
     public boolean validate() {
         String obstacle = bot.getPathingVariables().getObstacles().get(0);
         obstacleType = bot.getPathingVariables().getObstacleTypes().get(0);
-        log.info("Obstacle type is: " + obstacleType);
+        log.info("Obstacle type is: {}", obstacleType);
         if(obstacleType == 1 && GameObjectsData.getGameObject(obstacle).isInstanced()){
             log.info("Obstacle is instanced");
             String objectName = GameObjectsData.getGameObject(obstacle).getName();
@@ -44,7 +44,7 @@ public class IsRegionObstacle extends BranchTask {
             log.info("Obstacle is NOT instanced");
             String[] obstacleCoord = PathingUtils.getObstacleCoord(bot, obstacle, obstacleType);
             if(obstacleCoord != null){
-                log.info("Obstacle coords are: " + Arrays.toString(obstacleCoord));
+                log.info("Obstacle coords are: {}", Arrays.toString(obstacleCoord));
                 obstacleArea = createNewArea(obstacleCoord, 10);
             }else{
                 obstacleArea = null;

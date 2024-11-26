@@ -4,7 +4,6 @@ import com.runemate.dailywoes.aiobot.BotStates.PathingStates.PathingStates;
 import com.runemate.dailywoes.aiobot.Data.*;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Data.GameData.GameObjectsData;
-import com.runemate.dailywoes.aiobot.Data.Monster;
 import com.runemate.dailywoes.aiobot.Data.GameData.NPCsData;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.Player;
@@ -51,14 +50,14 @@ public class PathingUtils {
             String teleport;
 
 
-            log.info("HELLO bank additional variables are: " + bot.getBankVariables().getAdditionalItems());
+            log.info("HELLO bank additional variables are: {}", bot.getBankVariables().getAdditionalItems());
             if(bot.getGeneralVariables().getPathingState() == PathingStates.DONE){
                 teleport = bot.getSlayerVariables().getMaster().getTeleport();
             }else{
                 teleport = bot.getSlayerVariables().getTask().getTeleport();
             }
 
-            log.info("Teleport is: " + teleport);
+            log.info("Teleport is: {}", teleport);
             if(teleport.equals("FAIRY")){
                 if(bot.getBankVariables().getAdditionalItems().contains("DRAMEN_STAFF")) {
                     log.info("We need to equip fairy ring staff");
@@ -261,7 +260,7 @@ public class PathingUtils {
         }else if(moveX && !moveY){
             Coordinate nextPos = new Coordinate(mPos.getX() + xDif, mPos.getY(), mPos.getPlane());
             if(getMonsterArea(monster, nextPos).contains(Players.getLocal().getServerPosition())){
-                //log.info("Moving left-right would put us under the monster, so Monster wont move");
+                //log.info("Moving left-right would put us under the monster, so Monster won't move");
                 return mPos;
             }else{
                 //log.info("Monster will move left-right");
@@ -278,10 +277,10 @@ public class PathingUtils {
             Coordinate pDiag = new Coordinate(Players.getLocal().getServerPosition().getX() - xDif, Players.getLocal().getServerPosition().getY() - yDif, mPos.getPlane());
 
             if(getMonsterArea(monster, nextPos).contains(Players.getLocal().getServerPosition())){
-                //log.info("Moving up-down would put us under the monster, so Monster wont move");
+                //log.info("Moving up-down would put us under the monster, so Monster won't move");
                 return mPos;
             }else if(monster.getArea().contains(pDiag) && !monster.getArea().contains(pNS) && !monster.getArea().contains(pEW)) {
-                //log.info("Monster likely corner trapped, so Monster wont move");
+                //log.info("Monster likely corner trapped, so Monster won't move");
                 monster.setStuck(true);
                 return mPos;
             }else{
@@ -298,7 +297,7 @@ public class PathingUtils {
 
     public static Path buildPathing(Bot bot, Coordinate location, String teleport) {
         Pathfinder pathfinder = Pathfinder.create(bot);
-        log.info("Building Pathfinder Path to " + location.toString());
+        log.info("Building Pathfinder Path to {}", location.toString());
         //log.info("bot.getConfig().isHOUSE_FAIRY_RING(): " + bot.getConfig().isHOUSE_FAIRY_RING());
         POH poh;
         Portal portal;
@@ -316,7 +315,7 @@ public class PathingUtils {
                     .nexusPortal(portal)
                     .portal(portal)
                     .build();
-            log.info("Teleport portal is: " + portal);
+            log.info("Teleport portal is: {}", portal);
         }catch(Exception e){
             poh = POH.builder()
                     .mountedGlory(bot.getConfig().isHOUSE_GLORY())
@@ -344,7 +343,7 @@ public class PathingUtils {
             if (isNpcOrObjectOrCoord(s) == 1) {
                 if (GameObjectsData.getGameObject(s).getItem(bot) != null) {
                     String item = GameObjectsData.getGameObject(s).getItem(bot).getKey();
-                    log.info("Adding " + item + " to required Items.");
+                    log.info("Adding {} to required Items.", item);
                     if (pathingItems.contains(item)) {
                         pathingItemsCount.set(pathingItems.indexOf(item), pathingItemsCount.get(pathingItems.indexOf(item)) + 1);
                     } else {
@@ -406,14 +405,14 @@ public class PathingUtils {
     }
 
     public static void setPathing(Bot bot, String destination, ArrayList<String> obstacles) {
-        log.info("Destination is: " + String.join(",", destination));
+        log.info("Destination is: {}", String.join(",", destination));
         bot.getPathingVariables().setDestination(destination.split(", "));
         bot.getPathingVariables().setDestinationType(isNpcOrObjectOrCoord(destination));
         setObstaclesAndTypes(bot, obstacles);
     }
 
     public static void setObstaclesAndTypes(Bot bot, ArrayList<String> obstacles) {
-        log.info("Obstacles are: " + String.join(",", obstacles));
+        log.info("Obstacles are: {}", String.join(",", obstacles));
         ArrayList<Integer> obstacleTypes = new ArrayList<>();
         for (String obstacle : obstacles) {
             obstacleTypes.add(isNpcOrObjectOrCoord(obstacle));
@@ -439,7 +438,7 @@ public class PathingUtils {
                             bot.getPathingVariables().removeObstacle();
                             delayWhileMoving(100, 150);
                             delayWhileNotIdle(100, 150);
-                            log.info("Removing " + var3 + " from obstacles");
+                            log.info("Removing {} from obstacles", var3);
                         }
                     }
                     delayWhileNotIdle(200, 250);
@@ -468,7 +467,7 @@ public class PathingUtils {
                     bot.getPathingVariables().removeObstacle();
                     delayWhileMoving(100, 150);
                     delayWhileNotIdle(100, 150);
-                    log.info("Removing " + var3 + " from obstacles.");
+                    log.info("Removing {} from obstacles.", var3);
                     break;
                 }
                 delayWhileNotIdle(200, 250);
@@ -604,7 +603,7 @@ public class PathingUtils {
         ArrayList<Coordinate> dangerCoords = new ArrayList<>(dangerArea.getCoordinates());
         targetCoords.removeAll(dangerCoords);
         Coordinate safe = nearestSafeCoordinate(bot, targetCoords);
-        log.info("safe tile is: " + safe);
+        log.info("safe tile is: {}", safe);
         if (safe == null){
             targetCoords = new ArrayList<>(targetArea.getArea().grow(1, 1).getCoordinates());
             targetCoords.removeAll(dangerCoords);
@@ -632,14 +631,12 @@ public class PathingUtils {
                 return true;
             }
         }
-        if (((flags >> 8) & 1) == 1) {
-            return true;
-        }
-        return false;
+        return ((flags >> 8) & 1) == 1;
     }
 
     public static boolean checkDanger(int flags, int type) {
         if (((flags >> type) & 1) == 1) {
+            log.info("Ring Attack (should see 15)");
             return true;
         }
         return false;

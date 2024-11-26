@@ -3,7 +3,6 @@ package com.runemate.dailywoes.aiobot.Utils;
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Data.*;
 import com.runemate.dailywoes.aiobot.Data.GameData.*;
-import com.runemate.dailywoes.aiobot.Data.Monster;
 import com.runemate.dailywoes.aiobot.Data.SettingsData.AttackStyles.AttackStyles;
 import com.runemate.dailywoes.scripts.*;
 import com.runemate.game.api.hybrid.entities.GameObject;
@@ -147,10 +146,10 @@ public class CombatUtils {
         m.setTicks(-1);
         m.setLOS(true);
         m.setAlive(true);
-        m.setDelay(false);
         m.setMoving(false);
         m.setMonster(mData);
         m.setNpc(newMonster);
+        m.setDoubleAttack(false);
         m.setPrayerOverride(null);
         m.setId(newMonster.getId());
         m.setArea(getMonsterArea(m));
@@ -163,7 +162,7 @@ public class CombatUtils {
         m.setTagged(false);
         //TODO tag
         //m.setTag(mData.isTag());
-        m.setTag(true);
+        m.setTag(false);
 
         m.setHp(m.getNpc().getActiveDefinition().getCombatLevels().get(Skill.CONSTITUTION));
         return m;
@@ -289,24 +288,24 @@ public class CombatUtils {
         Monster currentTarget = bot.getCombatVariables().getTarget();
 
         for (Monster potentialTarget : monsters) {
-            log.info("Checking potential target: {}", potentialTarget.toString());
+            //log.info("Checking potential target: {}", potentialTarget.toString());
             //Is the monster a priority target
             if (!isPriorityTarget(bot, potentialTarget)) continue;
 
-            log.info("Monster is a priority target");
+            //log.info("Monster is a priority target");
 
             //Do we care about LOS and does the monster have LOS
             if (!isTargetInSight(potentialTarget, inLOS)) continue;
 
-            log.info("Monster has LOS");
+            //log.info("Monster has LOS");
 
             //Do we care about being in range and are we in range
             if(!isTargetInRange(potentialTarget, player, inRange)) continue;
 
-            log.info("Monster is in range");
+            //log.info("Monster is in range");
 
             currentTarget = updateTargetIfBetter(bot, player, currentTarget, potentialTarget);
-            log.info("After checking, new target is: {}", currentTarget.toString());
+            //log.info("After checking, new target is: {}", currentTarget.toString());
         }
 
         return currentTarget;
@@ -453,7 +452,7 @@ public class CombatUtils {
             return;
         }
 
-        log.info("dangerousMonsters is: " + dangerousMonsters);
+        log.info("dangerousMonsters is: {}", dangerousMonsters);
 
         Coordinate occupiedInRange = null;
         List<Coordinate> occupied = new ArrayList<>(getMonsterOccupiedCoordinates(dangerousMonsters, false));
@@ -530,8 +529,8 @@ public class CombatUtils {
             log.info("Checking for DAWN_P3 Event.");
             DAWN_P3.setEvent(bot, player);
         } else if (monsters.stream().anyMatch(dusk)) {
-            log.info("Checking for DUSK_EVENTS Event.");
-            DUSK_EVENTS.setEvent(bot, player);
+            log.info("Checking for DUSK_P4 Event.");
+            DUSK_P4.setEvent(bot, player);
         }
         log.info("Checking for OFF_TICKING Event.");
         checkForSameTickDangers(bot, player, player.getServerPosition().getArea().grow(10, 10));
@@ -697,20 +696,15 @@ public class CombatUtils {
     }
 
     public static boolean checkIfAlreadyAttacking(Bot bot, Player player, Monster monster){
-        log.info("Did we even do this 1");
         if(player == null) return true;
-        if (monster == null || !monster.getNpc().isValid()) return true;
 
-        log.info("Did we even do this 2");
+        if (monster == null || !monster.getNpc().isValid()) return true;
 
         Npc pTarget = (Npc) player.getTarget();
         return pTarget != null && pTarget.getIndex() == monster.getIndex();
     }
 
     public static void attackingFlow(Bot bot, Player player, Monster monster) throws NullPointerException {
-        log.info("Attacking flow");
-        log.info("Pending action is: {}", bot.getCombatVariables().isPendingAction());
-        log.info("Pending attack is: {}", bot.getCombatVariables().isPendingAttack());
         if (bot.getCombatVariables().isPendingAction()) return;
         if (bot.getCombatVariables().isPendingAttack()) return;
         if (checkIfAlreadyAttacking(bot, player, monster)) return;
@@ -719,22 +713,13 @@ public class CombatUtils {
         String mName = monster.getName();
         if (mName == null || mArea == null) return;
 
-        log.info("we made it here 1");
-
         //TODO come back to this
         //if (MonstersData.getMonster(convertName(mName)).getIgnore()) return;
 
         CombatGauge healthBar = monster.getNpc().getHealthGauge();
         if (healthBar != null && healthBar.getCurrentWidth() == 0) return;
 
-//        if(Magic.getAutocastingSpell() != null){
-//            //if(!areWeUsingEventEquipment(bot, AttackStyles.NIBBLER_FREEZE, false)) return;
-//        }else{
-//
-//        }
         if(areWeNotUsingCorrectEquipment(bot, player, monster, false)) return;
-
-        log.info("We made it here 2");
 
         //TODO BELOW THIS SHOULD NEVER FIRE DURING INFERNO WAVES? NEEDS TESTING?
         //If attacking will move us, we should walk into range first
@@ -892,6 +877,7 @@ public class CombatUtils {
         bot.getCombatVariables().setCombatEvent(false);
         bot.getCombatVariables().setOffTicking(false);
         bot.getCombatVariables().setArrived(false);
+        bot.getCombatVariables().setEventStep(0);
     }
 
     public static boolean safeHealOrNibblersCheck(List<Monster> monsters, boolean unique){

@@ -13,14 +13,12 @@ import com.runemate.game.api.hybrid.location.Area;
 import com.runemate.game.api.hybrid.location.Coordinate;
 import com.runemate.game.api.hybrid.region.Players;
 import com.runemate.game.api.hybrid.util.collections.Pair;
-import com.runemate.game.api.script.framework.listeners.events.ProjectileLaunchEvent;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.log4j.Log4j2;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Stack;
 
 @Getter
 @Setter

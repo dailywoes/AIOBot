@@ -44,7 +44,7 @@ public class HandleEvent extends LeafTask {
                     }
                     if(goal == null) return;
 
-                    if(bot.getCombatVariables().getPathCoords() != null && (bot.getCombatVariables().getPathCoords().size() == 0 || player.getServerPosition().equals(bot.getCombatVariables().getPathCoords().get(0)))){
+                    if(bot.getCombatVariables().getPathCoords() != null && (bot.getCombatVariables().getPathCoords().isEmpty() || player.getServerPosition().equals(bot.getCombatVariables().getPathCoords().get(0)))){
                         PathingUtils.generateAndWalkPath(bot, pPos, goal, false, false);
                     }
                 } else {
@@ -72,7 +72,7 @@ public class HandleEvent extends LeafTask {
                             }
                         }
                         if(bot.getCombatVariables().getDISpell() == 0) bot.getCombatVariables().setDISpell(4);
-                        log.info("Casting " + bot.getCombatVariables().getEventSpell() + " on " + bot.getCombatVariables().getEventTarget());
+                        log.info("Casting {} on {}", bot.getCombatVariables().getEventSpell(), bot.getCombatVariables().getEventTarget());
                         DirectInput.sendSpellCastOn(bot.getCombatVariables().getEventSpell(), bot.getCombatVariables().getEventTarget().getNpc());
                         delayWhileWaitingForAttackAnimation(0, 600);
                         //if(bot.getCombatVariables().getWaveTicks() != 0)

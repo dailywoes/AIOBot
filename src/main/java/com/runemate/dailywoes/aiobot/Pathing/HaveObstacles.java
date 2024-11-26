@@ -21,7 +21,7 @@ public class HaveObstacles extends BranchTask {
     @Override
     public TreeTask successTask() {
         log.info("There are obstacles to destination");
-        log.info("Obstacles are " + String.join(",", bot.getPathingVariables().getObstacles()));
+        log.info("Obstacles are {}", String.join(",", bot.getPathingVariables().getObstacles()));
         return new IsRegionObstacle(bot, player);
     }
 

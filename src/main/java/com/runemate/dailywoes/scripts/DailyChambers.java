@@ -4,11 +4,14 @@ import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Data.*;
 import com.runemate.dailywoes.aiobot.Data.Variables.*;
 
+import com.runemate.dailywoes.aiobot.Utils.Utils;
 import com.runemate.game.api.script.framework.listeners.events.MenuInteractionEvent;
 import com.runemate.game.api.script.framework.tree.TreeTask;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.log4j.Log4j2;
+
+import static com.runemate.dailywoes.aiobot.Utils.Utils.attachListeners;
 
 @Getter
 @Setter
@@ -34,25 +37,12 @@ public class DailyChambers extends Bot {
         //1 doesn't bank when empty
         params[2] = "1";
 
-        this.getEventDispatcher().addListener(this);
-        this.getEventDispatcher().addListener(getNearbyPlayerListener());
-        this.getEventDispatcher().addListener(getSlayerListener());
-        this.getEventDispatcher().addListener(getCombatListener());
-        this.getEventDispatcher().addListener(getCannonListener());
-        this.getEventDispatcher().addListener(getThrallListener());
-        this.getEventDispatcher().addListener(getStuckListener());
-        this.getEventDispatcher().addListener(getRunListener());
+        attachListeners(this);
     }
 
     @Override
     public void removeListeners(){
-        this.getEventDispatcher().removeListener(getNearbyPlayerListener());
-        this.getEventDispatcher().removeListener(getSlayerListener());
-        this.getEventDispatcher().removeListener(getCombatListener());
-        this.getEventDispatcher().removeListener(getCannonListener());
-        this.getEventDispatcher().removeListener(getThrallListener());
-        this.getEventDispatcher().removeListener(getStuckListener());
-        this.getEventDispatcher().removeListener(getRunListener());
+        Utils.removeListeners(this);
     }
 
     @Override
@@ -60,6 +50,7 @@ public class DailyChambers extends Bot {
         return new RootTask<>(this);
     }
 
+    @SuppressWarnings("TrailingWhitespacesInTextBlock")
     @Override
     public String[] instructionsSettings() {
         return new String[]{

@@ -10,8 +10,6 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.log4j.Log4j2;
 
-import java.util.Objects;
-
 import static com.runemate.dailywoes.aiobot.Utils.Utils.delay;
 
 @Getter

@@ -59,6 +59,7 @@ public class DailyInferno extends Bot {
         return new RootTask<>(this);
     }
 
+    @SuppressWarnings("TrailingWhitespacesInTextBlock")
     @Override
     public String[] instructionsSettings() {
         if(this.getMetadata().getVariantName().contains("Prayer Helper")){
