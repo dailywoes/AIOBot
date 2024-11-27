@@ -33,6 +33,7 @@ public class GeneralProps {
     SimpleBooleanProperty thralls = new SimpleBooleanProperty(false);
     SimpleBooleanProperty flicking = new SimpleBooleanProperty(false);
     SimpleBooleanProperty emptyPotions = new SimpleBooleanProperty(false);
+    SimpleBooleanProperty useLootBrews = new SimpleBooleanProperty(false);
 
     SimpleStringProperty meleeBoost = new SimpleStringProperty(MeleePrayers.NONE.toString());
     SimpleStringProperty rangeBoost = new SimpleStringProperty(RangePrayers.NONE.toString());

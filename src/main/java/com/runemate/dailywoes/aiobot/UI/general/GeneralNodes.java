@@ -10,12 +10,12 @@ import lombok.Data;
 public class GeneralNodes {
     Label   bankLabel, usingHouseFillerLabel, usingHouseLabel, bankTeleportLabel, houseTeleportLabel, usingTeleportTabsLabel, usingTeleportTabsFillerLabel,
             slayerMasterLabel, slayerHelmetLabel,
-            thrallsLabel, flickingLabel, emptyPotionsLabel, runePouchLabel, dragonStyleLabel,
+            thrallsLabel, flickingLabel, emptyPotionsLabel, useLootBrewsLabel, runePouchLabel, dragonStyleLabel,
             meleeBoostLabel, rangeBoostLabel, magicBoostLabel;
     ComboBox<String> bank, bankTeleport, houseTeleport,
             slayerMaster, slayerHelmet,
             runePouch, dragonStyle,
             meleeBoost, rangeBoost, magicBoost;
-    CheckBox usingHouse, thralls, flicking, emptyPotions, usingTeleportTabs;
+    CheckBox usingHouse, thralls, flicking, emptyPotions, useLootBrews, usingTeleportTabs;
     TitledVBox generalBox, boostBox, miscBox, slayerBox;
 }

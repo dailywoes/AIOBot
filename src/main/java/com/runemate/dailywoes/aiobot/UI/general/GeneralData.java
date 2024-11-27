@@ -23,6 +23,7 @@ public class GeneralData {
     String magicBoost;
 
     boolean emptyPotions;
+    boolean useLootBrews;
 
     String[] settings;
 }

@@ -139,7 +139,8 @@ public class DailyVorkath extends Bot {
                 true,  //dragon style
                 true,   //use teleport tabs
 
-                true   //bank on empty potions
+                true,   //bank on empty potions
+                true    //use loot brews
         };
     }
 

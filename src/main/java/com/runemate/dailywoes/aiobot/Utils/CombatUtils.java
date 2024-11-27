@@ -58,18 +58,34 @@ public class CombatUtils {
         return monsters.stream().filter(CombatUtils::isValidMonster).toList();
     }
 
+    public static List<Monster> getAvailableTaskMonsters(Bot bot) {
+        return getAvailableMonsters(bot).stream()
+                .filter((m) ->
+                        bot.getCombatVariables()
+                        .getPrayerPriority()
+                        .contains(m.getId())
+                ).toList();
+    }
+
     public static List<Monster> getAvailableMonstersTargetingPlayer(Bot bot, Player player) {
-        List<Monster> monsters = new ArrayList<>(bot.getCombatVariables().getMonsters());
-        log.info("size of available monsters is: {}", monsters.size());
-        return monsters.stream()
+        log.info("available monsters are: {}", getAvailableMonsters(bot));
+        return getAvailableMonsters(bot).stream()
                 .filter((m) -> m.getNpc().getTarget() != null
                         && m.getNpc().getTarget().equals(player))
                 .toList();
     }
 
     public static List<Monster> getAvailableMonstersTargetingNobody(Bot bot) {
+        log.info("available monsters are: {}", getAvailableMonsters(bot));
         return getAvailableMonsters(bot).stream()
                 .filter((m) -> m.getNpc().getTarget() == null)
+                .toList();
+    }
+
+    public static List<Monster> getAggressiveMonsters(Bot bot, List<Monster> monsters) {
+        log.info("available monsters are: {}", getAvailableMonsters(bot));
+        return monsters.stream()
+                .filter((m) -> m.getMonster().isAggressive())
                 .toList();
     }
 
@@ -90,10 +106,6 @@ public class CombatUtils {
         ).toList();
     }
 
-    public static List<Monster> getReachableMonsters(Bot bot, List<Monster> monsters) {
-        return monsters.stream().filter(CombatUtils::isTargetValid).toList();
-    }
-
     public static boolean isValidMonster(Monster m) {
         return m != null &&
                 m.getNpc() != null &&
@@ -102,6 +114,10 @@ public class CombatUtils {
                 m.getMonster() != null &&
                 !m.getIgnore() &&
                 m.isAlive();
+    }
+
+    public static boolean isNibbler(Monster monster) {
+        return monster.getId() == 7691;
     }
 
     public static Coordinate vorkathPosByStyle(Bot bot, Coordinate c) {
@@ -347,8 +363,7 @@ public class CombatUtils {
         if(!inRange) return true;
 
         if(monster.getArea() == null || monster.getArea().getArea() == null) return false;
-        Area nTargetArea = monster.getArea().getArea().grow(getWeaponRange(), getWeaponRange());
-        return nTargetArea.contains(player);
+        return isCoordinateInArea(monster.getArea(), player.getServerPosition(), getWeaponRange());
     }
 
     //Do we care about LOS and does the monster have LOS
@@ -755,13 +770,13 @@ public class CombatUtils {
         Coordinate playerPosition = Players.getLocal().getServerPosition();
 
         // Check current position
-        if (isAreaInRange(monster.getArea(), playerPosition, monsterAttackRange)) {
+        if (isCoordinateInArea(monster.getArea(), playerPosition, monsterAttackRange)) {
             return false;
         }
 
         // Check next position
         Area nextPositionArea = getMonsterArea(monster, monster.getNextPos());
-        if (isAreaInRange(nextPositionArea, playerPosition, monsterAttackRange)) {
+        if (isCoordinateInArea(nextPositionArea, playerPosition, monsterAttackRange)) {
             return false;
         }
 
@@ -772,12 +787,12 @@ public class CombatUtils {
         }
 
         Area nextNextArea = getMonsterArea(monster, nextNextPosition);
-        return !isAreaInRange(nextNextArea, playerPosition, monsterAttackRange);
+        return !isCoordinateInArea(nextNextArea, playerPosition, monsterAttackRange);
     }
 
-    private static boolean isAreaInRange(Area area, Coordinate playerPosition, int range) {
+    public static boolean isCoordinateInArea(Area area, Coordinate position, int range) {
         if (area == null || area.getArea() == null) return false;
-        return area.getArea().grow(range, range).contains(playerPosition);
+        return area.getArea().grow(range, range).contains(position);
     }
 
     private static boolean exceedsDIThreshold(Bot bot) {

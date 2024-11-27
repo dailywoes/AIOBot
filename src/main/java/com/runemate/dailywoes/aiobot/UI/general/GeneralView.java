@@ -31,8 +31,6 @@ public abstract class GeneralView extends SettingsView {
     final GeneralNodes nodes;
     final GeneralProps props;
     final Bot bot;
-    @Setter
-    String profileName = "default";
 
     final int cols = 3;
 
@@ -74,6 +72,8 @@ public abstract class GeneralView extends SettingsView {
         getNodes().setThralls(buildCheckBox(33, gs[8], gs[8]));
         getNodes().setEmptyPotionsLabel(buildLabel("Bank out of Potions", getBoxWidth() / 3, 35, gs[14], gs[14]));
         getNodes().setEmptyPotions(buildCheckBox(33, gs[14], gs[14]));
+        getNodes().setUseLootBrewsLabel(buildLabel("Use Brews We Loot", getBoxWidth() / 3, 35, gs[14], gs[14]));
+        getNodes().setUseLootBrews(buildCheckBox(33, gs[15], gs[15]));
 
         getNodes().setSlayerMasterLabel(buildLabel("Slayer Master", getBoxWidth() / 3, 25, gs[9],  gs[9]));
         getNodes().setSlayerMaster(buildComboBox(Arrays.stream(SlayerMaster.values()).map(SlayerMaster::toString).toList(), getBoxWidth() / 3, gs[9],  gs[9]));
@@ -119,6 +119,7 @@ public abstract class GeneralView extends SettingsView {
         getNodes().getUsingTeleportTabs().selectedProperty().bindBidirectional(getProps().getUsingTeleportTabs());
         getNodes().getFlicking().selectedProperty().bindBidirectional(getProps().getFlicking());
         getNodes().getEmptyPotions().selectedProperty().bindBidirectional(getProps().getEmptyPotions());
+        getNodes().getUseLootBrews().selectedProperty().bindBidirectional(getProps().getUseLootBrews());
 
         getNodes().getRunePouch().valueProperty().bindBidirectional(getProps().getRunePouch());
         getNodes().getThralls().selectedProperty().bindBidirectional(getProps().getThralls());
@@ -222,6 +223,7 @@ public abstract class GeneralView extends SettingsView {
         if(getNodes().getFlicking().isManaged()) nodes.add(buildHBoxWithChildrenAndToolTip(getBoxWidth() / cols, 35, getBoxWidth() / cols, "Do you want to flick prayers?", getNodes().getFlickingLabel(), getNodes().getFlicking()));
         if(getNodes().getThralls().isManaged()) nodes.add(buildHBoxWithChildrenAndToolTip(getBoxWidth() / cols, 35, getBoxWidth() / cols, "Do you want to use thralls?", getNodes().getThrallsLabel(), getNodes().getThralls()));
         if(getNodes().getEmptyPotions().isManaged()) nodes.add(buildHBoxWithChildrenAndToolTip(getBoxWidth() / cols, 35, getBoxWidth() / cols, "Do you want to bank when out of boost potions?\n(will bank when out of food regardless)", getNodes().getEmptyPotionsLabel(), getNodes().getEmptyPotions()));
+        if(getNodes().getUseLootBrews().isManaged()) nodes.add(buildHBoxWithChildrenAndToolTip(getBoxWidth() / cols, 35, getBoxWidth() / cols, "Do you want to use Sara Brews we loot?\n(if food is brews, ignore this)", getNodes().getUseLootBrewsLabel(), getNodes().getUseLootBrews()));
 
         while(nodes.size() % cols != 0) nodes = padNodes(nodes, getBoxWidth() / cols, 35);
 

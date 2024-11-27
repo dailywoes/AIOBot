@@ -227,7 +227,7 @@ public class EquipmentUtils {
 //        }
 //        return false;
         log.info("Item not found: {}, banking.", itemName);
-        bankTask(bot);
+        if(!Bank.isOpen()) bankTask(bot);
     }
 
     private static void handleTwoHandedWeapon(Bot bot, SpriteItem item) {
@@ -260,7 +260,11 @@ public class EquipmentUtils {
                 bot.getCombatVariables().setDICounter(bot.getCombatVariables().getDICounter() + 1);
                 DirectInput.send(MenuAction.forSpriteItem(item, Inventory.EQUIP_ACTIONS));
             } else {
-                item.click();
+                if(Bank.isOpen()){
+                    item.interact(Inventory.EQUIP_ACTIONS);
+                }else{
+                    item.click();
+                }
             }
 
             if(Bank.isOpen()) delayWhileInInventory(150, 300, itemName);

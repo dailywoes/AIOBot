@@ -70,6 +70,7 @@ public class GeneralController extends GeneralView {
         data.setThralls(getProps().getThralls().getValue());
         data.setFlicking(getProps().getFlicking().getValue());
         data.setEmptyPotions(getProps().getEmptyPotions().getValue());
+        data.setUseLootBrews(getProps().getUseLootBrews().getValue());
 
         data.setMeleeBoost(getProps().getMeleeBoost().getValue() == null || Objects.equals(getProps().getMeleeBoost().getValue(), "NONE")  || Objects.equals(getProps().getMeleeBoost().getValue(), "null")? null : getProps().getMeleeBoost().getValue());
         data.setRangeBoost(getProps().getMeleeBoost().getValue() == null || Objects.equals(getProps().getRangeBoost().getValue(), "NONE")  || Objects.equals(getProps().getRangeBoost().getValue(), "null")? null : getProps().getRangeBoost().getValue());
@@ -89,6 +90,7 @@ public class GeneralController extends GeneralView {
         bot.getConfig().setUSING_THRALLS(getProps().getThralls().getValue());
         bot.getConfig().setUSING_FLICKING(getProps().getFlicking().getValue());
         bot.getConfig().setEMPTY_POTIONS(getProps().getEmptyPotions().getValue());
+        bot.getConfig().setUSE_LOOT_BREWS(getProps().getUseLootBrews().getValue());
 
         bot.getConfig().setMELEE_PRAYER(getProps().getMeleeBoost().getValue() == null || Objects.equals(getProps().getMeleeBoost().getValue(), "NONE") || Objects.equals(getProps().getMeleeBoost().getValue(), "null") ? null : Prayer.valueOf(getProps().getMeleeBoost().getValue()));
         bot.getConfig().setRANGE_PRAYER(getProps().getRangeBoost().getValue() == null || Objects.equals(getProps().getRangeBoost().getValue(), "NONE") || Objects.equals(getProps().getRangeBoost().getValue(), "null") ? null : Prayer.valueOf(getProps().getRangeBoost().getValue()));
@@ -113,6 +115,7 @@ public class GeneralController extends GeneralView {
         settings.add("magicBoost:" + data.magicBoost);
         settings.add("usingTeleportTabs:" + data.usingTeleportTabs);
         settings.add("emptyPotions:" + data.emptyPotions);
+        settings.add("useLootBrews:" + data.useLootBrews);
         settings.add(" ");
 
         return settings;

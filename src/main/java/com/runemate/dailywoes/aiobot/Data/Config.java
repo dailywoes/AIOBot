@@ -35,6 +35,7 @@ public class Config {
     public boolean USING_THRALLS = false;
     public boolean USING_FLICKING;
     public boolean EMPTY_POTIONS;
+    public boolean USE_LOOT_BREWS;
 
     public boolean HOUSE_POOL;
     public boolean HOUSE_SPELLBOOK_ALTAR;

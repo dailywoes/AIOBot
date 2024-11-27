@@ -113,7 +113,8 @@ public class DailyGrotesqueGuardians extends Bot {
                 false,  //dragon style
                 true,    //use teleport tabs
 
-                true    //bank on empty potions
+                true,    //bank on empty potions
+                true    //use loot brews
         };
     }
 

@@ -12,7 +12,6 @@ import com.runemate.game.api.hybrid.entities.definitions.NpcDefinition;
 import com.runemate.game.api.hybrid.input.direct.DirectInput;
 import com.runemate.game.api.hybrid.input.direct.MenuAction;
 import com.runemate.game.api.hybrid.local.Skill;
-import com.runemate.game.api.hybrid.local.Spell;
 import com.runemate.game.api.hybrid.local.Varps;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.Area;
@@ -63,7 +62,6 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
     private Npc target;
     private Npc prayerTarget;
     private Npc backupPrayerTarget;
-    private int localTileWidth = 25;
     private int lastBossHpPercent = 100;
 
     public void addOrRemoveCollisionFlags(Coordinate c, int type, boolean add) {
@@ -550,8 +548,6 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
     @Setter
     private ArrayList<Prayer> prayers = new ArrayList<>();
 
-    Spell spell;
-
     public void activatePrayers() {
         if(Objects.equals(bot.getSlayerVariables().getBoss().getKey(), "TZTOK_JAD") && bot.getCombatVariables().getMonsters().isEmpty()){
             int wave = bot.getCombatVariables().getEventCounter();
@@ -653,14 +649,27 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
     }
 
     public void checkNearbyDangerousMonsters(Player player){
-        Monster monster;
-        Area dangerRadius = player.getArea().grow(bot.getConfig().DANGER_RADIUS, bot.getConfig().DANGER_RADIUS);
-        List<Monster> monsters = CombatUtils.getAvailableMonstersTargetingNobody(bot);
-        monster = CombatUtils.findNearestMonster(player, monsters);
+        if (player == null || player.getArea() == null) return;
 
-        if (dangerRadius.contains(monster.getCurrentPos())) {
-            prayerTarget = monster.getNpc();
+        log.info("Checking nearby dangerous monsters targeting me");
+        List<Monster> monsters = CombatUtils.getAvailableMonstersTargetingPlayer(bot, player);
+        log.info("Monsters targeting me: {}", monsters);
+        if(!monsters.isEmpty() && findDangerousMonsterInRange(monsters, player)) return;
+
+        log.info("Checking nearby dangerous monsters targeting nobody");
+        monsters = CombatUtils.getAvailableMonstersTargetingNobody(bot);
+        monsters = CombatUtils.getAggressiveMonsters(bot, monsters);
+        findDangerousMonsterInRange(monsters, player);
+    }
+
+    public boolean findDangerousMonsterInRange(List<Monster> monsters, Player player){
+        for(Monster monster : monsters){
+            if(isCoordinateInArea(player.getArea(), monster.getCurrentPos(), bot.getConfig().DANGER_RADIUS)){
+                prayerTarget = monster.getNpc();
+                return true;
+            }
         }
+        return false;
     }
 
     public void onEngineEvent(EngineEvent event) {
@@ -678,32 +687,43 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
 
                     checkForMonsters();
 
+                    log.info("HELLO 1");
+
                     if (!bot.getCombatVariables().getMonsters().isEmpty()) {
                         bot.getCombatVariables().setWaveTicks(bot.getCombatVariables().getWaveTicks() + 1);
                         bot.getCombatVariables().setPendingAttack(false);
                         backupPrayerTarget = null;
                         prayerTarget = null;
                         target = null;
+                        log.info("HELLO 2");
                         checkForLOS(false, false, null, false);
                         if (bot.getSlayerVariables().isBossTask()) {
-                            checkMonstersId();
+                            log.info("HELLO 3");
+                            checkMonstersTickData();
                             checkMonstersPos();
-                            checkMonstersArea();
                             checkForMonsterTiles();
-                            checkMonstersMovement();
+                            log.info("HELLO 4");
                             checkMonstersNextPos(false);
+                            log.info("HELLO 5");
                             checkMonstersNextPosBlocked();
+                            log.info("HELLO 6");
                             incrementCounters();
                             //TODO FIX THIS LATER
                             //checkForSameTickDangers();
                             //checkForLOS(false, false, null, true);
                         }
 
+                        log.info("HELLO 2");
+
                         checkPrayerPriority(false, false, null);
                         if(prayerTarget == null){
                             log.info("No prayer target attacking, checking if theres a nearby dangerous monster");
                             checkNearbyDangerousMonsters(player);
+                            log.info("Prayer Target is {}", prayerTarget);
+                            handlePrayers();
                         }
+
+                        log.info("HELLO 3 prayer target is {}", prayerTarget);
 
                         if(!bot.getMetadata().getVariantName().contains("Prayer Helper")){
                             checkForSpecialAttack();
@@ -842,9 +862,10 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
                     if (!Objects.equals(convertName(name), bot.getBankVariables().getHealing())) {
                         if (ItemsData.getItem(convertName(name)).isFood()) {
                             if(i.getDefinition().getUnnotedId() == i.getId()){
-                            //if(getItemID(Items.valueOf(convertName(name)).getFullName()) == i.getId()){
                                 if(convertName(name).equals("SARADOMIN_BREW")){
-                                    return handleSaraBrews(name);
+                                    if(bot.getConfig().isUSE_LOOT_BREWS()){
+                                        return handleSaraBrews(name);
+                                    }
                                 }else{
                                     eatFood(name);
                                     delay(200, 250);
@@ -979,29 +1000,17 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
         return checkPotion(bot, condition, bot.getParams()[2].equals("0"), bot.getParams()[2].equals("0"), p, "Drink");
     }
 
-    public void checkMonstersArea() {
-        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
+    public void checkMonstersTickData() {
+        List<Monster> monsters = CombatUtils.getAvailableTaskMonsters(bot);
         for (Monster monster : monsters) {
+            monster.setId(monster.getNpc().getId());
             monster.setArea(getMonsterArea(monster));
-        }
-    }
-
-    public void checkMonstersMovement() {
-        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
-        for (Monster monster : monsters) {
             monster.setMoving(monster.getNpc().isMoving());
         }
     }
 
-    public void checkMonstersId() {
-        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
-        for (Monster monster : monsters) {
-            monster.setId(monster.getNpc().getId());
-        }
-    }
-
     public void checkMonstersPos() {
-        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
+        List<Monster> monsters = CombatUtils.getAvailableTaskMonsters(bot);
         for (Monster monster : monsters) {
             if(!Objects.equals(monster.getCurrentPos(), monster.getNpc().getServerPosition())){
                 monster.setStuck(false);
@@ -1012,15 +1021,18 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
     }
 
     public void checkMonstersNextPos(boolean movedEvent) {
-        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
+        List<Monster> monsters = CombatUtils.getAvailableTaskMonsters(bot);
+
         monsters = new ArrayList<>(monsters.stream().filter((m) -> !jal_nib.test(m)).toList());
         for (Monster monster : monsters) {
             if (!monster.isAlive()) continue;
+
             //Reduce calculation load by ignoring bats/far meleers in large waves
             if((!bot.getCombatVariables().getMage().isEmpty() && monsters.size() > 3) || (!bot.getCombatVariables().getRange().isEmpty() && monsters.size() > 3)){
                 if (monster.getId() == 7692) continue;
                 if (monster.getId() == 7697 && !monster.getArea().getArea().grow(2, 2).contains(Players.getLocal())) continue;
             }
+
             Coordinate pPos = Players.getLocal().getServerPosition();
             monster.setNextPos(monster.getCurrentPos());
 //            log.info("player pos: " + pPos);
@@ -1038,6 +1050,7 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
             if(monsterInRange) continue;
             CombatPathing path = new CombatPathing(bot);
             Coordinate mSearch = findMonsterSearchCoordinate(bot, monster, monster.getArea(), pPos);
+
             ArrayList<Coordinate> mPath = path.generatePath(mSearch, Players.getLocal().getServerPosition(), false, false);
 
             if (mPath != null && !mPath.isEmpty()) {
@@ -1332,10 +1345,6 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
                 .within(Players.getLocal().getServerPosition().getArea().grow(40, 40))
                 .results());
 
-        for (Npc newMonster : newMonsters) {
-            log.info("new monster: {}, monster Id: {}", newMonster.getName(), newMonster.getId());
-        }
-
         List<Integer> existingMonsterIndexes = getMonsterIndexes(bot.getCombatVariables().getMonsters());
         List<Integer> deadMonsterIndexes = getMonsterIndexes(bot.getCombatVariables().getDeadMonsters());
         newMonsters.removeIf(m -> shouldFilterMonster(m, existingMonsterIndexes, deadMonsterIndexes));
@@ -1383,10 +1392,11 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
     // Adds monster flags
     // Adds dangerous melee flags
     public void checkForMonsterTiles() {
+        List<Monster> monsters = CombatUtils.getAvailableTaskMonsters(bot);
+
         ArrayList<Coordinate> bit25Coordinates = new ArrayList<>();
         ArrayList<Coordinate> bit26Coordinates = new ArrayList<>();
         //TODO check if this interferes with GG
-        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
         for (Monster monster : monsters) {
             int mTicks = monster.getTicks();
             bit25Coordinates.addAll(monster.getArea().getCoordinates());
@@ -1686,6 +1696,7 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
         }else{
             bot.getCombatListener().setPrayers(new ArrayList<>(List.of()));
         }
+        log.info("Prayers: {}", bot.getCombatListener().getPrayers());
     }
 
     public Prayer checkForBuffPrayer() {
@@ -1706,7 +1717,7 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
     }
 
     public Monster getPrayerMonster() {
-        List<Monster> monsters = CombatUtils.getAvailableMonstersTargetingPlayer(bot, Players.getLocal());
+        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
         return monsters.stream().filter(
                         (m) -> prayerTarget.getIndex() == m.getIndex())
                 .findAny().orElse(null);
