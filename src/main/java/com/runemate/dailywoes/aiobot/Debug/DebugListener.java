@@ -54,6 +54,11 @@ public class DebugListener implements EngineListener {
                     bot.getCombatVariables().getCollisionFlags(),
                     28
             ));
+            bot.getDebugVariables().setBit29(getBitCoordinates(
+                    bot.getCombatVariables().getSceneCoords(),
+                    bot.getCombatVariables().getCollisionFlags(),
+                    29
+            ));
             bot.getDebugVariables().setCombatListenerActive(bot.getCombatListener().getActive());
             bot.getDebugVariables().setMonsters(bot.getCombatVariables().getMonsters());
             bot.getDebugVariables().setMonsterTargets(getMonsterTargets(bot.getCombatVariables().getMonsters()));

@@ -45,8 +45,10 @@ public class CombatPathing {
     }
 
     public ArrayList<Coordinate> generatePath(Coordinate current, Coordinate goal, boolean player, boolean ignoreMonsters) {
-        this.player = player;
+        if(current == null || goal == null) return null;
+
         this.ignoreMonsters = ignoreMonsters;
+        this.player = player;
 
         setGoalReached(false);
         setCurrent(current);

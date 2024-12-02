@@ -49,8 +49,6 @@ public class PathingUtils {
         } else {
             String teleport;
 
-
-            log.info("HELLO bank additional variables are: {}", bot.getBankVariables().getAdditionalItems());
             if(bot.getGeneralVariables().getPathingState() == PathingStates.DONE){
                 teleport = bot.getSlayerVariables().getMaster().getTeleport();
             }else{
@@ -635,11 +633,7 @@ public class PathingUtils {
     }
 
     public static boolean checkDanger(int flags, int type) {
-        if (((flags >> type) & 1) == 1) {
-            log.info("Ring Attack (should see 15)");
-            return true;
-        }
-        return false;
+        return ((flags >> type) & 1) == 1;
     }
 
     public static boolean checkCoordinateForDanger(Bot bot, Coordinate c) throws IndexOutOfBoundsException {

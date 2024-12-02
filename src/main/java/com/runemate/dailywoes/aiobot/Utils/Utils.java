@@ -15,6 +15,7 @@ import com.runemate.game.api.hybrid.Scene;
 import com.runemate.game.api.hybrid.entities.GameObject;
 import com.runemate.game.api.hybrid.entities.Npc;
 import com.runemate.game.api.hybrid.entities.Player;
+import com.runemate.game.api.hybrid.entities.SpotAnimation;
 import com.runemate.game.api.hybrid.entities.definitions.ItemDefinition;
 import com.runemate.game.api.hybrid.input.Keyboard;
 import com.runemate.game.api.hybrid.input.direct.DirectInput;
@@ -28,6 +29,7 @@ import com.runemate.game.api.hybrid.location.Coordinate;
 import com.runemate.game.api.hybrid.queries.results.SpriteItemQueryResults;
 import com.runemate.game.api.hybrid.region.GameObjects;
 import com.runemate.game.api.hybrid.region.Players;
+import com.runemate.game.api.hybrid.region.SpotAnimations;
 import com.runemate.game.api.osrs.local.hud.interfaces.OSRSWorldSelect;
 import com.runemate.game.api.osrs.local.hud.interfaces.Prayer;
 import com.runemate.game.api.script.Execution;
@@ -35,6 +37,7 @@ import com.runemate.game.api.script.framework.listeners.events.MessageEvent;
 import lombok.extern.log4j.Log4j2;
 
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.interruptCombatEvent;
@@ -768,6 +771,10 @@ public class Utils {
         bot.getEventDispatcher().addListener(bot.getDebugListener());
         bot.getEventDispatcher().addListener(bot.getStuckListener());
         bot.getEventDispatcher().addListener(bot.getRunListener());
+
+        bot.getEventDispatcher().addListener(bot.getSpotAnimationManager());
+        bot.getEventDispatcher().addListener(bot.getProjectileManager());
+        bot.getEventDispatcher().addListener(bot.getGameObjectManager());
     }
 
     public static void removeListeners(Bot bot){
@@ -779,5 +786,60 @@ public class Utils {
         bot.getEventDispatcher().removeListener(bot.getStuckListener());
         bot.getEventDispatcher().removeListener(bot.getDebugListener());
         bot.getEventDispatcher().removeListener(bot.getRunListener());
+        bot.getEventDispatcher().removeListener(bot);
+
+        bot.getEventDispatcher().removeListener(bot.getSpotAnimationManager());
+        bot.getEventDispatcher().removeListener(bot.getProjectileManager());
+        bot.getEventDispatcher().removeListener(bot.getGameObjectManager());
+    }
+
+    public static void handleSpotAnimOrObjectFlags(
+            Bot bot, Coordinate position, int spotType, boolean add
+    ) {
+        if (spotType == 1) {
+            type1SpotAnimationOrGameObject(bot, position, add);
+        } else if (spotType == 2) {
+            type2SpotAnimationOrGameObject(bot, position, add);
+        }
+    }
+
+    public static void type1SpotAnimationOrGameObject(Bot bot, Coordinate position, boolean add) {
+        Utils.addOrRemoveCollisionFlags(bot, position, 28, add);
+    }
+
+    public static void type2SpotAnimationOrGameObject(Bot bot, Coordinate position, boolean add) {
+        Utils.addOrRemoveCollisionFlags(bot, position, 28, add);
+        position.getArea().getSurroundingCoordinates()
+                .forEach(c -> Utils.addOrRemoveCollisionFlags(bot, c, 29, add));
+    }
+
+    public static void addOrRemoveCollisionFlags(Bot bot, Coordinate c, int type, boolean add) {
+        if(c == null) return;
+
+        int[][] collisionFlags = bot.getCombatVariables().getCollisionFlags();
+        if (add) {
+            if (((collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY()] >> type) & 1) == 0) {
+                collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY()] += 1 << type;
+            }
+        } else {
+            if (((collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY()] >> type) & 1) == 1) {
+                collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY()] -= 1 << type;
+            }
+        }
+        bot.getCombatVariables().setCollisionFlags(collisionFlags);
+    }
+
+    public static void clearOldCollisionFlags(Bot bot, int flag){
+        int[][] collisionFlags = bot.getCombatVariables().getCollisionFlags();
+        Coordinate sceneBase = bot.getCombatVariables().getSceneBase();
+
+        for (int x = 0; x < 104; x++) {
+            for (int y = 0; y < 104; y++) {
+                Coordinate pos = new Coordinate(sceneBase.getX() + x, sceneBase.getY() + y, sceneBase.getPlane());
+                if (((collisionFlags[x][y] >> flag) & 1) == 1) {
+                    Utils.addOrRemoveCollisionFlags(bot, pos, flag, false);
+                }
+            }
+        }
     }
 }

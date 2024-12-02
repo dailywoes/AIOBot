@@ -41,11 +41,6 @@ public class DailyChambers extends Bot {
     }
 
     @Override
-    public void removeListeners(){
-        Utils.removeListeners(this);
-    }
-
-    @Override
     public TreeTask createRootTask() {
         return new RootTask<>(this);
     }

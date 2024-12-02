@@ -44,17 +44,6 @@ public class DailyFightCaves extends Bot {
     }
 
     @Override
-    public void removeListeners(){
-        this.getEventDispatcher().removeListener(getNearbyPlayerListener());
-        this.getEventDispatcher().removeListener(getSlayerListener());
-        this.getEventDispatcher().removeListener(getCombatListener());
-        this.getEventDispatcher().removeListener(getCannonListener());
-        this.getEventDispatcher().removeListener(getThrallListener());
-        this.getEventDispatcher().removeListener(getStuckListener());
-        this.getEventDispatcher().removeListener(getRunListener());
-    }
-
-    @Override
     public TreeTask createRootTask() {
         return new RootTask<>(this);
     }

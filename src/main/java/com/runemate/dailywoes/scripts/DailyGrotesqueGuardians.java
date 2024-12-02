@@ -36,13 +36,6 @@ public class DailyGrotesqueGuardians extends Bot {
         //0 banks when empty
         //1 doesn't bank when empty
         params[2] = "0";
-
-        Utils.attachListeners(this);
-    }
-
-    @Override
-    public void removeListeners(){
-        Utils.removeListeners(this);
     }
 
     @Override

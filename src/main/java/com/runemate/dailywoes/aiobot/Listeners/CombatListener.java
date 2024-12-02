@@ -19,7 +19,6 @@ import com.runemate.game.api.hybrid.location.Coordinate;
 import com.runemate.game.api.hybrid.location.navigation.Traversal;
 import com.runemate.game.api.hybrid.region.Npcs;
 import com.runemate.game.api.hybrid.region.Players;
-import com.runemate.game.api.hybrid.region.SpotAnimations;
 import com.runemate.game.api.hybrid.util.calculations.Distance;
 import com.runemate.game.api.hybrid.util.collections.Pair;
 import com.runemate.game.api.osrs.local.SpecialAttack;
@@ -41,6 +40,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.*;
+import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.checkIfAlreadyAttacking;
 import static com.runemate.dailywoes.aiobot.Utils.ItemUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.PathingUtils.*;
 import static com.runemate.dailywoes.aiobot.Utils.SlayerUtils.bankTask;
@@ -49,7 +49,7 @@ import static com.runemate.dailywoes.aiobot.Utils.Utils.*;
 @Getter
 @Setter
 @Log4j2
-public class CombatListener implements EngineListener, PlayerListener, NpcListener, GameObjectListener, ChatboxListener, SpotAnimationListener, ProjectileListener, SkillListener {
+public class CombatListener implements EngineListener, PlayerListener, NpcListener, ChatboxListener, SkillListener {
     private final Bot bot;
     private boolean isActive = true;
 
@@ -59,171 +59,8 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
 
     private boolean debug = false;
 
-    private Npc target;
     private Npc prayerTarget;
-    private Npc backupPrayerTarget;
     private int lastBossHpPercent = 100;
-
-    public void addOrRemoveCollisionFlags(Coordinate c, int type, boolean add) {
-        int[][] collisionFlags = bot.getCombatVariables().getCollisionFlags();
-        if (add) {
-            if (((collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY()] >> type) & 1) == 0) {
-                collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY()] += 1 << type;
-            }
-        } else {
-            if (((collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY()] >> type) & 1) == 1) {
-                collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY()] -= 1 << type;
-            }
-        }
-        bot.getCombatVariables().setCollisionFlags(collisionFlags);
-    }
-
-    public void onProjectileLaunched(ProjectileLaunchEvent event) {
-        //log.info("PROJECTILE ANIMATION:" + event + " going towards " + event.getProjectile().getTarget());
-        try{
-            if (event.getProjectile().getDefinition() != null) {
-                int projectileType = getProjectileType(event.getProjectile().getDefinition().getId());
-                if(projectileType == 0) return;
-
-                //Dodgeable Projectile on player
-                if(projectileType == 1 || projectileType == 2) {
-                    bot.getCombatVariables().getDangerousProjectiles().add(event.getProjectile());
-                }
-
-                //Idle event
-                if(projectileType == 3) {
-                    interruptCombatEvent(bot);
-                }
-            }
-        }catch(Exception e){
-            log.info("We caught an error in onProjectileLaunched");
-        }
-    }
-
-    public int getProjectileType(int id){
-        switch(id){
-            case 395 -> {return 3;}//Vorkath Zombie
-            case 660 -> {return 1;}//Tekton Fireball
-            case 1481 -> {return 1;}//Vorkath Fireball
-            case 1486 -> {return 2;}//Adamant Dragon Poison
-            default -> {return 0;}
-        }
-    }
-
-    public void onGameObjectSpawned(GameObjectSpawnEvent event) {
-        if (debug) log.info("GAMEOBJECT SPAWNED: id:{} {}", event.getEventObject().getId(), event);
-        try{
-            if (event.getEventObject().getId() == 31686 ||
-                    event.getEventObject().getId() == 31687 ||
-                    event.getEventObject().getId() == 31688
-            ) {
-                log.info("Dawn Energy Sphere object spawned.");
-                bot.getCombatVariables().getEventObjects().add(event.getEventObject());
-                bot.getCombatVariables().setGameObjectType(1);
-                bot.getCombatVariables().setEventStep(1);
-            }
-            if (event.getEventObject().getId() == 32000) {
-                log.info("Vorkath Acid object spawned.");
-                bot.getCombatVariables().getEventObjects().add(event.getEventObject());
-                bot.getCombatVariables().setGameObjectType(1);
-            }
-            if (bot.getCombatVariables().getGameObjectType() == 1) {
-                if (event.getPosition() != null) {
-                    type1GameObjectOrSpotAnimation(event.getPosition(), true);
-                }
-            }
-        }catch(Exception e){
-            log.info("We caught an error in onGameObjectSpawned");
-        }
-    }
-
-    public void onGameObjectDespawned(GameObjectDespawnEvent event) {
-        if (debug) log.info("GAMEOBJECT DESPAWNED: id:{} {}", event.getEventObject().getId(), event);
-        try{
-            if (event.getEventObject().getId() == 31686 ||
-                    event.getEventObject().getId() == 31687 ||
-                    event.getEventObject().getId() == 31688
-            ) {
-                log.info("Dawn Energy Sphere object despawned.");
-                bot.getCombatVariables().getEventObjects().remove(event.getEventObject());
-                bot.getCombatVariables().setGameObjectType(1);
-            }
-            if (event.getEventObject().getId() == 32000) {
-                log.info("Vorkath Acid object despawned.");
-                bot.getCombatVariables().getEventObjects().remove(event.getEventObject());
-                bot.getCombatVariables().setGameObjectType(1);
-            }
-            if (bot.getCombatVariables().getGameObjectType() == 1) {
-                if (event.getPosition() != null) {
-                    type1GameObjectOrSpotAnimation(event.getPosition(), false);
-                }
-            }
-        }catch(Exception e){
-            log.info("We caught an error in onGameObjectDespawned");
-        }
-    }
-
-    public void type1GameObjectOrSpotAnimation(Coordinate c, boolean add) {
-        addOrRemoveCollisionFlags(c, 28, add);
-    }
-
-    public void onSpotAnimationSpawned(SpotAnimationSpawnEvent event) {
-        log.info("SPOT ANIMATION:{}", event);
-        try{
-            switch (event.getSpotAnimation().getId()) {
-                //  case  131   -> {log.info("Vorkath Poison Attack");          bot.getCombatVariables().setSpotType(1);}
-                case 1246 -> {
-                    log.info("Cerberus Fire Attack");
-                    bot.getCombatVariables().setSpotType(1);
-                }
-                case 1416, 1424 -> {
-                    log.info("Grotesque_Guardians P3 Attack");
-                    bot.getCombatVariables().setSpotType(1);
-                }
-                case 1434 -> {
-                    log.info("Dusk P4 Ring Attack");
-                    bot.getCombatVariables().setSpotType(2);
-                }
-                case 1436 -> {
-                    log.info("Dusk P2 Rock Attack");
-                    bot.getCombatVariables().setSpotType(1);
-                }
-                case 1446, 1447, 1448 -> {
-                    log.info("Dawn Marble Attack");
-                    bot.getCombatVariables().setSpotType(1);
-                }
-                case 1645 -> {
-                    log.info("Hydra Poison Attack");
-                    bot.getCombatVariables().setSpotType(1);
-                }
-                case 1666 -> {
-                    log.info("Hydra Lightning Attack");
-                    bot.getCombatVariables().setSpotType(2);
-                }
-                case 1668 -> {
-                    log.info("Hydra Flame Attack");
-                    bot.getCombatVariables().setSpotType(2);
-                }
-            }
-            if (bot.getCombatVariables().getSpotType() == 1) {
-                type2GameObjectOrSpotAnimation(event.getPosition(), true);
-            } else if (bot.getCombatVariables().getSpotType() == 2) {
-                type1GameObjectOrSpotAnimation(event.getPosition(), true);
-            } else if (bot.getCombatVariables().getSpotType() == 3) {
-                type1GameObjectOrSpotAnimation(event.getPosition(), true);
-            }
-        }catch(Exception e){
-            log.info("We caught an error in onSpotAnimationSpawned");
-        }
-    }
-
-    public void type2GameObjectOrSpotAnimation(Coordinate sPos, boolean add) {
-        addOrRemoveCollisionFlags(sPos, 28, add);
-        List<Coordinate> areaCoords = sPos.getArea().getSurroundingCoordinates();
-        for (Coordinate c : areaCoords) {
-            addOrRemoveCollisionFlags(c, 29, add);
-        }
-    }
 
     @Override
     public void onPlayerAnimationChanged(AnimationEvent event) {
@@ -686,34 +523,25 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
                     if(bot.getCombatVariables().isConsumablesListener()) checkConsumables();
 
                     checkForMonsters();
-
-                    log.info("HELLO 1");
+                    //clearOldTargets();
 
                     if (!bot.getCombatVariables().getMonsters().isEmpty()) {
                         bot.getCombatVariables().setWaveTicks(bot.getCombatVariables().getWaveTicks() + 1);
                         bot.getCombatVariables().setPendingAttack(false);
-                        backupPrayerTarget = null;
                         prayerTarget = null;
-                        target = null;
-                        log.info("HELLO 2");
+
                         checkForLOS(false, false, null, false);
                         if (bot.getSlayerVariables().isBossTask()) {
-                            log.info("HELLO 3");
                             checkMonstersTickData();
                             checkMonstersPos();
                             checkForMonsterTiles();
-                            log.info("HELLO 4");
                             checkMonstersNextPos(false);
-                            log.info("HELLO 5");
                             checkMonstersNextPosBlocked();
-                            log.info("HELLO 6");
                             incrementCounters();
                             //TODO FIX THIS LATER
                             //checkForSameTickDangers();
                             //checkForLOS(false, false, null, true);
                         }
-
-                        log.info("HELLO 2");
 
                         checkPrayerPriority(false, false, null);
                         if(prayerTarget == null){
@@ -722,8 +550,6 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
                             log.info("Prayer Target is {}", prayerTarget);
                             handlePrayers();
                         }
-
-                        log.info("HELLO 3 prayer target is {}", prayerTarget);
 
                         if(!bot.getMetadata().getVariantName().contains("Prayer Helper")){
                             checkForSpecialAttack();
@@ -1216,8 +1042,29 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
     }
 
     public void updateLocalTiles() {
-        updateSpotTilesAndGameObjects();
-        UpdateProjectiles();
+        updateSpotTilesAndGameObjects(bot);
+        updateProjectiles(bot);
+    }
+
+    //Check for projectiles that have expired
+    public static void updateProjectiles(Bot bot) {
+        bot.getProjectileManager().clearOldProjectiles();
+
+        clearOldCollisionFlags(bot, 27);
+
+        bot.getProjectileManager().addProjectileCollisionFlags();
+    }
+
+    //Check for projectiles that have expired
+    public static void updateSpotTilesAndGameObjects(Bot bot) {
+        bot.getSpotAnimationManager().clearOldSpotAnimations();
+        bot.getGameObjectManager().clearOldGameObjects();
+
+        clearOldCollisionFlags(bot, 28);
+        clearOldCollisionFlags(bot, 29);
+
+        bot.getSpotAnimationManager().addSpotAnimationCollisionFlags();
+        bot.getGameObjectManager().addGameObjectCollisionFlags();
     }
 
     //Increments the attack cycle ticks of all monsters
@@ -1309,6 +1156,21 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
         updateDeadMonsters();
         cleanupMonsterLists();
         addNewMonsters();
+    }
+
+    private void clearOldTargets() {
+        List<Monster> monsters = CombatUtils.getAvailableMonsters(bot);
+        Player player = Players.getLocal();
+        if(player == null) return;
+
+        boolean clear = true;
+        for(Monster monster : monsters) {
+            if(checkIfAlreadyAttacking(player, monster)) {
+                return;
+            }
+        }
+
+        bot.getCombatVariables().setTarget(null);
     }
 
     private void updateDeadMonsters() {
@@ -1411,87 +1273,8 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
         }
         ArrayList<Coordinate> sceneCoords = new ArrayList<>(bot.getCombatVariables().getSceneCoords());
         for (Coordinate c : sceneCoords) {
-            addOrRemoveCollisionFlags(c, 25, bit25Coordinates.contains(c));
-            addOrRemoveCollisionFlags(c, 26, bit26Coordinates.contains(c));
-        }
-    }
-
-    public void updateSpotTilesAndGameObjects() {
-        int[][] collisionFlags = bot.getCombatVariables().getCollisionFlags();
-        ArrayList<SpotAnimation> spotAnimations = new ArrayList<>(SpotAnimations.newQuery().results());
-        ArrayList<GameObject> gameObjects = new ArrayList<>(bot.getCombatVariables().getEventObjects());
-        ArrayList<Coordinate> spotAnimationPositions = new ArrayList<>();
-        ArrayList<Coordinate> gameObjectPositions = new ArrayList<>();
-        Coordinate sceneBase = bot.getCombatVariables().getSceneBase();
-        for (SpotAnimation s : spotAnimations) {
-            spotAnimationPositions.add(s.getPosition());
-        }
-        for(GameObject o : gameObjects){
-            gameObjectPositions.add(o.getPosition());
-        }
-        for (int x = 0; x < 104; x++) {
-            for (int y = 0; y < 104; y++) {
-                Coordinate pos = new Coordinate(sceneBase.getX() + x, sceneBase.getY() + y, sceneBase.getPlane());
-                if (((collisionFlags[x][y] >> 28) & 1) == 1) {
-                    if (!spotAnimationPositions.contains(pos) && !gameObjectPositions.contains(pos)) {
-                        type2GameObjectOrSpotAnimation(pos, false);
-                    }
-                }
-            }
-        }
-    }
-
-    //Check for projectiles that have expired
-    public void UpdateProjectiles() {
-        clearOldProjectiles();
-        removeOldCollisionFlags(27);
-        addProjectileCollisionFlags();
-    }
-
-    public void removeOldCollisionFlags(int flag){
-        int[][] collisionFlags = bot.getCombatVariables().getCollisionFlags();
-        Coordinate sceneBase = bot.getCombatVariables().getSceneBase();
-        for (int x = 0; x < 104; x++) {
-            for (int y = 0; y < 104; y++) {
-                Coordinate pos = new Coordinate(sceneBase.getX() + x, sceneBase.getY() + y, sceneBase.getPlane());
-                if (((collisionFlags[x][y] >> 27) & 1) == 1) {
-                        addOrRemoveCollisionFlags(pos, 27, false);
-                }
-            }
-        }
-    }
-
-    public void addProjectileCollisionFlags() {
-        ArrayList<Projectile> dangerousProjectiles = new ArrayList<>(bot.getCombatVariables().getDangerousProjectiles());
-        for(Projectile p : dangerousProjectiles){
-            int projectileId = getProjectileType(p.getDefinition().getId());
-            Coordinate projectilePosition = p.getPosition();
-            int radius = 1;
-
-            if(projectileId == 1) radius = 2;
-            if(projectileId == 2) radius = 3;
-
-
-            CombatPathing path = new CombatPathing(bot);
-            Coordinate futureProjectilePosition = path.generatePath(
-                            projectilePosition,
-                            Players.getLocal().getPosition(), false, true
-            ).get(0);
-
-            futureProjectilePosition.getArea().grow(radius - 1, radius - 1)
-                    .getCoordinates()
-                    .forEach(c -> addOrRemoveCollisionFlags(c, 27, true));
-        }
-    }
-
-
-
-    public void clearOldProjectiles() {
-        ArrayList<Projectile> dangerousProjectiles = new ArrayList<>(bot.getCombatVariables().getDangerousProjectiles());
-        for(Projectile p : dangerousProjectiles){
-            if(!p.isValid()){
-                bot.getCombatVariables().getDangerousProjectiles().remove(dangerousProjectiles.indexOf(p));
-            }
+            addOrRemoveCollisionFlags(bot, c, 25, bit25Coordinates.contains(c));
+            addOrRemoveCollisionFlags(bot, c, 26, bit26Coordinates.contains(c));
         }
     }
 

@@ -26,14 +26,16 @@ public class DebugVariables {
     private ArrayList<Coordinate> bit26 = new ArrayList<>();
     private ArrayList<Coordinate> bit27 = new ArrayList<>();
     private ArrayList<Coordinate> bit28 = new ArrayList<>();
+    private ArrayList<Coordinate> bit29 = new ArrayList<>();
     private Monster target;
 
     public Collection<RenderTarget> getRenderables() {
         final var res = new ArrayList<RenderTarget>();
         res.add(new RenderTarget(getPPos(), true));
-        for(Coordinate c : bit26) res.add(new RenderTarget(c, Color.RED));
-        for(Coordinate c : bit27) res.add(new RenderTarget(c, Color.BROWN));
+        for(Coordinate c : bit29) res.add(new RenderTarget(c, Color.PURPLE));
         for(Coordinate c : bit28) res.add(new RenderTarget(c, Color.BLUE));
+        for(Coordinate c : bit27) res.add(new RenderTarget(c, Color.BROWN));
+        for(Coordinate c : bit26) res.add(new RenderTarget(c, Color.RED));
         return res;
     }
 

@@ -35,26 +35,6 @@ public class DailyVorkath extends Bot {
         //0 banks when empty
         //1 doesn't bank when empty
         params[2] = "0";
-
-        this.getEventDispatcher().addListener(this);
-        this.getEventDispatcher().addListener(getNearbyPlayerListener());
-        this.getEventDispatcher().addListener(getSlayerListener());
-        this.getEventDispatcher().addListener(getCombatListener());
-        this.getEventDispatcher().addListener(getCannonListener());
-        this.getEventDispatcher().addListener(getThrallListener());
-        this.getEventDispatcher().addListener(getStuckListener());
-        this.getEventDispatcher().addListener(getRunListener());
-    }
-
-    @Override
-    public void removeListeners(){
-        this.getEventDispatcher().removeListener(getNearbyPlayerListener());
-        this.getEventDispatcher().removeListener(getSlayerListener());
-        this.getEventDispatcher().removeListener(getCombatListener());
-        this.getEventDispatcher().removeListener(getCannonListener());
-        this.getEventDispatcher().removeListener(getThrallListener());
-        this.getEventDispatcher().removeListener(getStuckListener());
-        this.getEventDispatcher().removeListener(getRunListener());
     }
 
     @Override

@@ -4,10 +4,7 @@ import com.runemate.dailywoes.aiobot.Data.SettingsData.AttackStyles.AttackStyles
 import com.runemate.dailywoes.Bot;
 import com.runemate.dailywoes.aiobot.Data.Monster;
 import com.runemate.game.api.hybrid.Scene;
-import com.runemate.game.api.hybrid.entities.GameObject;
-import com.runemate.game.api.hybrid.entities.GroundItem;
-import com.runemate.game.api.hybrid.entities.Npc;
-import com.runemate.game.api.hybrid.entities.Projectile;
+import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.local.Spell;
 import com.runemate.game.api.hybrid.location.Area;
 import com.runemate.game.api.hybrid.location.Coordinate;
@@ -148,6 +145,9 @@ public class CombatVariables {
     private int spotType = 0;
 
     private ArrayList<Projectile> dangerousProjectiles = new ArrayList<>();
+    private ArrayList<GameObject> dangerousGameObjects = new ArrayList<>();
+    private ArrayList<SpotAnimation> dangerousSpotAnimations = new ArrayList<>();
+
     private int projectileType = 0;
 
     private Area projectilePrefArea = null;

@@ -5,6 +5,9 @@ import com.runemate.dailywoes.aiobot.Data.Variables.*;
 import com.runemate.dailywoes.aiobot.Debug.DebugListener;
 import com.runemate.dailywoes.aiobot.Debug.DebugVariables;
 import com.runemate.dailywoes.aiobot.Listeners.*;
+import com.runemate.dailywoes.aiobot.Listeners.Combat.GameObjectManager;
+import com.runemate.dailywoes.aiobot.Listeners.Combat.ProjectileManager;
+import com.runemate.dailywoes.aiobot.Listeners.Combat.SpotAnimationManager;
 import com.runemate.dailywoes.aiobot.UI.*;
 import com.runemate.dailywoes.aiobot.UI.bosses.BossesController;
 import com.runemate.dailywoes.aiobot.UI.consumables.ConsumablesController;
@@ -13,9 +16,10 @@ import com.runemate.dailywoes.aiobot.UI.general.GeneralController;
 import com.runemate.dailywoes.aiobot.UI.instructions.InstructionsController;
 import com.runemate.dailywoes.aiobot.UI.traversal.TraversalController;
 import com.runemate.dailywoes.aiobot.Utils.CombatPathing;
-import com.runemate.dailywoes.aiobot.Debug.Overlay;
+//import com.runemate.dailywoes.aiobot.Debug.Overlay;
 import com.runemate.dailywoes.aiobot.Debug.OverlayRenderSource;
 import com.runemate.dailywoes.aiobot.Debug.RenderTarget;
+import com.runemate.dailywoes.aiobot.Utils.Utils;
 import com.runemate.game.api.client.ClientUI;
 import com.runemate.game.api.client.embeddable.EmbeddableUI;
 import com.runemate.game.api.hybrid.Environment;
@@ -43,6 +47,10 @@ public abstract class Bot extends TreeBot implements EmbeddableUI, MenuInteracti
     private DebugListener debugListener = new DebugListener(this);
     private StuckListener stuckListener = new StuckListener(this);
     private RunListener runListener = new RunListener(this);
+
+    private SpotAnimationManager spotAnimationManager = new SpotAnimationManager(this);
+    private GameObjectManager gameObjectManager = new GameObjectManager(this);
+    private ProjectileManager projectileManager = new ProjectileManager(this);
 
     private GeneralVariables generalVariables = new GeneralVariables();
     private PathingVariables pathingVariables = new PathingVariables();
@@ -107,13 +115,13 @@ public abstract class Bot extends TreeBot implements EmbeddableUI, MenuInteracti
     public void onStart(String... arguments) {
         setStart(false);
         setEmbeddableUI(this);
-        getEventDispatcher().addListener(this);
+        Utils.attachListeners(this);
         log.info("Variant is: {}", this.getMetadata().getVariantName());
         if (Environment.isDevMode()) {
             Platform.runLater(() -> {
                 try {
-                    var overlay = new Overlay(this);
-                    overlay.show();
+//                    var overlay = new Overlay(this);
+//                    overlay.show();
                 } catch (Exception e) {
                     log.warn("Error adding one of the additional panels", e);
                 }
@@ -121,13 +129,9 @@ public abstract class Bot extends TreeBot implements EmbeddableUI, MenuInteracti
         }
     }
 
-    public void removeListeners(){
-
-    }
-
     @Override
     public void onStop(String reason) {
-        removeListeners();
+        Utils.removeListeners(this);
         if(getUI().getSessionTime() != null) getUI().getSessionTime().stop();
         if (!Environment.isDevMode()) {
             ClientUI.showAlert("Thanks for using " + getMetadata().getName() + "!");

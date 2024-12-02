@@ -12,7 +12,7 @@ import lombok.extern.log4j.Log4j2;
 
 import java.util.Objects;
 
-import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.dusk;
+import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.duskP4;
 
 @Getter
 @Setter
@@ -84,10 +84,11 @@ public class Monster {
     }
 
     public boolean getIgnore(){
-        if(this.name.equals("DUSK") && this.id == 7855){
-            //DUSK
-            return true;
-        }else if(this.name.equals("TEKTON") && this.id == 7545) {
+//        if(this.name.equals("DUSK") && this.id == 7855){
+//            //DUSK
+//            return true;
+//        }else
+        if(this.name.equals("TEKTON") && this.id == 7545) {
             //TEKTON
             return true;
         }else if(this.name.equals("TEKTON_ENRAGED") && this.id == 7545) {
@@ -99,7 +100,7 @@ public class Monster {
     }
 
     public boolean isTrample(){
-        if(this.getId() == 7882 || this.getId() == 7887 || this.getId() == 7888 || this.getId() == 7889){
+        if(this.getId() == 7855 || this.getId() == 7882 || this.getId() == 7887 || this.getId() == 7888 || this.getId() == 7889){
             return true;
         }else{
             return this.monster.isTrample();
@@ -107,7 +108,7 @@ public class Monster {
     }
 
     public int getAttackRange(){
-        if(dusk.test(this)){
+        if(duskP4.test(this)){
             return 16;
         }else{
             return this.monster.getAttackRange();

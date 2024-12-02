@@ -1,11 +1,19 @@
 package com.runemate.dailywoes.aiobot.Data.GameData;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.runemate.dailywoes.aiobot.Utils.Utils;
+import com.runemate.game.api.hybrid.entities.definitions.ItemDefinition;
+import com.runemate.game.api.hybrid.local.hud.interfaces.Equipment;
+import com.runemate.game.api.hybrid.queries.SpriteItemQueryBuilder;
+import com.runemate.game.api.hybrid.queries.results.SpriteItemQueryResults;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.text.similarity.LevenshteinDistance;
 
 import java.util.*;
+import java.util.regex.Pattern;
 
 import static com.runemate.dailywoes.aiobot.Utils.SlayerUtils.getAndMapContentsFromJson;
 
@@ -32,10 +40,63 @@ public class ItemsData {
         //log.info("Getting item: " + name);
         if (itemsMap == null) loadItems();
         //log.info("Item in itemMap: " + itemsMap.get(name));
+        if (itemsMap.get(name) == null) {
+            log.info("Item not found: {}", name);
+            log.info("Attempting to create a new item: {}", name);
+            //This is a failsafe that will create most items on occurrence that are not in the json data file.
+            createNewItem(name);
+        }
         return itemsMap.get(name);
     }
 
+    public static void createNewItem(String key) {
+        ItemsData.Item item = new ItemsData.Item();
+        item.setKey(key);
 
+        String searchTerm = key.substring(0, 3);
+
+        List<ItemDefinition> results = ItemDefinition
+                .loadAll((itemDefinition) -> itemDefinition.getName().toUpperCase().contains(searchTerm));
+
+        ArrayList<ItemDefinition> refinedResults = new ArrayList<>();
+
+        for(ItemDefinition result : results){
+            String resultKey = Utils.convertName(result.getName());
+            if(resultKey.equals(key) && !result.isNoted()){
+                refinedResults.add(result);
+            }
+        }
+
+        ItemDefinition itemDefinition = refinedResults.get(0);
+
+        item.setKey(key);
+        item.setName(itemDefinition.getName());
+        item.setVariants(false);
+        item.setValue(true);
+        item.setAlchable(false);
+        item.setIgnore(false);
+        item.setFood(false);
+        item.setPotion(false);
+        item.setRune(false);
+        item.setAmmunition(false);
+        item.setWeapon(
+                itemDefinition.isEquipable() &&
+                itemDefinition.getEquipmentSlot() != null &&
+                itemDefinition.getEquipmentSlot().equals(Equipment.Slot.WEAPON)
+        );
+
+        itemsMap.put(key, item);
+
+//        log.info("results size after eliminating non matches: " + refinedResults.size());
+//        for(ItemDefinition result : refinedResults){
+//            log.info("result: " + result.getName());
+//            log.info("result id: " + result.getId());
+//            log.info("result id: " + result.g());
+//            log.info("result noted: " + result.isNoted());
+//            log.info("result equippable: " + result.isEquipable());
+//            log.info("result equipment slot: " + result.getEquipmentSlot());
+//        }
+    }
 
     public boolean IsJewellery(ItemsData.Item item) {
         return switch (item.getKey()) {
@@ -86,8 +147,6 @@ public class ItemsData {
 
         private boolean specialAttack;
         private int specialEnergy;
-
-
 
         public boolean hasVariants() {
             return variants;

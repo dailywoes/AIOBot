@@ -109,6 +109,8 @@ public enum GrotesqueGuardiansEvents {
         }
 
         public boolean checkDuskSpecial(Bot bot) {
+            if(bot.getCombatVariables().getEventStep() != 1) return false;
+
             Coordinate pPos = bot.getCombatVariables().getPPos();
             int[][] collisionFlags = bot.getCombatVariables().getCollisionFlags();
             ArrayList<Coordinate> ring = new ArrayList<>(pPos.getArea().grow(16, 16).getCoordinates());
@@ -157,6 +159,8 @@ public enum GrotesqueGuardiansEvents {
                 delay(250, 300);
                 delayWhileMoving(250, 300);
                 delay(1250, 1300);
+
+                bot.getCombatVariables().setEventStep(0);
                 return true;
             }
             return false;

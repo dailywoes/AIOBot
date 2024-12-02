@@ -284,12 +284,12 @@ public class CombatUtils {
         List<Monster> monsters = getAvailableMonsters(bot);
         if (monsters.isEmpty()) return false;
 
-        log.info("Possible targets is: {}", monsters.toString());
+        log.info("Possible targets is: {}", monsters.toArray());
 
         Monster highestPriorityTarget = findHighestPriorityTarget(bot, player, monsters, inLOS, inRange);
         if (highestPriorityTarget == null) return false;
 
-        log.info("Highest priority target is: {}", monsters.toString());
+        log.info("Highest priority target is: {}", highestPriorityTarget);
 
         bot.getCombatVariables().setTarget(highestPriorityTarget);
         return isTargetValid(highestPriorityTarget);
@@ -543,15 +543,15 @@ public class CombatUtils {
         } else if (monsters.stream().anyMatch(dawnP3)) {
             log.info("Checking for DAWN_P3 Event.");
             DAWN_P3.setEvent(bot, player);
-        } else if (monsters.stream().anyMatch(dusk)) {
+        } else if (monsters.stream().anyMatch(duskP4)) {
             log.info("Checking for DUSK_P4 Event.");
             DUSK_P4.setEvent(bot, player);
         }
-        log.info("Checking for OFF_TICKING Event.");
-        checkForSameTickDangers(bot, player, player.getServerPosition().getArea().grow(10, 10));
-
-        log.info("Checking for OFF_TICKING Event.");
-        OFF_TICKING.setEvent(bot, player);
+//        log.info("Checking for OFF_TICKING Event.");
+//        checkForSameTickDangers(bot, player, player.getServerPosition().getArea().grow(10, 10));
+//
+//        log.info("Checking for OFF_TICKING Event.");
+//        OFF_TICKING.setEvent(bot, player);
     }
 
 
@@ -654,9 +654,9 @@ public class CombatUtils {
     public static final List<Integer> hard_nibblers = new ArrayList<>(Arrays.asList(13, 14, 15, 21, 22, 23, 24, 28, 29, 30, 31, 32, 38, 39, 40, 41, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65));
 
     public static final Predicate<Monster> dawnP1 = m -> m.getId() == 7852;
-    public static final Predicate<Monster> duskP2 = m -> (m.getId() == 7855);
+    public static final Predicate<Monster> duskP2 = m -> (m.getId() == 7882);
     public static final Predicate<Monster> dawnP3 = m -> m.getId() == 7884;
-    public static final Predicate<Monster> dusk = m -> (m.getId() == 7851 || m.getId() == 7887 || m.getId() == 7888 || m.getId() == 7889);
+    public static final Predicate<Monster> duskP4 = m -> (m.getId() == 7855 || m.getId() == 7887 || m.getId() == 7888 || m.getId() == 7889);
     public static final Predicate<Monster> cerberus = m -> m.getId() == 5862;
     public static final Predicate<Monster> hydraP1 = m -> m.getId() == 8615;
     public static final Predicate<Monster> hydraP2 = m -> m.getId() == 8619;
@@ -710,10 +710,9 @@ public class CombatUtils {
         }
     }
 
-    public static boolean checkIfAlreadyAttacking(Bot bot, Player player, Monster monster){
-        if(player == null) return true;
-
-        if (monster == null || !monster.getNpc().isValid()) return true;
+    public static boolean checkIfAlreadyAttacking(Player player, Monster monster){
+        if (monster == null || !monster.getNpc().isValid()) return false;
+        if(player == null) return false;
 
         Npc pTarget = (Npc) player.getTarget();
         return pTarget != null && pTarget.getIndex() == monster.getIndex();
@@ -722,7 +721,7 @@ public class CombatUtils {
     public static void attackingFlow(Bot bot, Player player, Monster monster) throws NullPointerException {
         if (bot.getCombatVariables().isPendingAction()) return;
         if (bot.getCombatVariables().isPendingAttack()) return;
-        if (checkIfAlreadyAttacking(bot, player, monster)) return;
+        if (checkIfAlreadyAttacking(player, monster)) return;
 
         Area mArea = getMonsterArea(monster);
         String mName = monster.getName();

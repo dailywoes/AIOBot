@@ -59,7 +59,14 @@ public class GearBoxController extends GearBoxView {
         }
         getProps().getItems().setValue(items);
         for(SpriteItem item : getProps().getItems().getValue()){
-            getEquip().setEquipId(Objects.requireNonNull(Objects.requireNonNull(item.getDefinition()).getEquipmentSlot()), item.getId());
+            try{
+                if(item == null) continue;
+                if(item.getDefinition() == null) continue;
+                if(item.getDefinition().getEquipmentSlot() == null) continue;
+                getEquip().setEquipId(item.getDefinition().getEquipmentSlot(), item.getId());
+            }catch(NullPointerException e){
+                log.error("Failed to load item: " + item);
+            }
         }
     }
 
