@@ -263,7 +263,7 @@ public class InterfaceUtils {
         if (Desktop.isDesktopSupported()) {
             Desktop desktop = Desktop.getDesktop();
             try {
-                desktop.browse(new URI("https://discord.gg/TuJ5SaVfuV"));
+                desktop.browse(new URI("https://discord.gg/apjqFtwT"));
             } catch (IOException | URISyntaxException e) {
                 log.error("Failed to launch Discord invite link", e);
             }

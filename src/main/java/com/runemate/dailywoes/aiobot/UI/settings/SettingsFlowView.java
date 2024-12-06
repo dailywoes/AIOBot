@@ -115,7 +115,7 @@ public class SettingsFlowView extends VBox {
         InterfaceUtils.defineVBox(box, 55, 55);
         BufferedImage image = InterfaceUtils.loadCommonIcon("images/discord_logo.png");
         ImageView view = buildView(image);
-        InterfaceUtils.addToolTipToVBox(box, "Misfits Discord");
+        InterfaceUtils.addToolTipToVBox(box, "Daily's Discord");
         box.getChildren().add(view);
         return box;
     }

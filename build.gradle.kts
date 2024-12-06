@@ -40,7 +40,7 @@ runemate {
     apiVersion = getLatestApiVersion()
     clientVersion = getLatestClientVersion()
     submissionToken = "rmp_znywv8AJ17yh51t0H5UwiuLUenMt1h34fTqP"
-    val botVersion = "3.0.0"
+    val botVersion = "3.0.1"
 
     manifests {
         create("Daily's Slayer AIO Beta") {
@@ -212,6 +212,8 @@ runemate {
             }
         }
         create("Daily's Fight Caves Prayer Helper") {
+            //skip = false
+            //hidden = false
             skip = true
             hidden = true
             mainClass = "com.runemate.dailywoes.scripts.DailyFightCaves"
@@ -240,10 +242,12 @@ runemate {
                 variant("Prayer Helper Trial", 0.00)
                 //variant("Dailys Fight Caves Trial", 0.00)
                 variant("Prayer Helper", 0.20)
-                //variant("Dailys Fight Caves", 0.50)
+                variant("Dailys Fight Caves", 0.50)
             }
         }
         create("Daily's Inferno Prayer Helper") {
+            //skip = false
+            //hidden = false
             skip = true
             hidden = true
             mainClass = "com.runemate.dailywoes.scripts.DailyInferno"
@@ -275,6 +279,8 @@ runemate {
             }
         }
         create("Daily's Jad Challenges Prayer Helper") {
+            //skip = false
+            //hidden = false
             skip = true
             hidden = true
             mainClass = "com.runemate.dailywoes.scripts.DailyJadChallenges"

@@ -82,26 +82,27 @@ public class DailyFeverSpiders extends Bot {
     @Override
     public boolean[] generalSettings() {
         return new boolean[]{
-                true, //bank selection
-                true, //using house
-                true, //bank teleport
-                true, //house teleport
+                true,   //bank selection
+                true,   //using house
+                true,   //bank teleport
+                true,   //house teleport
 
-                true, //melee boost prayer
-                false, //range boost prayer
-                false, //magic boost prayer
+                true,   //melee boost prayer
+                false,  //range boost prayer
+                false,  //magic boost prayer
 
-                true, //1t flicking
-                false, //thralls
+                true,   //1t flicking
+                false,  //thralls
 
-                false, //slayer master
-                false, //slayer helmet
+                false,  //slayer master
+                false,  //slayer helmet
 
-                true, //rune pouch
+                true,   //rune pouch
                 false,  //dragon style
-                true,    //use teleport tabs
+                true,   //use teleport tabs
 
-                true    //bank on empty potions
+                true,   //bank on empty potions
+                false   //use loot brews
         };
     }
 

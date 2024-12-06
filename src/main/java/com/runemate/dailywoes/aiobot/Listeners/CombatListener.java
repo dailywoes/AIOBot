@@ -424,7 +424,7 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
         prayers.forEach(prayer -> {
             bot.getCombatVariables().setDICounter(bot.getCombatVariables().getDICounter() + 1);
             DirectInput.send(MenuAction.forInterfaceComponent(prayer.getComponent(), 0));
-            Execution.delay(0, 10);
+            Execution.delay(0, 15);
         });
     }
 
@@ -432,7 +432,7 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
         Prayer.getActivePrayers().forEach(prayer -> {
             bot.getCombatVariables().setDICounter(bot.getCombatVariables().getDICounter() + 1);
             DirectInput.send(MenuAction.forInterfaceComponent(prayer.getComponent(), 0));
-            Execution.delay(0, 10);
+            Execution.delay(0, 15);
         });
     }
 
@@ -441,7 +441,7 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
         prayers.forEach(prayer -> {
             if (!currentPrayers.contains(prayer)) {
                 DirectInput.send(MenuAction.forInterfaceComponent(prayer.getComponent(), 0));
-                Execution.delay(0, 10);
+                Execution.delay(0, 15);
             }
         });
     }
@@ -516,6 +516,7 @@ public class CombatListener implements EngineListener, PlayerListener, NpcListen
         if (abstractBot != null && !abstractBot.isPaused()) {
             if (isActive) {
                 if (player != null) {
+
                     activatePrayers();
                     checkForTrialVersion();
                     decrementCooldownsAndResetDICount();

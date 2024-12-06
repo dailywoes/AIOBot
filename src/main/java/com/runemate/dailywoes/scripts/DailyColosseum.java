@@ -132,7 +132,8 @@ public class DailyColosseum extends Bot {
                 false,  //dragon style
                 true,   //use teleport tabs
 
-                false   //bank on empty potions
+                false,  //bank on empty potions
+                false   //use loot brews
         };
     }
 

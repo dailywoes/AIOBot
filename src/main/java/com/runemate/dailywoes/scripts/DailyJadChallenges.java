@@ -123,9 +123,10 @@ public class DailyJadChallenges extends Bot {
 
                 true,   //rune pouch
                 false,  //dragon style
-                true,    //use teleport tabs
+                true,   //use teleport tabs
 
-                false   //bank on empty potions
+                false,  //bank on empty potions
+                false   //use loot brews
         };
     }
 
