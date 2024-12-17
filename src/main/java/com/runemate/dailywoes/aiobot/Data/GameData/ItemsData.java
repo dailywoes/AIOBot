@@ -80,7 +80,6 @@ public class ItemsData {
         item.setRune(false);
         item.setAmmunition(false);
         item.setWeapon(
-                itemDefinition.isEquipable() &&
                 itemDefinition.getEquipmentSlot() != null &&
                 itemDefinition.getEquipmentSlot().equals(Equipment.Slot.WEAPON)
         );

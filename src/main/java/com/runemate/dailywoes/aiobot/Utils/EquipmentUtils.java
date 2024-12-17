@@ -277,7 +277,8 @@ public class EquipmentUtils {
         if (Objects.equals(i, "Rock hammer")) return false;
 
         ItemDefinition item = ItemDefinition.get(getItemID(i));
-        if (item != null) return item.isEquipable();
+
+        if (item != null) return item.getEquipmentSlot() != null;
 
         return false;
     }

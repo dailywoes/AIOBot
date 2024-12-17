@@ -54,7 +54,6 @@ public class SlayerUtils {
     public static String[] getTaskParameters(Bot bot, String index) {
         String fileName = "slayerTasks.json";
         log.info("Slayer task index is {}", index);
-        log.info(getParametersFromJson(fileName, "4578"));
         if(index.equals("00025") && bot.getConfig().VORKATH) return getParametersFromJson(fileName, "4578");
         if(index.equals("00027") && bot.getConfig().KING_BLACK_DRAGON) return getParametersFromJson(fileName, "4563");
         if(index.equals("00031") && Skill.SLAYER.getBaseLevel() >= 91 && bot.getConfig().CERBERUS) return getParametersFromJson(fileName, "4575");

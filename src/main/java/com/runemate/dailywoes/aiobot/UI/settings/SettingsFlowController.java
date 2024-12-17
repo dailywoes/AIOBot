@@ -33,9 +33,12 @@ public class SettingsFlowController extends SettingsFlowView {
         getNodes().getDiscordButton().setOnMouseClicked((a) -> onDiscord());
         getNodes().getNext().setOnAction(onNext());
         getNodes().getPrev().setOnAction(onPrev());
-        getNodes().getStart().textProperty().bind(Bindings.when(getRoot().getIsBotStarted()).then("Update Settings")
+        getNodes().getStart().textProperty().bind(Bindings.when(getRoot().getIsBotStarted())
+                .then("Update Settings")
                 .otherwise("Apply Settings & Start"));
-        getNodes().getStart().onActionProperty().bind(Bindings.when(getRoot().getIsBotStarted()).then(onUpdate()).otherwise(onStart()));
+        getNodes().getStart().onActionProperty().bind(Bindings.when(getRoot().getIsBotStarted())
+                .then(onUpdate())
+                .otherwise(onStart()));
     }
 
     private EventHandler<ActionEvent> onStart() {

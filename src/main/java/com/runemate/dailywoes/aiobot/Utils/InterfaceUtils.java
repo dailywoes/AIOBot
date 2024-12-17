@@ -159,8 +159,8 @@ public class InterfaceUtils {
         try {
             return Resources.getAsBufferedImage(Environment.getBot(), path);
         } catch (IOException e) {
-            log.debug("IconLoader", e.getMessage());
-            log.error("IconLoader", null, "Error=", e);
+            log.debug("loadCommonIcon", e.getMessage());
+            log.error("loadCommonIcon", null, "Error=", e);
         }
         return null;
     }
@@ -168,10 +168,10 @@ public class InterfaceUtils {
     @Nullable
     public static String loadCommonData(String path) {
         try {
-            return Resources.getAsString(path, StandardCharsets.UTF_8);
+            return Resources.getAsString(Environment.getBot(), path, StandardCharsets.UTF_8);
         } catch (IOException e) {
-            log.debug("IconLoader", e.getMessage());
-            log.error("IconLoader", null, "Error=", e);
+            log.debug("loadCommonData", e.getMessage());
+            log.error("loadCommonData", null, "Error=", e);
         }
         return null;
     }
@@ -181,8 +181,8 @@ public class InterfaceUtils {
         try {
             return Resources.getAsByteArray(path);
         } catch (IOException e) {
-            log.debug("IconLoader", e.getMessage());
-            log.error("IconLoader", null, "Error=", e);
+            log.debug("loadByteData", e.getMessage());
+            log.error("loadByteData", null, "Error=", e);
         }
         return null;
     }
