@@ -3,10 +3,13 @@ package com.runemate.dailywoes.aiobot.Data.SlayerData;
 import com.runemate.dailywoes.Bot;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.extern.log4j.Log4j2;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+@Log4j2
 @Getter
 @Setter
 public class SlayerTask {
@@ -24,28 +27,49 @@ public class SlayerTask {
     private List<String> slayerHelmetComponents = List.of(new String[]{"BLACK_MASK", "EAR_MUFFS", "FACE_MASK", "NOSE_PEG", "SPINY_HELMET", "REINFORCED_GOGGLES"});
 
     public SlayerTask(Bot bot, String[] taskParameters) {
-        if(taskParameters[0].equals("SLAYER_RING_OR_TREE")){
-            this.teleport = slayerRing1(bot);
-        }else if(taskParameters[0].equals("SLAYER_RING_OR_FAIRY")) {
-            this.teleport = slayerRing2(bot);
-        }else{
-            this.teleport = taskParameters[0];
-        }
+        if(slayerHelmetComponents.contains(taskParameters[4])) taskParameters[4] = getSlayerItem(bot, taskParameters[4]);
+
+        if(taskParameters[0].equals("SLAYER_RING_OR_TREE")) taskParameters[0] = slayerRing1(bot);
+        if(taskParameters[0].equals("SLAYER_RING_OR_FAIRY")) taskParameters[0] = slayerRing2(bot);
+
+        if(taskParameters[2].equals("BURSTING")) taskParameters[2] = bStyle(bot);
+
+        if(taskParameters[6].equals("THRALL")) taskParameters[6] = thralls(bot);
+        if(taskParameters[6].equals("BURSTING")) taskParameters[6] = bSpell(bot);
+
+        taskParameters = checkAdditionalObstacles(taskParameters);
+
+        this.teleport = taskParameters[0];
         this.location = taskParameters[1];
-        this.style = taskParameters[2].equals("BURSTING") ? bStyle(bot) : taskParameters[2];
+        this.style = taskParameters[2];
         this.monster = taskParameters[3];
-        this.item = slayerHelmetComponents.contains(taskParameters[4]) ? getSlayerItem(bot, taskParameters[4]) : taskParameters[4];
+        this.item = taskParameters[4];
         this.cannon = taskParameters[5];
-        if(taskParameters[6].equals("THRALL")){
-            this.spell = thralls(bot);
-        }else if(taskParameters[6].equals("BURSTING")) {
-            this.spell = bSpell(bot);
-        }else{
-            this.spell = taskParameters[6];
-        }
+        this.spell = taskParameters[6];
         this.skip = taskParameters[7];
         this.destination = taskParameters[8];
         this.obstacles = Arrays.copyOfRange(taskParameters, 9, taskParameters.length);
+    }
+
+    public static String[] checkAdditionalObstacles(String[] taskParameters) {
+        if(taskParameters[0].equals("FAIRY") && taskParameters[1].equals("SLAYER_TOWER")){
+            List<String> additionalObstacles = Arrays.asList("DOOR_SLAYER_TOWER_GROUND");
+            ArrayList<String> newTaskParameters = new ArrayList<>(Arrays.asList(Arrays.copyOfRange(taskParameters, 0, 9)));
+
+            log.info("new params: " + Arrays.asList(Arrays.copyOfRange(taskParameters, 0, 9)));
+            log.info("new params: " + newTaskParameters);
+
+            log.info("additionalObstacles params: " + additionalObstacles);
+
+            //Insert new obstacles
+            newTaskParameters.addAll(additionalObstacles);
+
+            //Insert remaining original obstacles
+            newTaskParameters.addAll(Arrays.asList(Arrays.copyOfRange(taskParameters, 9, taskParameters.length)));
+
+            taskParameters = newTaskParameters.toArray(new String[0]);
+        }
+        return taskParameters;
     }
 
     private static String getSlayerItem(Bot bot, String item) {

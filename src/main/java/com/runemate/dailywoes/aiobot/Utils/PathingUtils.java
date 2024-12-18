@@ -42,6 +42,7 @@ public class PathingUtils {
                 bot.getPathingVariables().resetPath();
                 log.info("Resetting path");
             }else{
+                log.info("path is valid: " + bot.getPathingVariables().getPath().isValid());
                 bot.getPathingVariables().getPath().step();
                 log.info("Taking step");
                 delay(750, 1000);
