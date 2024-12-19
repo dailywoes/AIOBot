@@ -697,35 +697,36 @@ public class PathingUtils {
     }
 
     public static boolean checkCollisionFlagsForLOSandMovement(Coordinate c, int direction, int flags, int[][] collisionFlags, boolean monster, boolean LOS) {
-        int object_diagonal_flag_ns = 0;
-        int object_diagonal_flag_ew = 0;
+        int diagonal_flag_ns = 0;
+        int diagonal_flag_ew = 0;
         if(!monster){
             if(direction == 0){
-                object_diagonal_flag_ns = collisionFlags[c.getSceneOffset().getX() + 1][c.getSceneOffset().getY()];
-                object_diagonal_flag_ew = collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY() - 1];
+                diagonal_flag_ns = collisionFlags[c.getSceneOffset().getX() + 1][c.getSceneOffset().getY()];
+                diagonal_flag_ew = collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY() - 1];
             }else if(direction == 6){
-                object_diagonal_flag_ns = collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY() + 1];
-                object_diagonal_flag_ew = collisionFlags[c.getSceneOffset().getX() + 1][c.getSceneOffset().getY()];
+                diagonal_flag_ns = collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY() + 1];
+                diagonal_flag_ew = collisionFlags[c.getSceneOffset().getX() + 1][c.getSceneOffset().getY()];
             }
 
             if(direction == 2){
-                object_diagonal_flag_ns = collisionFlags[c.getSceneOffset().getX() - 1][c.getSceneOffset().getY()];
-                object_diagonal_flag_ew = collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY() - 1];
+                diagonal_flag_ns = collisionFlags[c.getSceneOffset().getX() - 1][c.getSceneOffset().getY()];
+                diagonal_flag_ew = collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY() - 1];
             }else if(direction == 4){
-                object_diagonal_flag_ns = collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY() + 1];
-                object_diagonal_flag_ew = collisionFlags[c.getSceneOffset().getX() - 1][c.getSceneOffset().getY()];
+                diagonal_flag_ns = collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY() + 1];
+                diagonal_flag_ew = collisionFlags[c.getSceneOffset().getX() - 1][c.getSceneOffset().getY()];
             }
         }
 
         //log.info("flags: " + flags);
 
         if(LOS){
-            if((((object_diagonal_flag_ns >> 17) & 1) == 1) || (((object_diagonal_flag_ew >> 17) & 1) == 1)) return false;
-            return !((((flags >> (direction << 9)) & 1) == 1) || (((flags >> 17) & 1) == 1));
-        }else{
-            if((direction % 2 == 0) && ((((object_diagonal_flag_ns >> 8) & 1) == 1) || (((object_diagonal_flag_ew >> 8) & 1) == 1))) return false;
-            return !((((flags >> direction) & 1) == 1) || (((flags >> 8) & 1) == 1));
+            if((direction % 2 == 0) && ((((diagonal_flag_ns >> 17) & 1) == 1) || (((diagonal_flag_ew >> 17) & 1) == 1))) return false;
+            if((((flags >> (direction << 9)) & 1) == 1) || (((flags >> 17) & 1) == 1)) return false;
         }
+
+        if((direction % 2 == 0) && ((((diagonal_flag_ns >> 8) & 1) == 1) || (((diagonal_flag_ew >> 8) & 1) == 1))) return false;
+        if((((flags >> direction) & 1) == 1) || (((flags >> 8) & 1) == 1)) return false;
+        return true;
     }
 
     public static Coordinate getMonstersNextNextPos(Bot bot, Monster monster, boolean debug) {

@@ -186,16 +186,85 @@ public class CombatUtils {
 
     public static boolean monsterHasLOS(Bot bot, Monster monster, Area mArea, Coordinate dest) {
         Coordinate mSearch = findMonsterSearchCoordinate(bot, monster, mArea, dest);
+        return hasLOS(bot, mSearch, dest);
+    }
+
+    public static boolean hasLOS(Bot bot, Coordinate mSearch, Coordinate dest) {
+        //if(!(dest.getX() == 3186 && dest.getY() == 3434)) return false;
+
         int[][] collisionFlags = bot.getCombatVariables().getCollisionFlags();
 
-        LineOfSight monsterLOS = new LineOfSight(
-                dest.getX(), dest.getY(),
-                mSearch.getX(), mSearch.getY(),
-                mSearch.getPlane()
-        );
+        ArrayList<Coordinate> path = new ArrayList<>();
 
-        return monsterLOS.hasLineOfSight(collisionFlags);
+        int dX = dest.getX() - mSearch.getX();
+        int dY = dest.getY() - mSearch.getY();
+        int x = mSearch.getX();
+        int y = mSearch.getY();
+        int p = 2*dY - dX;
+
+
+        log.info("start: " + mSearch);
+        log.info("dest: " + dest);
+
+        //path.add(mSearch);
+        while(x<dest.getX()) {
+            if(p>=0) {
+                path.add(new Coordinate(x, y, dest.getPlane()));
+                y = y + 1;
+                p = p + (2*dY) - (2*dX);
+            } else {
+                path.add(new Coordinate(x, y, dest.getPlane()));
+                p = p + (2*dY);
+            }
+            x = x + 1;
+        }
+        if(!path.contains(mSearch)) path.add(0, mSearch);
+        path.add(dest);
+
+        log.info(path);
+
+
+        for(Coordinate c : path){
+            if(path.indexOf(c) == path.size() - 1) break;
+            Coordinate next = path.get(path.indexOf(c) + 1);
+            int xDif = c.getX() - next.getX();
+            int yDif = c.getY() - next.getY();
+
+            int direction = -1;
+            if(xDif == -1 && yDif ==  1) direction = 0;
+            if(xDif ==  0 && yDif ==  1) direction = 1;
+            if(xDif ==  1 && yDif ==  1) direction = 2;
+            if(xDif ==  1 && yDif ==  0) direction = 3;
+            if(xDif ==  1 && yDif == -1) direction = 4;
+            if(xDif ==  0 && yDif == -1) direction = 5;
+            if(xDif == -1 && yDif == -1) direction = 6;
+            if(xDif == -1 && yDif ==  0) direction = 7;
+
+            log.info("Next X: " + next.getX());
+            log.info("Next Y: " + next.getY());
+            log.info("Direction: " + direction);
+
+            if(direction != -1){
+                int flags = collisionFlags[next.getSceneOffset().getX()][next.getSceneOffset().getY()];
+                //if(!checkTraversible(new Coordinate(curX, curY, z), direction, flags)) return false;
+                if(!checkLineOfSight(next, direction, flags, collisionFlags)) return false;
+            }
+        }
+        return true;
     }
+
+//    public static boolean monsterHasLOS(Bot bot, Monster monster, Area mArea, Coordinate dest) {
+//        Coordinate mSearch = findMonsterSearchCoordinate(bot, monster, mArea, dest);
+//        int[][] collisionFlags = bot.getCombatVariables().getCollisionFlags();
+//
+//        LineOfSight monsterLOS = new LineOfSight(
+//                dest.getX(), dest.getY(),
+//                mSearch.getX(), mSearch.getY(),
+//                mSearch.getPlane()
+//        );
+//
+//        return monsterLOS.hasLineOfSight(collisionFlags);
+//    }
 
     public static Coordinate findMonsterSearchCoordinate(Bot bot, Monster monster, Area mArea, Coordinate pPos) {
         MonsterBounds bounds = getMonsterBounds(monster, mArea);
