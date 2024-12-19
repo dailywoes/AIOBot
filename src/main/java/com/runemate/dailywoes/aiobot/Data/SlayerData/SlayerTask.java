@@ -5,7 +5,6 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.log4j.Log4j2;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -37,7 +36,7 @@ public class SlayerTask {
         if(taskParameters[6].equals("THRALL")) taskParameters[6] = thralls(bot);
         if(taskParameters[6].equals("BURSTING")) taskParameters[6] = bSpell(bot);
 
-        taskParameters = checkAdditionalObstacles(taskParameters);
+        //taskParameters = checkAdditionalObstacles(taskParameters);
 
         this.teleport = taskParameters[0];
         this.location = taskParameters[1];
@@ -51,26 +50,26 @@ public class SlayerTask {
         this.obstacles = Arrays.copyOfRange(taskParameters, 9, taskParameters.length);
     }
 
-    public static String[] checkAdditionalObstacles(String[] taskParameters) {
-        if(taskParameters[0].equals("FAIRY") && taskParameters[1].equals("SLAYER_TOWER")){
-            List<String> additionalObstacles = Arrays.asList("DOOR_SLAYER_TOWER_GROUND");
-            ArrayList<String> newTaskParameters = new ArrayList<>(Arrays.asList(Arrays.copyOfRange(taskParameters, 0, 9)));
-
-            log.info("new params: " + Arrays.asList(Arrays.copyOfRange(taskParameters, 0, 9)));
-            log.info("new params: " + newTaskParameters);
-
-            log.info("additionalObstacles params: " + additionalObstacles);
-
-            //Insert new obstacles
-            newTaskParameters.addAll(additionalObstacles);
-
-            //Insert remaining original obstacles
-            newTaskParameters.addAll(Arrays.asList(Arrays.copyOfRange(taskParameters, 9, taskParameters.length)));
-
-            taskParameters = newTaskParameters.toArray(new String[0]);
-        }
-        return taskParameters;
-    }
+//    public static String[] checkAdditionalObstacles(String[] taskParameters) {
+//        if(taskParameters[0].equals("FAIRY") && taskParameters[1].equals("SLAYER_TOWER")){
+//            List<String> additionalObstacles = Arrays.asList("DOOR_SLAYER_TOWER_GROUND");
+//            ArrayList<String> newTaskParameters = new ArrayList<>(Arrays.asList(Arrays.copyOfRange(taskParameters, 0, 9)));
+//
+//            log.info("new params: " + Arrays.asList(Arrays.copyOfRange(taskParameters, 0, 9)));
+//            log.info("new params: " + newTaskParameters);
+//
+//            log.info("additionalObstacles params: " + additionalObstacles);
+//
+//            //Insert new obstacles
+//            newTaskParameters.addAll(additionalObstacles);
+//
+//            //Insert remaining original obstacles
+//            newTaskParameters.addAll(Arrays.asList(Arrays.copyOfRange(taskParameters, 9, taskParameters.length)));
+//
+//            taskParameters = newTaskParameters.toArray(new String[0]);
+//        }
+//        return taskParameters;
+//    }
 
     private static String getSlayerItem(Bot bot, String item) {
         if (bot.getConfig().SLAYER_HELMET != null) {

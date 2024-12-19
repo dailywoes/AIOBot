@@ -40,7 +40,7 @@ runemate {
     apiVersion = getLatestApiVersion()
     clientVersion = getLatestClientVersion()
     submissionToken = "rmp_znywv8AJ17yh51t0H5UwiuLUenMt1h34fTqP"
-    val botVersion = "3.0.1"
+    val botVersion = "3.0.2"
 
     manifests {
         create("Daily's Slayer AIO Beta") {
@@ -246,10 +246,10 @@ runemate {
             }
         }
         create("Daily's Inferno Prayer Helper") {
-            //skip = false
-            //hidden = false
-            skip = true
-            hidden = true
+            skip = false
+            hidden = false
+//            skip = true
+//            hidden = true
             mainClass = "com.runemate.dailywoes.scripts.DailyInferno"
             tagline = "Crush The Inferno!"
             description = "Crush The Inferno!"

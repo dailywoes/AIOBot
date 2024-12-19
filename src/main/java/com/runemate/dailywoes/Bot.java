@@ -16,7 +16,9 @@ import com.runemate.dailywoes.aiobot.UI.general.GeneralController;
 import com.runemate.dailywoes.aiobot.UI.instructions.InstructionsController;
 import com.runemate.dailywoes.aiobot.UI.traversal.TraversalController;
 import com.runemate.dailywoes.aiobot.Utils.CombatPathing;
-//import com.runemate.dailywoes.aiobot.Debug.Overlay;
+//Comment these lines out before RELEASE.
+import com.runemate.dailywoes.aiobot.Debug.Overlay;
+//Comment these lines out before RELEASE.
 import com.runemate.dailywoes.aiobot.Debug.OverlayRenderSource;
 import com.runemate.dailywoes.aiobot.Debug.RenderTarget;
 import com.runemate.dailywoes.aiobot.Utils.Utils;
@@ -120,8 +122,10 @@ public abstract class Bot extends TreeBot implements EmbeddableUI, MenuInteracti
         if (Environment.isDevMode()) {
             Platform.runLater(() -> {
                 try {
-//                    var overlay = new Overlay(this);
-//                    overlay.show();
+                    //Comment these lines out before RELEASE.
+                    var overlay = new Overlay(this);
+                    overlay.show();
+                    //Comment these lines out before RELEASE.
                 } catch (Exception e) {
                     log.warn("Error adding one of the additional panels", e);
                 }

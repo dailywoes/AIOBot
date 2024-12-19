@@ -535,7 +535,10 @@
     "",
     "HIGH_LEVEL_ALCHEMY",
     "N",
-    "3422, 9945, 3"
+    "3422, 9945, 3",
+    "CHAIN_SLAYER_TOWER_GROUND",
+    "STEPS_SLAYER_TOWER_MID",
+    "3424, 3544, 2"
   ],
   "00048": [
     "KOUREND_CASTLE",
@@ -2025,7 +2028,8 @@
     "",
     "HIGH_LEVEL_ALCHEMY",
     "N",
-    "3420, 3547, 1"
+    "3420, 3547, 1",
+    "CHAIN_SLAYER_TOWER_GROUND"
   ],
   "09042": [
     "SLAYER_RING_OR_FAIRY",
@@ -3234,6 +3238,9 @@
     "HIGH_LEVEL_ALCHEMY",
     "N",
     "EXIT_GG",
+    "CHAIN_SLAYER_TOWER_GROUND",
+    "STEPS_SLAYER_TOWER_MID",
+    "3424, 3544, 2",
     "ROOF_SLAYER_TOWER"
   ],
   "4578": [

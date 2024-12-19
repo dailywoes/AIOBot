@@ -1,17 +1,15 @@
 package com.runemate.dailywoes.aiobot.Listeners.Combat;
 
 import com.runemate.dailywoes.Bot;
-import com.runemate.dailywoes.aiobot.Utils.CombatPathing;
 import com.runemate.dailywoes.aiobot.Utils.Utils;
-import com.runemate.game.api.hybrid.entities.Projectile;
 import com.runemate.game.api.hybrid.entities.SpotAnimation;
-import com.runemate.game.api.hybrid.location.Coordinate;
-import com.runemate.game.api.hybrid.region.Players;
 import com.runemate.game.api.script.framework.listeners.SpotAnimationListener;
 import com.runemate.game.api.script.framework.listeners.events.SpotAnimationSpawnEvent;
+import lombok.extern.log4j.Log4j2;
 
 import java.util.ArrayList;
 
+@Log4j2
 public class SpotAnimationManager implements SpotAnimationListener {
     private final Bot bot;
 
@@ -21,6 +19,7 @@ public class SpotAnimationManager implements SpotAnimationListener {
 
     @Override
     public void onSpotAnimationSpawned(SpotAnimationSpawnEvent event) {
+        log.info("event spot animation: " + event + ", id: " + event.getSpotAnimation().getId());
         SpotAnimation animation = event.getSpotAnimation();
         if (animation == null) return;
 
@@ -38,7 +37,7 @@ public class SpotAnimationManager implements SpotAnimationListener {
                 bot.getCombatVariables().setEventStep(1);
                 yield 1; // Dusk P4 Ring Attack
             }
-            case 1436 -> 2;  // Dusk P2 Rock Attack
+            case 1436, 1449, 1889, 1890, 1938 -> 2;  // Dusk P2 Rock Attack
             case 1446, 1447, 1448 -> 2;  // Dawn Marble Attack
             case 1645 -> 2;  // Hydra Poison Attack
             case 1666 -> 1;  // Hydra Lightning Attack
