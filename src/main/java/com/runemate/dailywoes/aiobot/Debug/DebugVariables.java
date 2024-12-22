@@ -29,6 +29,9 @@ public class DebugVariables {
     private ArrayList<Coordinate> bit29 = new ArrayList<>();
     private Monster target;
 
+    //private Area pRange;
+    private ArrayList<Coordinate> pLOS = new ArrayList<>();
+
     public Collection<RenderTarget> getRenderables() {
         final var res = new ArrayList<RenderTarget>();
         res.add(new RenderTarget(getPPos(), true));
@@ -36,6 +39,7 @@ public class DebugVariables {
         for(Coordinate c : bit28) res.add(new RenderTarget(c, Color.BLUE));
         for(Coordinate c : bit27) res.add(new RenderTarget(c, Color.BROWN));
         for(Coordinate c : bit26) res.add(new RenderTarget(c, Color.RED));
+        for(Coordinate c : pLOS) res.add(new RenderTarget(c, Color.GREEN));
         return res;
     }
 

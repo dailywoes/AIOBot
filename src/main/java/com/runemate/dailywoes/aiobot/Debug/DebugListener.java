@@ -11,6 +11,8 @@ import lombok.extern.log4j.Log4j2;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.getWeaponRange;
+import static com.runemate.dailywoes.aiobot.Utils.CombatUtils.hasLOS;
 import static com.runemate.dailywoes.aiobot.Utils.PathingUtils.checkDanger;
 
 @Log4j2
@@ -59,6 +61,22 @@ public class DebugListener implements EngineListener {
                     bot.getCombatVariables().getCollisionFlags(),
                     29
             ));
+
+//            ArrayList<Coordinate> pArea = new ArrayList<>(Players.getLocal().getServerPosition().getArea()
+//                    //.grow(getWeaponRange(), getWeaponRange())
+//                    .grow(2, 2).getCoordinates());
+//            log.info("PArea = " + pArea);
+
+            bot.getDebugVariables().setPLOS(
+                    new ArrayList<>(Players.getLocal().getServerPosition().getArea()
+                            .grow(getWeaponRange(), getWeaponRange())
+                            //.grow(2, 2)
+                            .getCoordinates().stream().filter(
+                                    (c) -> hasLOS(bot, Players.getLocal().getServerPosition(), c)
+                            ).toList()
+                    )
+            );
+
             bot.getDebugVariables().setCombatListenerActive(bot.getCombatListener().getActive());
             bot.getDebugVariables().setMonsters(bot.getCombatVariables().getMonsters());
             bot.getDebugVariables().setMonsterTargets(getMonsterTargets(bot.getCombatVariables().getMonsters()));

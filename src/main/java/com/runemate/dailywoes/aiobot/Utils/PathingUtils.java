@@ -688,45 +688,123 @@ public class PathingUtils {
     //nw, n,ne, e,se, s,sw, w, o
     public static boolean checkTraversible(Coordinate c, int direction, int flags, int[][] collisionFlags, boolean monster) {
         if((((flags >> 8) & 1) == 1)) return false;
-        return checkCollisionFlagsForLOSandMovement(c, direction, flags, collisionFlags, monster, false);
+        return checkCollisionFlagsForLOSandMovement(c, direction, flags, collisionFlags, monster, false, false, false);
     }
 
-    public static boolean checkLineOfSight(Coordinate c, int direction, int flags, int[][] collisionFlags) {
+    public static boolean checkLineOfSight(Coordinate c, int direction, int flags, int[][] collisionFlags, boolean diag, boolean flag) {
         if((((flags >> 17) & 1) == 1)) return false;
-        return checkCollisionFlagsForLOSandMovement(c, direction, flags, collisionFlags, false, true);
+        return checkCollisionFlagsForLOSandMovement(c, direction, flags, collisionFlags, false, true, diag, flag);
     }
 
-    public static boolean checkCollisionFlagsForLOSandMovement(Coordinate c, int direction, int flags, int[][] collisionFlags, boolean monster, boolean LOS) {
+    public static boolean checkCollisionFlagsForLOSandMovement(Coordinate c, int direction, int flags, int[][] collisionFlags, boolean monster, boolean LOS, boolean diag, boolean flag) {
         int diagonal_flag_ns = 0;
         int diagonal_flag_ew = 0;
+        int direction_ns = 0;
+        int direction_ew = 0;
+
+//        if(flag) log.info("LOS dir 0: " + (((flags >> (0 + 9)) & 1) == 1));
+//        if(flag) log.info("LOS dir 1: " + (((flags >> (1 + 9)) & 1) == 1));
+//        if(flag) log.info("LOS dir 2: " + (((flags >> (2 + 9)) & 1) == 1));
+//        if(flag) log.info("LOS dir 3: " + (((flags >> (3 + 9)) & 1) == 1));
+//        if(flag) log.info("LOS dir 4: " + (((flags >> (4 + 9)) & 1) == 1));
+//        if(flag) log.info("LOS dir 5: " + (((flags >> (5 + 9)) & 1) == 1));
+//        if(flag) log.info("LOS dir 6: " + (((flags >> (6 + 9)) & 1) == 1));
+//        if(flag) log.info("LOS dir 7: " + (((flags >> (7 + 9)) & 1) == 1));
+
         if(!monster){
             if(direction == 0){
-                diagonal_flag_ns = collisionFlags[c.getSceneOffset().getX() + 1][c.getSceneOffset().getY()];
-                diagonal_flag_ew = collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY() - 1];
-            }else if(direction == 6){
+                direction_ns = 1;
+                direction_ew = 7;
+                diagonal_flag_ns = collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY() + 1];
+                diagonal_flag_ew = collisionFlags[c.getSceneOffset().getX() - 1][c.getSceneOffset().getY()];
+            }else if(direction == 2){
+                direction_ns = 1;
+                direction_ew = 3;
                 diagonal_flag_ns = collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY() + 1];
                 diagonal_flag_ew = collisionFlags[c.getSceneOffset().getX() + 1][c.getSceneOffset().getY()];
-            }
-
-            if(direction == 2){
-                diagonal_flag_ns = collisionFlags[c.getSceneOffset().getX() - 1][c.getSceneOffset().getY()];
-                diagonal_flag_ew = collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY() - 1];
             }else if(direction == 4){
-                diagonal_flag_ns = collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY() + 1];
+                direction_ns = 5;
+                direction_ew = 3;
+                diagonal_flag_ns = collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY() - 1];
+                diagonal_flag_ew = collisionFlags[c.getSceneOffset().getX() + 1][c.getSceneOffset().getY()];
+            }else if(direction == 6){
+                direction_ns = 5;
+                direction_ew = 7;
+                diagonal_flag_ns = collisionFlags[c.getSceneOffset().getX()][c.getSceneOffset().getY() - 1];
                 diagonal_flag_ew = collisionFlags[c.getSceneOffset().getX() - 1][c.getSceneOffset().getY()];
             }
         }
 
+//        if(flag) log.info("LOS NS dir 0: " + (((diagonal_flag_ns >> (0 + 9)) & 1) == 1));
+//        if(flag) log.info("LOS NS dir 1: " + (((diagonal_flag_ns >> (1 + 9)) & 1) == 1));
+//        if(flag) log.info("LOS NS dir 2: " + (((diagonal_flag_ns >> (2 + 9)) & 1) == 1));
+//        if(flag) log.info("LOS NS dir 3: " + (((diagonal_flag_ns >> (3 + 9)) & 1) == 1));
+//        if(flag) log.info("LOS NS dir 4: " + (((diagonal_flag_ns >> (4 + 9)) & 1) == 1));
+//        if(flag) log.info("LOS NS dir 5: " + (((diagonal_flag_ns >> (5 + 9)) & 1) == 1));
+//        if(flag) log.info("LOS NS dir 6: " + (((diagonal_flag_ns >> (6 + 9)) & 1) == 1));
+//        if(flag) log.info("LOS NS dir 7: " + (((diagonal_flag_ns >> (7 + 9)) & 1) == 1));
+
+//        if(flag) log.info("LOS EW dir 0: " + (((diagonal_flag_ew >> (0 + 9)) & 1) == 1));
+//        if(flag) log.info("LOS EW dir 1: " + (((diagonal_flag_ew >> (1 + 9)) & 1) == 1));
+//        if(flag) log.info("LOS EW dir 2: " + (((diagonal_flag_ew >> (2 + 9)) & 1) == 1));
+//        if(flag) log.info("LOS EW dir 3: " + (((diagonal_flag_ew >> (3 + 9)) & 1) == 1));
+//        if(flag) log.info("LOS EW dir 4: " + (((diagonal_flag_ew >> (4 + 9)) & 1) == 1));
+//        if(flag) log.info("LOS EW dir 5: " + (((diagonal_flag_ew >> (5 + 9)) & 1) == 1));
+//        if(flag) log.info("LOS EW dir 6: " + (((diagonal_flag_ew >> (6 + 9)) & 1) == 1));
+//        if(flag) log.info("LOS EW dir 7: " + (((diagonal_flag_ew >> (7 + 9)) & 1) == 1));
+//        if(flag) log.info("LOS EW dir 8: " + (((diagonal_flag_ew >> (8 + 9)) & 1) == 1));
+
+
         //log.info("flags: " + flags);
+//        if(LOS){
+//            if((direction % 2 == 0) && (
+//                    (((flags >> (direction_ns + 9)) & 1) == 1) || (((diagonal_flag_ns >> 17) & 1) == 1)
+//            )) return false;
+//            if((((flags >> (direction + 9)) & 1) == 1) || (((flags >> 17) & 1) == 1)) return false;
+//            return true;
+////        }else if(LOS){
+////            if((direction % 2 == 0) && (
+////                    ((((flags >> (direction_ns + 9)) & 1) == 1) || (((diagonal_flag_ns >> 17) & 1) == 1)) &&
+////                            ((((flags >> (direction_ew + 9)) & 1) == 1) || (((diagonal_flag_ew >> 17) & 1) == 1))
+////            )) return false;
+////            if((((flags >> (direction + 9)) & 1) == 1) || (((flags >> 17) & 1) == 1)) return false;
+////            return true;
+//        if(flag) log.info("flag: " + flags);
+//        if(flag) log.info("diagonal_flag_ns: " + diagonal_flag_ns);
+//        if(flag) log.info("direction_ns: " + direction_ns);
+//        if(flag) log.info("diagonal_flag_ew: " + diagonal_flag_ew);
+//        if(flag) log.info("direction_ew: " + direction_ew);
 
-        if(LOS){
-            if((direction % 2 == 0) && ((((diagonal_flag_ns >> 17) & 1) == 1) || (((diagonal_flag_ew >> 17) & 1) == 1))) return false;
-            if((((flags >> (direction << 9)) & 1) == 1) || (((flags >> 17) & 1) == 1)) return false;
+        if(LOS && diag){
+            if((direction % 2 == 0) && (
+                    (((diagonal_flag_ns >> (direction_ew + 9)) & 1) == 1) || (((diagonal_flag_ns >> 17) & 1) == 1)
+            )) return false;
+            if((direction % 2 == 0) && (
+                    (((flags >> (direction_ns + 9)) & 1) == 1) || (((flags >> 17) & 1) == 1)
+            )) return false;
+            if((((flags >> (direction + 9)) & 1) == 1) || (((flags >> 17) & 1) == 1)) return false;
+            return true;
         }
-
-        if((direction % 2 == 0) && ((((diagonal_flag_ns >> 8) & 1) == 1) || (((diagonal_flag_ew >> 8) & 1) == 1))) return false;
-        if((((flags >> direction) & 1) == 1) || (((flags >> 8) & 1) == 1)) return false;
-        return true;
+        else if(LOS){
+            if((direction % 2 == 0) && (
+                    ((((diagonal_flag_ns >> (direction_ew + 9)) & 1) == 1) || (((diagonal_flag_ns >> 17) & 1) == 1)) ||
+                    ((((diagonal_flag_ew >> (direction_ns + 9)) & 1) == 1) || (((diagonal_flag_ew >> 17) & 1) == 1))
+            )) return false;
+            if((direction % 2 == 0) && (
+                    ((((flags >> (direction_ns + 9)) & 1) == 1) || (((flags >> 17) & 1) == 1)) ||
+                    ((((flags >> (direction_ew + 9)) & 1) == 1) || (((flags >> 17) & 1) == 1))
+            )) return false;
+            if((((flags >> (direction + 9)) & 1) == 1) || (((flags >> 17) & 1) == 1)) return false;
+            return true;
+        }
+        else{
+            if((direction % 2 == 0) && (
+                    (((diagonal_flag_ns >> direction_ns) & 1) == 1) || (((diagonal_flag_ns >> 8) & 1) == 1) &&
+                    (((diagonal_flag_ew >> direction_ew) & 1) == 1) || (((diagonal_flag_ew >> 8) & 1) == 1)
+            )) return false;
+            if((((flags >> direction) & 1) == 1) || (((flags >> 8) & 1) == 1)) return false;
+            return true;
+        }
     }
 
     public static Coordinate getMonstersNextNextPos(Bot bot, Monster monster, boolean debug) {
